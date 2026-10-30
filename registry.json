@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "toolbelt",
+  "homepage": "http://localhost:3000",
+  "items": [
+    {
+      "name": "toolbelt",
+      "type": "registry:component",
+      "title": "Toolbelt",
+      "description": "A developer toolbar along the bottom of the page: live readouts, and a button per tool that opens a draggable window. Compose it from its parts and add your own tools.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "button",
+        "kbd",
+        "separator",
+        "toggle",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/toolbelt/toolbar/toolbelt.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/toolbelt/hooks/use-persisted-state.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/toolbelt/hooks/use-window-size.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "viewport",
+      "type": "registry:component",
+      "title": "Viewport tool",
+      "description": "Shows the app at a device's size in a scaled iframe, so media queries match the device, with grips to drag it to any size.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@toolbelt/toolbelt",
+        "badge",
+        "button",
+        "input-group",
+        "select",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/toolbelt/tools/viewport.tsx",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 {
-  "name": "binnacle",
+  "name": "toolbelt",
   "version": "0.0.1",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "registry:build": "shadcn build",
+    "build": "shadcn build && next build",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
@@ -34,5 +35,6 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "description": "A composable developer toolbar, distributed as a shadcn registry"
 }

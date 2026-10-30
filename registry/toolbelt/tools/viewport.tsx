@@ -1,0 +1,621 @@
+"use client"
+
+import * as React from "react"
+import { createPortal } from "react-dom"
+import { MonitorSmartphoneIcon, RotateCcwSquareIcon } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+import { useWindowSize } from "@/registry/toolbelt/hooks/use-window-size"
+import {
+  TOOLBELT_BAR_HEIGHT,
+  TOOLBELT_FRAME_ATTRIBUTE,
+  ToolbeltTool,
+  useToolbelt,
+} from "@/registry/toolbelt/toolbar/toolbelt"
+
+/**
+ * The Viewport tool: shows the app at a device's size, centred above the bar
+ * and scaled down to fit, with grips on its sides to drag it to any size, as
+ * in Chrome's device mode.
+ *
+ * The app is shown in a same-origin iframe of the current page rather than by
+ * resizing the page itself, because media queries (and so every responsive
+ * class) follow the browser window: only an iframe gives them the device's
+ * width. The page in the frame renders no toolbelt of its own. The frame
+ * starts at the URL the page had when it was framed.
+ */
+
+type ViewportFrame = { width: number; height: number }
+
+type ViewportDevice = ViewportFrame & {
+  name: string
+  /** The heading it's listed under */
+  group: string
+}
+
+type ViewportBreakpoint = { name: string; minWidth: number }
+
+/** CSS-pixel sizes of common devices, in portrait */
+const VIEWPORT_DEVICES: ViewportDevice[] = [
+  { group: "Phone", name: "iPhone SE", width: 375, height: 667 },
+  { group: "Phone", name: "iPhone 16", width: 393, height: 852 },
+  { group: "Phone", name: "iPhone 16 Pro Max", width: 440, height: 956 },
+  { group: "Phone", name: "Pixel 9", width: 412, height: 923 },
+  { group: "Tablet", name: "iPad Mini", width: 768, height: 1024 },
+  { group: "Tablet", name: "iPad Air", width: 820, height: 1180 },
+  { group: "Tablet", name: "iPad Pro 13″", width: 1032, height: 1376 },
+  { group: "Desktop", name: "Laptop", width: 1280, height: 800 },
+  { group: "Desktop", name: "Desktop", width: 1440, height: 900 },
+  { group: "Desktop", name: "Full HD", width: 1920, height: 1080 },
+]
+
+/** Tailwind's default breakpoints */
+const VIEWPORT_BREAKPOINTS: ViewportBreakpoint[] = [
+  { name: "sm", minWidth: 640 },
+  { name: "md", minWidth: 768 },
+  { name: "lg", minWidth: 1024 },
+  { name: "xl", minWidth: 1280 },
+  { name: "2xl", minWidth: 1536 },
+]
+
+/** The smallest and largest side a frame can have, in px */
+const FRAME_SIZE = { min: 240, max: 3840 }
+
+/** Space kept around the frame for its grips and size label */
+const FRAME_MARGIN = 44
+
+/** Space between the frame and a grip's hit area */
+const GRIP_GAP = 4
+/** A grip's hit area across its side, and the grip drawn in it */
+const GRIP_HIT = 16
+const GRIP = { thickness: 5, length: 40 }
+
+const clampSize = (size: number) =>
+  Math.round(Math.min(FRAME_SIZE.max, Math.max(FRAME_SIZE.min, size)))
+
+const sameSize = (a: ViewportFrame, b: ViewportFrame) =>
+  a.width === b.width && a.height === b.height
+
+/** The widest breakpoint a width reaches, or "base" below them all */
+const breakpointAt = (width: number, breakpoints: ViewportBreakpoint[]) =>
+  breakpoints
+    .filter((breakpoint) => width >= breakpoint.minWidth)
+    .sort((a, b) => b.minWidth - a.minWidth)[0]?.name ?? "base"
+
+/**
+ * Where a frame lands in the page above the bar: centred, and scaled down
+ * when it doesn't fit
+ */
+function fitFrame(
+  frame: ViewportFrame,
+  page: { width: number; height: number }
+) {
+  const available = {
+    width: page.width - FRAME_MARGIN * 2,
+    height: page.height - TOOLBELT_BAR_HEIGHT - FRAME_MARGIN * 2,
+  }
+  const scale = Math.min(
+    1,
+    available.width / frame.width,
+    available.height / frame.height
+  )
+  return {
+    scale,
+    x: FRAME_MARGIN + Math.max(0, (available.width - frame.width * scale) / 2),
+    y:
+      FRAME_MARGIN + Math.max(0, (available.height - frame.height * scale) / 2),
+  }
+}
+
+/** The framed size, shared by every part of the tool; null for the full window */
+function useViewportFrame() {
+  const { storageKey } = useToolbelt()
+  return usePersistedState<ViewportFrame | null>(`${storageKey}:viewport`, null)
+}
+
+/** The app's size as the bar shows it: the frame, or the page above the bar */
+function ViewportReadout({
+  breakpoints = VIEWPORT_BREAKPOINTS,
+}: {
+  breakpoints?: ViewportBreakpoint[]
+}) {
+  const [frame] = useViewportFrame()
+  const page = useWindowSize()
+  if (!page) return null
+  const size = frame ?? {
+    width: page.width,
+    height: page.height - TOOLBELT_BAR_HEIGHT,
+  }
+  const { scale } = frame ? fitFrame(frame, page) : { scale: 1 }
+  return (
+    <span className="flex items-center gap-1.5">
+      {frame && <span className="size-1.5 rounded-full bg-primary" />}
+      {size.width} × {size.height}
+      <span className="text-muted-foreground">
+        {breakpointAt(size.width, breakpoints)}
+      </span>
+      {scale < 1 && (
+        <span className="text-muted-foreground">
+          {Math.round(scale * 100)} %
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** A side of the frame as a number input, committed on Enter or blur */
+function SideInput({
+  label,
+  value,
+  placeholder,
+  onCommit,
+}: {
+  label: string
+  value: number | undefined
+  placeholder: number
+  onCommit: (value: number) => void
+}) {
+  const commit = (input: HTMLInputElement) => {
+    const next = Number.parseInt(input.value, 10)
+    if (Number.isNaN(next)) {
+      input.value = value?.toString() ?? ""
+      return
+    }
+    const clamped = clampSize(next)
+    input.value = clamped.toString()
+    if (clamped !== value) onCommit(clamped)
+  }
+
+  return (
+    <InputGroup className="h-7">
+      <InputGroupAddon>
+        <InputGroupText className="text-xs">{label}</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput
+        // Remounts when the frame changes elsewhere, so it shows the new size
+        key={value ?? "none"}
+        type="number"
+        inputMode="numeric"
+        min={FRAME_SIZE.min}
+        max={FRAME_SIZE.max}
+        defaultValue={value}
+        placeholder={placeholder.toString()}
+        aria-label={label === "W" ? "Width" : "Height"}
+        className="font-mono text-xs tabular-nums"
+        onBlur={(e) => commit(e.currentTarget)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit(e.currentTarget)
+        }}
+      />
+    </InputGroup>
+  )
+}
+
+const FULL_WINDOW = "window"
+const CUSTOM = "custom"
+
+const deviceKey = (device: ViewportDevice) =>
+  `${device.name}:${device.width}x${device.height}`
+
+/** Picks a device or size, and shows where the frame stands */
+function ViewportPanel({
+  devices = VIEWPORT_DEVICES,
+  breakpoints = VIEWPORT_BREAKPOINTS,
+}: {
+  devices?: ViewportDevice[]
+  breakpoints?: ViewportBreakpoint[]
+}) {
+  const [frame, setFrame] = useViewportFrame()
+  const page = useWindowSize()
+  const fullWindow = page
+    ? { width: page.width, height: page.height - TOOLBELT_BAR_HEIGHT }
+    : { width: 1280, height: 800 }
+  // Matches a device in either orientation
+  const device =
+    frame &&
+    devices.find(
+      (d) =>
+        sameSize(d, frame) ||
+        sameSize(d, { width: frame.height, height: frame.width })
+    )
+  const selected =
+    frame === null ? FULL_WINDOW : device ? deviceKey(device) : CUSTOM
+  const groups = [...new Set(devices.map((d) => d.group))]
+  const items = [
+    { value: FULL_WINDOW, label: "Full window" },
+    ...devices.map((d) => ({ value: deviceKey(d), label: d.name })),
+    {
+      value: CUSTOM,
+      label:
+        frame && !device ? `Custom ${frame.width} × ${frame.height}` : "Custom",
+    },
+  ]
+  const size = frame ?? fullWindow
+  const scale = frame && page ? fitFrame(frame, page).scale : 1
+
+  return (
+    <div className="flex flex-col gap-3 p-3">
+      <div className="flex items-center gap-1.5">
+        <Select
+          items={items}
+          value={selected}
+          onValueChange={(value) => {
+            if (value === FULL_WINDOW) setFrame(null)
+            else if (value === CUSTOM) setFrame(frame ?? fullWindow)
+            else {
+              const next = devices.find((d) => deviceKey(d) === value)
+              if (next) setFrame({ width: next.width, height: next.height })
+            }
+          }}
+        >
+          <SelectTrigger size="sm" className="min-w-0 flex-1 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} align="start">
+            <SelectGroup>
+              <SelectItem value={FULL_WINDOW} className="text-xs">
+                Full window
+              </SelectItem>
+            </SelectGroup>
+            {groups.map((group) => (
+              <React.Fragment key={group}>
+                <SelectSeparator />
+                <SelectGroup>
+                  <SelectLabel>{group}</SelectLabel>
+                  {devices
+                    .filter((d) => d.group === group)
+                    .map((d) => (
+                      <SelectItem
+                        key={deviceKey(d)}
+                        value={deviceKey(d)}
+                        className="text-xs"
+                      >
+                        {d.name}
+                        <span className="ml-auto font-mono text-muted-foreground tabular-nums">
+                          {d.width} × {d.height}
+                        </span>
+                      </SelectItem>
+                    ))}
+                </SelectGroup>
+              </React.Fragment>
+            ))}
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectItem value={CUSTOM} className="text-xs">
+                Custom
+              </SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon-sm"
+                disabled={!frame}
+                onClick={() =>
+                  frame &&
+                  setFrame({ width: frame.height, height: frame.width })
+                }
+                aria-label="Rotate"
+              />
+            }
+          >
+            <RotateCcwSquareIcon />
+          </TooltipTrigger>
+          <TooltipContent>Rotate</TooltipContent>
+        </Tooltip>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <SideInput
+          label="W"
+          value={frame?.width}
+          placeholder={fullWindow.width}
+          onCommit={(width) => setFrame({ ...size, width })}
+        />
+        <span className="text-xs text-muted-foreground">×</span>
+        <SideInput
+          label="H"
+          value={frame?.height}
+          placeholder={fullWindow.height}
+          onCommit={(height) => setFrame({ ...size, height })}
+        />
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Badge variant="secondary" className="font-mono">
+          {breakpointAt(size.width, breakpoints)}
+        </Badge>
+        {scale < 1 ? `Shown at ${Math.round(scale * 100)} %` : "Actual size"}
+      </div>
+    </div>
+  )
+}
+
+type Side = "left" | "right" | "top" | "bottom"
+
+type Drag = {
+  side: Side
+  pointer: number
+  frame: ViewportFrame
+  scale: number
+}
+
+/**
+ * The framed app: a backdrop over the page, the iframe centred on it at the
+ * frame's size and scaled to fit, its size above it and a grip on each side.
+ * Rendered into the toolbelt's window layer, below every window.
+ */
+function ViewportStage({
+  frame,
+  onFrameChange,
+  breakpoints,
+}: {
+  frame: ViewportFrame
+  onFrameChange: (frame: ViewportFrame) => void
+  breakpoints: ViewportBreakpoint[]
+}) {
+  const { windowLayer } = useToolbelt()
+  const page = useWindowSize()
+  // The page's URL when it was framed; resizing keeps the frame's page as is
+  const [src] = React.useState(() => window.location.href)
+  // While a grip is dragged, the live size; saved when the drag ends
+  const [resizing, setResizing] = React.useState<ViewportFrame | null>(null)
+  const [dragging, setDragging] = React.useState<Side | null>(null)
+  const drag = React.useRef<Drag | null>(null)
+
+  // The page under the backdrop shouldn't scroll along with the wheel
+  React.useLayoutEffect(() => {
+    const root = document.documentElement
+    const previous = root.style.overflow
+    root.style.overflow = "hidden"
+    return () => {
+      root.style.overflow = previous
+    }
+  }, [])
+
+  if (!windowLayer || !page) return null
+
+  const size = resizing ?? frame
+  const { scale, x, y } = fitFrame(size, page)
+  const width = size.width * scale
+  const height = size.height * scale
+
+  // The frame stays centred, so a side moves half of what the frame grows:
+  // the size changes by twice the drag, at the scale the drag started at,
+  // which keeps the grip under the pointer
+  const resized = (e: React.PointerEvent, current: Drag) => {
+    const horizontal = current.side === "left" || current.side === "right"
+    const outward =
+      current.side === "right" || current.side === "bottom" ? 1 : -1
+    const moved =
+      ((horizontal ? e.clientX : e.clientY) - current.pointer) * outward
+    const side = clampSize(
+      (horizontal ? current.frame.width : current.frame.height) +
+        (moved * 2) / current.scale
+    )
+    return horizontal
+      ? { ...current.frame, width: side }
+      : { ...current.frame, height: side }
+  }
+
+  const onPointerDown =
+    (side: Side) => (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return
+      const horizontal = side === "left" || side === "right"
+      drag.current = {
+        side,
+        pointer: horizontal ? e.clientX : e.clientY,
+        frame: size,
+        scale,
+      }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setDragging(side)
+    }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (drag.current) setResizing(resized(e, drag.current))
+  }
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return
+    onFrameChange(resized(e, drag.current))
+    drag.current = null
+    setResizing(null)
+    setDragging(null)
+  }
+
+  // Each grip's hit area, centred on its side, just outside the frame
+  const grips: Record<Side, React.CSSProperties> = {
+    left: {
+      left: x - GRIP_GAP - GRIP_HIT,
+      top: y + height / 2 - GRIP.length,
+      width: GRIP_HIT,
+      height: GRIP.length * 2,
+    },
+    right: {
+      left: x + width + GRIP_GAP,
+      top: y + height / 2 - GRIP.length,
+      width: GRIP_HIT,
+      height: GRIP.length * 2,
+    },
+    top: {
+      left: x + width / 2 - GRIP.length,
+      top: y - GRIP_GAP - GRIP_HIT,
+      width: GRIP.length * 2,
+      height: GRIP_HIT,
+    },
+    bottom: {
+      left: x + width / 2 - GRIP.length,
+      top: y + height + GRIP_GAP,
+      width: GRIP.length * 2,
+      height: GRIP_HIT,
+    },
+  }
+
+  return createPortal(
+    <div
+      data-slot="viewport-stage"
+      className="pointer-events-auto absolute inset-0 bg-muted"
+      style={{
+        zIndex: 0,
+        // A dot grid, so the frame's edge reads against the backdrop
+        backgroundImage:
+          "radial-gradient(circle, var(--border) 1px, transparent 1.5px)",
+        backgroundSize: "20px 20px",
+        backgroundPosition: "center",
+      }}
+    >
+      <div
+        className="absolute flex items-end justify-center font-mono text-xs text-muted-foreground tabular-nums select-none"
+        style={{
+          left: x,
+          top: y - GRIP_GAP - GRIP_HIT - 20,
+          width,
+          height: 20,
+        }}
+      >
+        {size.width} × {size.height} · {breakpointAt(size.width, breakpoints)}
+        {scale < 1 && ` · ${Math.round(scale * 100)} %`}
+      </div>
+      <div
+        className="absolute overflow-hidden rounded-md bg-background shadow-xl ring-1 ring-border"
+        style={{ left: x, top: y, width, height }}
+      >
+        <iframe
+          {...{ [TOOLBELT_FRAME_ATTRIBUTE]: "" }}
+          src={src}
+          title="App at the viewport's size"
+          className="block origin-top-left border-0"
+          style={{
+            width: size.width,
+            height: size.height,
+            transform: `scale(${scale})`,
+          }}
+        />
+      </div>
+      {(Object.keys(grips) as Side[]).map((side) => {
+        const horizontal = side === "left" || side === "right"
+        return (
+          <div
+            key={side}
+            aria-hidden="true"
+            className={cn(
+              "group absolute flex touch-none items-center justify-center",
+              horizontal ? "cursor-ew-resize" : "cursor-ns-resize"
+            )}
+            style={grips[side]}
+            onPointerDown={onPointerDown(side)}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          >
+            <div
+              className={cn(
+                "rounded-full bg-muted-foreground/40 group-hover:bg-muted-foreground",
+                dragging === side && "bg-foreground group-hover:bg-foreground"
+              )}
+              style={
+                horizontal
+                  ? { width: GRIP.thickness, height: GRIP.length }
+                  : { width: GRIP.length, height: GRIP.thickness }
+              }
+            />
+          </div>
+        )
+      })}
+      {/* Holds the resize cursor, and keeps the iframe from taking the
+          pointer, while a grip is dragged */}
+      {dragging && (
+        <div
+          className={cn(
+            "absolute inset-0",
+            dragging === "left" || dragging === "right"
+              ? "cursor-ew-resize"
+              : "cursor-ns-resize"
+          )}
+        />
+      )}
+    </div>,
+    windowLayer
+  )
+}
+
+/**
+ * The Viewport tool for the toolbelt's bar: its button and window, and the
+ * framed app while a size is picked. Pass `devices` and `breakpoints` to match
+ * your project.
+ */
+function ViewportTool({
+  id = "viewport",
+  label = "Viewport",
+  icon = <MonitorSmartphoneIcon />,
+  devices = VIEWPORT_DEVICES,
+  breakpoints = VIEWPORT_BREAKPOINTS,
+}: {
+  id?: string
+  label?: string
+  icon?: React.ReactNode
+  devices?: ViewportDevice[]
+  breakpoints?: ViewportBreakpoint[]
+}) {
+  const [frame, setFrame] = useViewportFrame()
+  return (
+    <>
+      <ToolbeltTool
+        id={id}
+        label={label}
+        icon={icon}
+        width={320}
+        height={160}
+        // The app is framed rather than filling the window
+        active={frame !== null}
+      >
+        <ViewportPanel devices={devices} breakpoints={breakpoints} />
+      </ToolbeltTool>
+      {frame && (
+        <ViewportStage
+          frame={frame}
+          onFrameChange={setFrame}
+          breakpoints={breakpoints}
+        />
+      )}
+    </>
+  )
+}
+
+export {
+  ViewportTool,
+  ViewportPanel,
+  ViewportReadout,
+  useViewportFrame,
+  VIEWPORT_DEVICES,
+  VIEWPORT_BREAKPOINTS,
+  type ViewportFrame,
+  type ViewportDevice,
+  type ViewportBreakpoint,
+}

@@ -1,19 +1,31 @@
-import { Button } from "@/components/ui/button"
+import registry from "@/registry.json"
 
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <main className="mx-auto flex min-h-svh max-w-2xl flex-col gap-10 px-6 py-16">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">toolbelt</h1>
+        <p className="text-muted-foreground">
+          A composable developer toolbar, built from shadcn/ui components and
+          handed out as a shadcn registry. Pick the tools it carries, or build
+          your own.
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">Registry items</h2>
+        {registry.items.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No items yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-2 text-sm">
+            {registry.items.map((item: { name: string }) => (
+              <li key={item.name} className="font-mono">
+                {item.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
   )
 }
