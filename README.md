@@ -71,7 +71,7 @@ Tools depend on the `toolbelt` item through the `@toolbelt` namespace, so a proj
 }
 ```
 
-`/dev` renders the toolbelt with the built tools and stand-ins, and lists what to check.
+`/dev` renders the toolbelt with the built tools over a made-up SaaS landing page.
 
 ## Layout
 

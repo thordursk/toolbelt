@@ -112,8 +112,11 @@ function ToolbeltSettings({
                   <ToolbeltSettingsReserveSpace />
                   <ToolbeltSettingsTools />
                   <Separator className="my-1" />
-                  <ToolbeltSettingsReset />
-                  <ToolbeltSettingsHide />
+                  {/* One row, so the footer takes little room */}
+                  <div className="-mx-1 flex items-center justify-between">
+                    <ToolbeltSettingsReset />
+                    <ToolbeltSettingsHide />
+                  </div>
                 </>
               )}
             </FieldGroup>
@@ -512,29 +515,20 @@ function ToolbeltSettingsTools() {
   )
 }
 
-/** Resets the windows or the settings */
+/** Resets the windows or the settings, as two small buttons after a label */
 function ToolbeltSettingsReset() {
   const { resetWindows, resetSettings } = useToolbelt()
   return (
-    <div className="flex gap-2">
+    <div className="flex items-center gap-0.5">
+      <span className="mr-1 text-muted-foreground">Reset</span>
       <ToolbeltTip content="Close every window and forget where it was dragged">
-        <Button
-          size="sm"
-          variant="outline"
-          className="flex-1"
-          onClick={resetWindows}
-        >
-          Reset windows
+        <Button size="xs" variant="ghost" onClick={resetWindows}>
+          Windows
         </Button>
       </ToolbeltTip>
       <ToolbeltTip content="Back to the default settings">
-        <Button
-          size="sm"
-          variant="outline"
-          className="flex-1"
-          onClick={resetSettings}
-        >
-          Reset settings
+        <Button size="xs" variant="ghost" onClick={resetSettings}>
+          Settings
         </Button>
       </ToolbeltTip>
     </div>
@@ -546,18 +540,22 @@ function ToolbeltSettingsHide() {
   const { hide } = useToolbelt()
   const shortcutLabel = useToggleShortcutLabel()
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      onClick={hide}
-      className="justify-between"
+    <ToolbeltTip
+      content={
+        <>
+          Hide dev tools <Kbd>{shortcutLabel}</Kbd>
+        </>
+      }
     >
-      <span className="flex items-center gap-1.5">
-        <EyeOffIcon data-icon="inline-start" />
-        Hide dev tools
-      </span>
-      <Kbd>{shortcutLabel}</Kbd>
-    </Button>
+      <Button
+        size="icon-xs"
+        variant="ghost"
+        aria-label="Hide dev tools"
+        onClick={hide}
+      >
+        <EyeOffIcon />
+      </Button>
+    </ToolbeltTip>
   )
 }
 
