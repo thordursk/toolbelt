@@ -2,21 +2,32 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
-import { EyeOffIcon, GripVerticalIcon, InfoIcon, XIcon } from "lucide-react"
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+import {
+  CheckIcon,
+  EllipsisIcon,
+  EllipsisVerticalIcon,
+  EyeOffIcon,
+  GripVerticalIcon,
+  InfoIcon,
+  XIcon,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { Kbd } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { Toggle } from "@/components/ui/toggle"
@@ -41,6 +52,18 @@ const BAR_SIZE = 36
  */
 const FRAME_ATTRIBUTE = "data-toolbelt-frame"
 
+/**
+ * Marks the toolbelt's own UI on the page: the bar, its windows, popovers,
+ * tooltips and notices. Tools that look at the page, such as Screenshot,
+ * leave it out with `isToolbeltUi`
+ */
+const UI_ATTRIBUTE = "data-toolbelt-ui"
+const ui = { [UI_ATTRIBUTE]: "" }
+
+/** True for a node that's part of the toolbelt's own UI, or inside it */
+const isToolbeltUi = (node: Node) =>
+  node instanceof Element && node.closest(`[${UI_ATTRIBUTE}]`) !== null
+
 /** Space between a window and the bar or the page's edge */
 const WINDOW_GAP = 8
 
@@ -64,6 +87,13 @@ type ToolbeltSettings = {
   toolLabels: "auto" | "always" | "never"
   /** Show the readouts at the start of the bar */
   readouts: boolean
+  /** Ids of the tools left out of the bar */
+  hiddenTools: string[]
+  /**
+   * Ids of the tools in the order the bar shows them. Tools not in it follow,
+   * in the order they're rendered
+   */
+  toolOrder: string[]
 }
 
 const DEFAULT_SETTINGS: ToolbeltSettings = {
@@ -71,6 +101,8 @@ const DEFAULT_SETTINGS: ToolbeltSettings = {
   reserveSpace: true,
   toolLabels: "auto",
   readouts: true,
+  hiddenTools: [],
+  toolOrder: [],
 }
 
 type Side = "top" | "bottom" | "left" | "right"
@@ -130,6 +162,17 @@ const TOOL_SIZE: Record<ToolDisplay, { width: number; height: number }> = {
  */
 const POPOVER_REOPEN_MS = 300
 
+/** A tool as the settings list it */
+type ToolbeltToolInfo = {
+  id: string
+  label: string
+  icon: React.ReactNode
+  /** Changing the page, which earns it a dot */
+  active: boolean
+  /** Shown in the bar, rather than hidden in the settings */
+  shown: boolean
+}
+
 type ToolbeltContextValue = {
   storageKey: string
   settings: ToolbeltSettings
@@ -145,7 +188,17 @@ type ToolbeltContextValue = {
   /** Where each tool's window opened, beside the control that opened it */
   openedAt: Partial<Record<string, Position>>
   windowLayer: HTMLDivElement | null
-  registerTool: (id: string, config: ToolConfig) => () => void
+  /** Every tool rendered in the bar, shown or hidden, in the bar's order */
+  tools: ToolbeltToolInfo[]
+  /** Lists a tool in the settings; returns its removal */
+  registerTool: (
+    id: string,
+    info: Omit<ToolbeltToolInfo, "id" | "shown">
+  ) => () => void
+  /** How a tool's window or popover opens, read when it's opened */
+  configureTool: (id: string, config: ToolConfig) => void
+  /** Whether a tool is shown in the bar, rather than hidden in the settings */
+  isToolShown: (id: string) => boolean
   /** Whether a tool's window or popover is open */
   isOpen: (id: string) => boolean
   open: (id: string, trigger?: Element | null) => void
@@ -267,7 +320,9 @@ function ToolbeltTip({
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipContent side={side}>{content}</TooltipContent>
+      <TooltipContent side={side} {...ui}>
+        {content}
+      </TooltipContent>
     </Tooltip>
   )
 }
@@ -303,7 +358,10 @@ function ToolbeltInfo({
       >
         <InfoIcon className="size-3" />
       </HoverCardTrigger>
-      <HoverCardContent className="flex w-60 flex-col gap-1.5 text-xs leading-relaxed">
+      <HoverCardContent
+        {...ui}
+        className="flex w-60 flex-col gap-1.5 text-xs leading-relaxed"
+      >
         {children}
       </HoverCardContent>
     </HoverCard>
@@ -403,17 +461,46 @@ function ToolbeltRoot({
   // Popovers are passing, so unlike windows they aren't kept across reloads
   const [openPopover, setOpenPopover] = React.useState<string | null>(null)
   const popoverClosed = React.useRef({ id: "", at: 0 })
-  const tools = React.useRef(new Map<string, ToolConfig>())
+  // Tools in the order they register, which is the order they render in
+  const [registered, setRegistered] = React.useState<
+    Omit<ToolbeltToolInfo, "shown">[]
+  >([])
+  const toolConfigs = React.useRef(new Map<string, ToolConfig>())
   const shortcutLabel = useToggleShortcutLabel()
 
-  const registerTool = React.useCallback((id: string, config: ToolConfig) => {
-    tools.current.set(id, config)
-    return () => {
-      tools.current.delete(id)
-    }
+  const registerTool = React.useCallback(
+    (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) => {
+      setRegistered((previous) =>
+        previous.some((tool) => tool.id === id)
+          ? previous.map((tool) => (tool.id === id ? { id, ...info } : tool))
+          : [...previous, { id, ...info }]
+      )
+      return () =>
+        setRegistered((previous) => previous.filter((tool) => tool.id !== id))
+    },
+    []
+  )
+
+  const configureTool = React.useCallback((id: string, config: ToolConfig) => {
+    toolConfigs.current.set(id, config)
   }, [])
 
-  const isPopover = (id: string) => tools.current.get(id)?.display === "popover"
+  const isToolShown = (id: string) => !settings.hiddenTools.includes(id)
+
+  // The saved order first, then tools it doesn't know yet as they render
+  const ordered = [
+    ...settings.toolOrder.flatMap(
+      (id) => registered.find((tool) => tool.id === id) ?? []
+    ),
+    ...registered.filter((tool) => !settings.toolOrder.includes(tool.id)),
+  ]
+  const tools = ordered.map((tool) => ({
+    ...tool,
+    shown: isToolShown(tool.id),
+  }))
+
+  const isPopover = (id: string) =>
+    toolConfigs.current.get(id)?.display === "popover"
 
   const isOpen = (id: string) => openTools.includes(id) || openPopover === id
 
@@ -439,7 +526,7 @@ function ToolbeltRoot({
       setOpenPopover(id)
       return
     }
-    const config = tools.current.get(id)
+    const config = toolConfigs.current.get(id)
     if (config) {
       const at =
         config.placement === "top-center"
@@ -511,7 +598,10 @@ function ToolbeltRoot({
     openPopover,
     openedAt,
     windowLayer,
+    tools,
     registerTool,
+    configureTool,
+    isToolShown,
     isOpen,
     open,
     close,
@@ -531,10 +621,12 @@ function ToolbeltRoot({
             <div
               role="status"
               data-slot="toolbelt-hidden-notice"
-              className="fixed right-3 bottom-3 z-50 flex items-center gap-3 rounded-lg border bg-popover py-2 pr-2 pl-3 text-xs text-popover-foreground shadow-lg"
+              {...ui}
+              className="fixed right-3 bottom-3 z-50 flex items-center gap-2 rounded-lg border bg-popover py-1.5 pr-1.5 pl-3 text-xs text-popover-foreground shadow-lg"
             >
-              Developer tools hidden. Press <Kbd>{shortcutLabel}</Kbd> to show
-              them again.
+              Dev tools hidden
+              {/* The shortcut that brings them back */}
+              <Kbd>{shortcutLabel}</Kbd>
               <Button size="xs" variant="outline" onClick={show}>
                 Undo
               </Button>
@@ -546,6 +638,7 @@ function ToolbeltRoot({
             <div
               ref={setWindowLayer}
               data-slot="toolbelt-window-layer"
+              {...ui}
               className={cn(
                 "pointer-events-none fixed z-50",
                 LAYER_INSET[settings.position]
@@ -580,6 +673,7 @@ function ToolbeltBar({ className, ...props }: React.ComponentProps<"div">) {
         isVertical(settings.position) ? "vertical" : "horizontal"
       }
       data-slot="toolbelt-bar"
+      {...ui}
       data-position={settings.position}
       className={cn(
         "@container/toolbelt fixed z-50 flex items-center gap-2 bg-background text-xs text-muted-foreground select-none",
@@ -648,53 +742,289 @@ function ToolbeltReadout({
   className?: string
   children: React.ReactNode
 }) {
-  const { toggle, settings } = useToolbelt()
+  const { toggle, settings, isToolShown } = useToolbelt()
   const vertical = isVertical(settings.position)
-  const content = tool ? (
-    <button
-      type="button"
-      data-slot="toolbelt-readout"
-      aria-label={label}
-      onClick={(e) => toggle(tool, e.currentTarget)}
-      className={cn(
-        "flex shrink-0 items-center gap-2 rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-        // Sized across the bar, whichever way its text runs
-        vertical ? "w-6 py-1" : "h-6 px-1",
-        className
-      )}
-    >
-      {children}
-    </button>
-  ) : (
-    <span
-      data-slot="toolbelt-readout"
-      className={cn(
-        "flex shrink-0 items-center gap-2 font-mono tabular-nums",
-        className
-      )}
-    >
-      {children}
-    </span>
-  )
+  // A hidden tool can't open, so its readout is a plain value
+  const content =
+    tool && isToolShown(tool) ? (
+      <button
+        type="button"
+        data-slot="toolbelt-readout"
+        aria-label={label}
+        onClick={(e) => toggle(tool, e.currentTarget)}
+        className={cn(
+          "flex shrink-0 items-center gap-2 rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+          // Sized across the bar, whichever way its text runs
+          vertical ? "w-6 py-1" : "h-6 px-1",
+          className
+        )}
+      >
+        {children}
+      </button>
+    ) : (
+      <span
+        data-slot="toolbelt-readout"
+        className={cn(
+          "flex shrink-0 items-center gap-2 font-mono tabular-nums",
+          className
+        )}
+      >
+        {children}
+      </span>
+    )
   return label ? <ToolbeltTip content={label}>{content}</ToolbeltTip> : content
 }
 
-/** The tool buttons and actions at the end of the bar */
-function ToolbeltTools({ className, ...props }: React.ComponentProps<"div">) {
-  const { settings } = useToolbelt()
+/** A tool button's length along the bar with its icon alone: `min-w-7` across a horizontal bar, `h-6` down a vertical one */
+const TOOL_ICON_LENGTH = { horizontal: 28, vertical: 24 }
+
+/** A labelled tool button's width less its label: `px-1.5` either side of a 14px icon, and `gap-1` before the label */
+const TOOL_LABEL_EXTRA = 12 + 14 + 4
+
+/** The More button's length along the bar: `icon-xs` */
+const MORE_LENGTH = 24
+
+/** The most of the bar the readouts keep when the tools need room */
+const READOUTS_SHARE = 0.4
+
+/** Children of the tools group the layout places, rather than measures */
+const LAID_OUT = "[data-slot=toolbelt-tool], [data-slot=toolbelt-more]"
+
+let textCanvas: CanvasRenderingContext2D | null = null
+
+/** A label's width, measured off screen so it counts even while overflowed */
+function textWidth(text: string, font: string) {
+  textCanvas ??= document.createElement("canvas").getContext("2d")
+  if (!textCanvas) return text.length * 7
+  textCanvas.font = font
+  return textCanvas.measureText(text).width
+}
+
+type ToolsLayout = {
+  /** Labels beside the tools' icons */
+  labels: boolean
+  /** Ids of the tools in the More menu rather than the bar, in the bar's order */
+  overflow: string[]
+}
+
+/**
+ * Which tools fit in the bar, and whether with labels. The readouts keep
+ * their length up to a share of the bar, the other controls in the group keep
+ * theirs, and the tools share what's left, in the bar's order; those that
+ * don't fit go in the More menu. Auto labels show only if every tool fits
+ * with its label.
+ */
+function layoutTools(
+  group: HTMLElement,
+  bar: HTMLElement,
+  tools: Pick<ToolbeltToolInfo, "id" | "label">[],
+  vertical: boolean,
+  labelSetting: ToolbeltSettings["toolLabels"]
+): ToolsLayout {
+  const along = (element: Element) => {
+    const rect = element.getBoundingClientRect()
+    const style = getComputedStyle(element)
+    return vertical
+      ? rect.height +
+          parseFloat(style.marginTop) +
+          parseFloat(style.marginBottom)
+      : rect.width +
+          parseFloat(style.marginLeft) +
+          parseFloat(style.marginRight)
+  }
+  const barStyle = getComputedStyle(bar)
+  const groupStyle = getComputedStyle(group)
+  const gap =
+    parseFloat(vertical ? groupStyle.rowGap : groupStyle.columnGap) || 0
+  const barGap =
+    parseFloat(vertical ? barStyle.rowGap : barStyle.columnGap) || 0
+  const length = vertical
+    ? bar.clientHeight -
+      parseFloat(barStyle.paddingTop) -
+      parseFloat(barStyle.paddingBottom)
+    : bar.clientWidth -
+      parseFloat(barStyle.paddingLeft) -
+      parseFloat(barStyle.paddingRight)
+
+  const others = [...group.children].filter(
+    (child) =>
+      !child.matches(LAID_OUT) && getComputedStyle(child).display !== "none"
+  )
+  const othersLength = others.reduce(
+    (sum, child) => sum + along(child) + gap,
+    0
+  )
+  const readouts = bar.querySelector<HTMLElement>(
+    "[data-slot=toolbelt-readouts]"
+  )
+  const readoutsLength = readouts
+    ? Math.min(
+        vertical ? readouts.scrollHeight : readouts.scrollWidth,
+        length * READOUTS_SHARE
+      ) + barGap
+    : 0
+  const room = length - readoutsLength - othersLength
+
+  const font = `500 ${groupStyle.fontSize} ${groupStyle.fontFamily}`
+  const iconOnly = vertical
+    ? TOOL_ICON_LENGTH.vertical
+    : TOOL_ICON_LENGTH.horizontal
+  const lengths = (labels: boolean) =>
+    tools.map(
+      (tool) =>
+        (labels
+          ? Math.ceil(TOOL_LABEL_EXTRA + textWidth(tool.label, font))
+          : iconOnly) + gap
+    )
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
+
+  const labels =
+    !vertical &&
+    (labelSetting === "always" ||
+      (labelSetting === "auto" && sum(lengths(true)) <= room))
+  const each = lengths(labels)
+  if (sum(each) <= room) return { labels, overflow: [] }
+
+  let left = room - MORE_LENGTH - gap
+  let fit = 0
+  for (const toolLength of each) {
+    if (toolLength > left) break
+    left -= toolLength
+    fit++
+  }
+  return { labels, overflow: tools.slice(fit).map((tool) => tool.id) }
+}
+
+const sameLayout = (a: ToolsLayout, b: ToolsLayout) =>
+  a.labels === b.labels && a.overflow.join() === b.overflow.join()
+
+const ToolsLayoutContext = React.createContext<
+  (ToolsLayout & { moreButton: HTMLElement | null }) | null
+>(null)
+
+/**
+ * The tool buttons and actions at the end of the bar. Tools come first, in
+ * the settings' order; those that don't fit go in a More menu after them, so
+ * the other controls, such as Settings, always stay in reach
+ */
+function ToolbeltTools({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { settings, tools, popupSide, isOpen, toggle } = useToolbelt()
+  const vertical = isVertical(settings.position)
+  const group = React.useRef<HTMLDivElement>(null)
+  const [moreButton, setMoreButton] = React.useState<HTMLButtonElement | null>(
+    null
+  )
+  const [layout, setLayout] = React.useState<ToolsLayout>({
+    labels: false,
+    overflow: [],
+  })
+
+  const shown = tools.filter((tool) => tool.shown)
+  // Read by the layout without re-running it for every new icon element
+  const latestShown = React.useRef(shown)
+  React.useLayoutEffect(() => {
+    latestShown.current = shown
+  })
+  const shownKey = shown.map((tool) => `${tool.id}:${tool.label}`).join("|")
+
+  React.useLayoutEffect(() => {
+    const element = group.current
+    const bar = element?.closest<HTMLElement>("[data-slot=toolbelt-bar]")
+    if (!element || !bar) return
+    const update = () => {
+      const next = layoutTools(
+        element,
+        bar,
+        latestShown.current,
+        vertical,
+        settings.toolLabels
+      )
+      setLayout((previous) => (sameLayout(previous, next) ? previous : next))
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [vertical, settings.toolLabels, shownKey])
+
+  const overflowed = shown.filter((tool) => layout.overflow.includes(tool.id))
+
   return (
-    <div
-      data-slot="toolbelt-tools"
-      className={cn(
-        "flex shrink-0 items-center gap-0.5",
-        // Across the whole bar, so separators in it match those in the readouts
-        isVertical(settings.position)
-          ? "mt-auto w-full flex-col"
-          : "ml-auto h-full",
-        className
-      )}
-      {...props}
-    />
+    <ToolsLayoutContext value={{ ...layout, moreButton }}>
+      <div
+        ref={group}
+        data-slot="toolbelt-tools"
+        className={cn(
+          "flex shrink-0 items-center gap-0.5",
+          // Across the whole bar, so separators in it match those in the readouts
+          vertical ? "mt-auto w-full flex-col" : "ml-auto h-full",
+          className
+        )}
+        {...props}
+      >
+        {children}
+        {overflowed.length > 0 && (
+          <DropdownMenu>
+            <ToolbeltTip content="More tools">
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    ref={setMoreButton}
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label="More tools"
+                    data-slot="toolbelt-more"
+                    // After the tools, before the other controls
+                    style={{ order: -1 }}
+                    className={cn(
+                      "relative",
+                      overflowed.some((tool) => isOpen(tool.id)) &&
+                        "bg-muted text-foreground"
+                    )}
+                  />
+                }
+              >
+                {vertical ? <EllipsisVerticalIcon /> : <EllipsisIcon />}
+                {overflowed.some((tool) => tool.active) && (
+                  <span className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary" />
+                )}
+              </DropdownMenuTrigger>
+            </ToolbeltTip>
+            <DropdownMenuContent
+              side={popupSide}
+              align="end"
+              sideOffset={8}
+              {...ui}
+              className="w-auto min-w-40"
+            >
+              <DropdownMenuGroup>
+                {overflowed.map((tool) => (
+                  <DropdownMenuItem
+                    key={tool.id}
+                    onClick={() => toggle(tool.id, moreButton)}
+                    className={cn(
+                      "text-xs [&_svg:not([class*='size-'])]:size-3.5",
+                      isOpen(tool.id) && "font-medium"
+                    )}
+                  >
+                    {tool.icon}
+                    <span className="flex-1">{tool.label}</span>
+                    {tool.active && (
+                      <span className="size-1.5 rounded-full bg-primary" />
+                    )}
+                    {isOpen(tool.id) && <CheckIcon />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </ToolsLayoutContext>
   )
 }
 
@@ -736,6 +1066,8 @@ function ToolbeltTool({
   const {
     settings,
     registerTool,
+    configureTool,
+    isToolShown,
     isOpen,
     toggle,
     open,
@@ -745,14 +1077,39 @@ function ToolbeltTool({
     openedAt,
     windowLayer,
   } = useToolbelt()
+  const layout = React.useContext(ToolsLayoutContext)
 
+  // The latest icon, without re-registering for every new icon element
+  const latestIcon = React.useRef(icon)
+  React.useEffect(() => {
+    latestIcon.current = icon
+  })
   React.useEffect(
-    () => registerTool(id, { display, width, height, placement }),
-    [registerTool, id, display, width, height, placement]
+    () => registerTool(id, { label, icon: latestIcon.current, active }),
+    [registerTool, id, label, active]
+  )
+  React.useEffect(
+    () => configureTool(id, { display, width, height, placement }),
+    [configureTool, id, display, width, height, placement]
   )
 
+  // Still registered while hidden, so the settings can show it again
+  if (!isToolShown(id)) return null
+
   const opened = isOpen(id)
-  const labels = isVertical(settings.position) ? "never" : settings.toolLabels
+  // In the More menu: the button leaves the bar, and the tool opens off the
+  // More button instead
+  const overflowed = layout?.overflow.includes(id) ?? false
+  // Outside a ToolbeltTools nothing measures the bar, so only "always" labels
+  const labelled = layout
+    ? layout.labels
+    : !isVertical(settings.position) && settings.toolLabels === "always"
+  // Tools come first in the tools group: those the settings order, in that
+  // order, then any it doesn't know yet, as rendered; then the More button,
+  // then other controls. From the settings alone, so the bar never shifts as
+  // tools register
+  const ordered = settings.toolOrder.indexOf(id)
+  const order = ordered === -1 ? -2 : ordered - settings.toolOrder.length - 2
 
   const button = (
     <Toggle
@@ -764,18 +1121,14 @@ function ToolbeltTool({
       }
       aria-label={label}
       data-slot="toolbelt-tool"
-      className="relative h-6 px-1.5 text-xs aria-pressed:text-foreground"
+      className={cn(
+        "relative h-6 px-1.5 text-xs aria-pressed:text-foreground",
+        overflowed && "hidden"
+      )}
+      style={{ order }}
     >
       {icon}
-      <span
-        className={cn(
-          labels === "never" && "hidden",
-          // Icons alone until the bar has room for every label
-          labels === "auto" && "hidden @4xl/toolbelt:inline"
-        )}
-      >
-        {label}
-      </span>
+      <span className={cn(!labelled && "hidden")}>{label}</span>
       {active && (
         <span
           data-slot="toolbelt-tool-active"
@@ -799,6 +1152,7 @@ function ToolbeltTool({
           icon={icon}
           width={width}
           height={height}
+          anchor={overflowed ? layout?.moreButton : undefined}
         >
           {children}
         </ToolbeltPopover>
@@ -833,13 +1187,16 @@ function ToolbeltTool({
 
 /**
  * A popover tool's content, off its button and away from the page's edge:
- * a title row over the content, which scrolls past `height`
+ * a title row over the content, which scrolls past `height`. Built on Base UI
+ * rather than shadcn's PopoverContent for its `anchor`: a tool in the More
+ * menu opens off the More button, its own being out of the bar
  */
 function ToolbeltPopover({
   title,
   icon,
   width,
   height,
+  anchor,
   className,
   children,
 }: {
@@ -847,37 +1204,51 @@ function ToolbeltPopover({
   icon?: React.ReactNode
   width: number
   height: number
+  /** What it opens off, if not its trigger */
+  anchor?: Element | null
   className?: string
   children: React.ReactNode
 }) {
   const { popupSide } = useToolbelt()
   const popup = React.useRef<HTMLDivElement>(null)
   return (
-    <PopoverContent
-      side={popupSide}
-      sideOffset={8}
-      // The popup itself rather than its first control, which may be an info
-      // icon whose card would open along with the popover
-      ref={popup}
-      initialFocus={popup}
-      data-slot="toolbelt-popover"
-      className={cn("gap-0 p-0 text-xs", className)}
-      style={{ width, maxHeight: height }}
-    >
-      <div className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
-        {icon}
-        <PopoverTitle className="truncate text-xs text-foreground">
-          {title}
-        </PopoverTitle>
-      </div>
-      <Separator />
-      <div
-        data-slot="toolbelt-popover-content"
-        className="min-h-0 flex-1 overflow-auto"
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Positioner
+        side={popupSide}
+        sideOffset={8}
+        anchor={anchor ?? undefined}
+        className="isolate z-50"
       >
-        {children}
-      </div>
-    </PopoverContent>
+        <PopoverPrimitive.Popup
+          // The popup itself rather than its first control, which may be an
+          // info icon whose card would open along with the popover
+          ref={popup}
+          initialFocus={popup}
+          data-slot="toolbelt-popover"
+          {...ui}
+          // shadcn's PopoverContent, without its padding and gap
+          className={cn(
+            "z-50 flex origin-(--transform-origin) flex-col rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            className
+          )}
+          style={{ width, maxHeight: height }}
+        >
+          <div className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+            {icon}
+            <PopoverTitle className="truncate text-xs text-foreground">
+              {title}
+            </PopoverTitle>
+          </div>
+          <Separator />
+          <div
+            data-slot="toolbelt-popover-content"
+            className="min-h-0 flex-1 overflow-auto"
+          >
+            {children}
+          </div>
+        </PopoverPrimitive.Popup>
+      </PopoverPrimitive.Positioner>
+    </PopoverPrimitive.Portal>
   )
 }
 
@@ -1051,6 +1422,8 @@ function ToolbeltHide(
 export {
   BAR_SIZE as TOOLBELT_BAR_SIZE,
   FRAME_ATTRIBUTE as TOOLBELT_FRAME_ATTRIBUTE,
+  UI_ATTRIBUTE as TOOLBELT_UI_ATTRIBUTE,
+  isToolbeltUi,
   DEFAULT_SETTINGS as TOOLBELT_DEFAULT_SETTINGS,
   Toolbelt,
   ToolbeltBar,
@@ -1070,5 +1443,6 @@ export {
   useToggleShortcutLabel,
   type ToolbeltPosition,
   type ToolbeltSettings,
+  type ToolbeltToolInfo,
   type ToolDisplay,
 }

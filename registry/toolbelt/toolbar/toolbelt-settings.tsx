@@ -1,7 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  EyeOffIcon,
+  GripVerticalIcon,
   PanelBottomIcon,
   PanelLeftIcon,
   PanelRightIcon,
@@ -21,7 +26,9 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { cn } from "@/lib/utils"
 import {
+  TOOLBELT_UI_ATTRIBUTE,
   ToolbeltInfo,
   ToolbeltTip,
   useToggleShortcutLabel,
@@ -30,12 +37,26 @@ import {
   type ToolbeltSettings,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
+type SettingsPages = {
+  /** The page showing in place of the main list, or null for the list */
+  page: string | null
+  openPage: (page: string | null) => void
+  /** Where the showing page renders, beside the hidden main list */
+  slot: HTMLDivElement | null
+}
+
+const SettingsPagesContext = React.createContext<SettingsPages>({
+  page: null,
+  openPage: () => {},
+  slot: null,
+})
+
 /**
  * The toolbelt's settings: a button in the bar that opens them in a popover,
  * rather than a window like a tool's. With no children it shows every
  * built-in setting; pass children to choose which, in what order, and to add
- * your own as `ToolbeltSettingsRow`s, reading and writing through
- * `useToolbelt`.
+ * your own as `ToolbeltSettingsRow`s and `ToolbeltSettingsPage`s, reading and
+ * writing through `useToolbelt`.
  */
 function ToolbeltSettings({
   label = "Settings",
@@ -47,8 +68,11 @@ function ToolbeltSettings({
   const { popupSide } = useToolbelt()
   const shortcutLabel = useToggleShortcutLabel()
   const popup = React.useRef<HTMLDivElement>(null)
+  const [page, setPage] = React.useState<string | null>(null)
+  const [slot, setSlot] = React.useState<HTMLDivElement | null>(null)
   return (
-    <Popover>
+    // Opens on the main list again, whichever page it closed on
+    <Popover onOpenChange={(open) => !open && setPage(null)}>
       <ToolbeltTip content={label}>
         <PopoverTrigger
           render={
@@ -72,30 +96,45 @@ function ToolbeltSettings({
         ref={popup}
         initialFocus={popup}
         data-slot="toolbelt-settings"
+        {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
         className="w-64 gap-0 p-0 text-xs"
       >
-        <div className="flex items-center gap-1.5 px-3 py-2.5">
-          <PopoverTitle className="text-xs">Settings</PopoverTitle>
-          <ToolbeltInfo>
-            <p>Settings are kept in this browser.</p>
-            <p>
-              <Kbd>{shortcutLabel}</Kbd> hides and shows the developer tools.
-            </p>
-          </ToolbeltInfo>
-        </div>
-        <Separator />
-        <FieldGroup className="gap-2.5 p-3">
-          {children ?? (
-            <>
-              <ToolbeltSettingsPosition />
-              <ToolbeltSettingsToolLabels />
-              <ToolbeltSettingsReadouts />
-              <ToolbeltSettingsReserveSpace />
-              <Separator className="my-1" />
-              <ToolbeltSettingsReset />
-            </>
-          )}
-        </FieldGroup>
+        <SettingsPagesContext value={{ page, openPage: setPage, slot }}>
+          {/* Hidden rather than unmounted while a page shows, since the pages
+              are among its children */}
+          <div className={cn("flex flex-col", page !== null && "hidden")}>
+            <div className="flex items-center gap-1.5 px-3 py-2.5">
+              <PopoverTitle className="text-xs">Settings</PopoverTitle>
+              <ToolbeltInfo>
+                <p>Settings are kept in this browser.</p>
+                <p>
+                  <Kbd>{shortcutLabel}</Kbd> hides and shows the developer
+                  tools.
+                </p>
+              </ToolbeltInfo>
+            </div>
+            <Separator />
+            <FieldGroup className="gap-2.5 p-3">
+              {children ?? (
+                <>
+                  <ToolbeltSettingsPosition />
+                  <ToolbeltSettingsToolLabels />
+                  <ToolbeltSettingsReadouts />
+                  <ToolbeltSettingsReserveSpace />
+                  <ToolbeltSettingsTools />
+                  <Separator className="my-1" />
+                  <ToolbeltSettingsReset />
+                  <ToolbeltSettingsHide />
+                </>
+              )}
+            </FieldGroup>
+          </div>
+          <div
+            ref={setSlot}
+            data-slot="toolbelt-settings-page"
+            className={cn("flex flex-col", page === null && "hidden")}
+          />
+        </SettingsPagesContext>
       </PopoverContent>
     </Popover>
   )
@@ -132,6 +171,80 @@ function ToolbeltSettingsRow({
       </div>
       {children}
     </Field>
+  )
+}
+
+/**
+ * A row that opens a page of its own in the settings popover, in place of the
+ * main list, with a back button. `summary` sits at the end of the row
+ */
+function ToolbeltSettingsPage({
+  id,
+  label,
+  summary,
+  info,
+  children,
+}: {
+  id: string
+  label: string
+  summary?: React.ReactNode
+  /** An explanation behind an info icon in the page's header */
+  info?: React.ReactNode
+  /** The page's content */
+  children: React.ReactNode
+}) {
+  const { page, openPage, slot } = React.useContext(SettingsPagesContext)
+  const link = React.useRef<HTMLButtonElement>(null)
+  const back = React.useRef<HTMLButtonElement>(null)
+  const showing = page === id
+  const wasShowing = React.useRef(false)
+
+  // Into the page at its back button, and back out at the row that opened it
+  React.useEffect(() => {
+    if (showing) back.current?.focus()
+    else if (wasShowing.current) link.current?.focus()
+    wasShowing.current = showing
+  }, [showing])
+
+  return (
+    <>
+      <Button
+        ref={link}
+        variant="ghost"
+        size="sm"
+        onClick={() => openPage(id)}
+        data-slot="toolbelt-settings-page-link"
+        className="-mx-2 h-7 justify-between px-2 text-xs font-normal"
+      >
+        {label}
+        <span className="flex items-center gap-1 text-muted-foreground">
+          {summary}
+          <ChevronRightIcon />
+        </span>
+      </Button>
+      {showing &&
+        slot &&
+        createPortal(
+          <>
+            <div className="flex items-center gap-1.5 py-2 pr-3 pl-1.5">
+              <Button
+                ref={back}
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Back to settings"
+                onClick={() => openPage(null)}
+              >
+                <ChevronLeftIcon />
+              </Button>
+              <span className="text-xs font-medium">{label}</span>
+              {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
+            </div>
+            <Separator />
+            <div className="flex flex-col gap-2.5 p-3">{children}</div>
+          </>,
+          slot
+        )}
+    </>
   )
 }
 
@@ -272,6 +385,141 @@ function ToolbeltSettingsReserveSpace() {
   )
 }
 
+/** `id` moved to `index`, the rest keeping their order */
+const moveTo = (ids: string[], id: string, index: number) => {
+  const next = ids.filter((other) => other !== id)
+  next.splice(index, 0, id)
+  return next
+}
+
+/**
+ * The tools in the bar's order, each with a switch to show or hide it.
+ * Dragged to reorder, or from its grip with the arrow keys
+ */
+function ToolList() {
+  const { tools, settings, updateSettings } = useToolbelt()
+  // While dragging, the order as it would drop; saved on the drop
+  const [preview, setPreview] = React.useState<string[] | null>(null)
+  const [dragging, setDragging] = React.useState<string | null>(null)
+  const list = React.useRef<HTMLUListElement>(null)
+  // A tool moved from the keyboard, whose grip takes focus again once moved
+  const [moved, setMoved] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (!moved) return
+    list.current
+      ?.querySelector<HTMLElement>(`[data-tool-grip="${CSS.escape(moved)}"]`)
+      ?.focus()
+  }, [moved, tools])
+
+  if (tools.length === 0) {
+    return <p className="text-muted-foreground">No tools in the bar.</p>
+  }
+
+  const ids = preview ?? tools.map((tool) => tool.id)
+  const byId = new Map(tools.map((tool) => [tool.id, tool]))
+  const saveOrder = (toolOrder: string[]) => updateSettings({ toolOrder })
+  const setShown = (id: string, shown: boolean) =>
+    updateSettings({
+      hiddenTools: shown
+        ? settings.hiddenTools.filter((hidden) => hidden !== id)
+        : [...settings.hiddenTools, id],
+    })
+
+  return (
+    <ul ref={list} aria-label="Tools" className="-mx-1 flex flex-col gap-0.5">
+      {ids.map((id, index) => {
+        const tool = byId.get(id)
+        if (!tool) return null
+        return (
+          <li
+            key={id}
+            draggable
+            onDragStart={(e) => {
+              setDragging(id)
+              setPreview(ids)
+              e.dataTransfer.effectAllowed = "move"
+              e.dataTransfer.setData("text/plain", id)
+            }}
+            onDragOver={(e) => {
+              if (!dragging) return
+              e.preventDefault()
+              if (dragging !== id) setPreview(moveTo(ids, dragging, index))
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              if (preview) saveOrder(preview)
+            }}
+            // Also after a drop outside the list, which leaves the order as it was
+            onDragEnd={() => {
+              setDragging(null)
+              setPreview(null)
+            }}
+            data-slot="toolbelt-settings-tool"
+            className={cn(
+              "flex h-8 items-center gap-2 rounded-md px-1",
+              dragging === id && "bg-muted opacity-60"
+            )}
+          >
+            <button
+              type="button"
+              aria-label={`Move ${tool.label}, with the arrow keys`}
+              data-tool-grip={id}
+              onKeyDown={(e) => {
+                const to =
+                  e.key === "ArrowUp"
+                    ? index - 1
+                    : e.key === "ArrowDown"
+                      ? index + 1
+                      : -1
+                if (to < 0 || to >= ids.length) return
+                e.preventDefault()
+                saveOrder(moveTo(ids, id, to))
+                setMoved(id)
+              }}
+              className="flex cursor-grab rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
+            >
+              <GripVerticalIcon className="size-3.5" />
+            </button>
+            <span className="flex text-muted-foreground [&_svg]:size-3.5">
+              {tool.icon}
+            </span>
+            <span
+              className={cn(
+                "flex-1 truncate",
+                !tool.shown && "text-muted-foreground"
+              )}
+            >
+              {tool.label}
+            </span>
+            <Switch
+              size="sm"
+              checked={tool.shown}
+              onCheckedChange={(shown) => setShown(tool.id, shown)}
+              aria-label={`Show ${tool.label} in the bar`}
+            />
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Which tools the bar shows, and in what order, on a page of its own */
+function ToolbeltSettingsTools() {
+  const { tools } = useToolbelt()
+  const shown = tools.filter((tool) => tool.shown).length
+  return (
+    <ToolbeltSettingsPage
+      id="tools"
+      label="Tools"
+      summary={`${shown} of ${tools.length}`}
+    >
+      <ToolList />
+    </ToolbeltSettingsPage>
+  )
+}
+
 /** Resets the windows or the settings */
 function ToolbeltSettingsReset() {
   const { resetWindows, resetSettings } = useToolbelt()
@@ -301,12 +549,35 @@ function ToolbeltSettingsReset() {
   )
 }
 
+/** Hides the toolbelt until its shortcut is pressed again */
+function ToolbeltSettingsHide() {
+  const { hide } = useToolbelt()
+  const shortcutLabel = useToggleShortcutLabel()
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={hide}
+      className="justify-between"
+    >
+      <span className="flex items-center gap-1.5">
+        <EyeOffIcon data-icon="inline-start" />
+        Hide dev tools
+      </span>
+      <Kbd>{shortcutLabel}</Kbd>
+    </Button>
+  )
+}
+
 export {
   ToolbeltSettings,
   ToolbeltSettingsRow,
+  ToolbeltSettingsPage,
+  ToolbeltSettingsTools,
   ToolbeltSettingsPosition,
   ToolbeltSettingsToolLabels,
   ToolbeltSettingsReadouts,
   ToolbeltSettingsReserveSpace,
   ToolbeltSettingsReset,
+  ToolbeltSettingsHide,
 }

@@ -572,6 +572,7 @@ function ViewportTool({
   breakpoints?: ViewportBreakpoint[]
 }) {
   const [frame, setFrame] = useViewportFrame()
+  const { isToolShown } = useToolbelt()
   return (
     <>
       <ToolbeltTool
@@ -587,7 +588,9 @@ function ViewportTool({
       >
         <ViewportPanel devices={devices} breakpoints={breakpoints} />
       </ToolbeltTool>
-      {frame && (
+      {/* Hidden in the settings, the tool can't unframe the app, so it shows
+          the app whole until it's back */}
+      {frame && isToolShown(id) && (
         <ViewportStage
           frame={frame}
           onFrameChange={setFrame}
