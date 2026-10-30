@@ -81,8 +81,8 @@ const VIEWPORT_BREAKPOINTS: ViewportBreakpoint[] = [
 /** The smallest and largest side a frame can have, in px */
 const FRAME_SIZE = { min: 240, max: 3840 }
 
-/** Space kept around the frame for its grips and size label */
-const FRAME_MARGIN = 44
+/** Space kept around the frame for its grips */
+const FRAME_MARGIN = 28
 
 /** Space between the frame and a grip's hit area */
 const GRIP_GAP = 4
@@ -358,18 +358,14 @@ type Drag = {
 function ViewportStage({
   frame,
   onFrameChange,
-  breakpoints,
 }: {
   frame: ViewportFrame
   onFrameChange: (frame: ViewportFrame) => void
-  breakpoints: ViewportBreakpoint[]
 }) {
   const { windowLayer } = useToolbelt()
   const space = useToolbeltSpace()
   // The page's URL when it was framed; resizing keeps the frame's page as is
   const [src] = React.useState(() => window.location.href)
-  // While a grip is dragged, the live size; saved when the drag ends
-  const [resizing, setResizing] = React.useState<ViewportFrame | null>(null)
   const [dragging, setDragging] = React.useState<Side | null>(null)
   const drag = React.useRef<Drag | null>(null)
 
@@ -385,7 +381,7 @@ function ViewportStage({
 
   if (!windowLayer || !space) return null
 
-  const size = resizing ?? frame
+  const size = frame
   const { scale, x, y } = fitFrame(size, space)
   const width = size.width * scale
   const height = size.height * scale
@@ -423,14 +419,14 @@ function ViewportStage({
     }
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (drag.current) setResizing(resized(e, drag.current))
+    // Saved as it changes, so the bar's readout follows the drag
+    if (drag.current) onFrameChange(resized(e, drag.current))
   }
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return
     onFrameChange(resized(e, drag.current))
     drag.current = null
-    setResizing(null)
     setDragging(null)
   }
 
@@ -475,18 +471,6 @@ function ViewportStage({
         backgroundPosition: "center",
       }}
     >
-      <div
-        className="absolute flex items-end justify-center font-mono text-xs text-muted-foreground tabular-nums select-none"
-        style={{
-          left: x,
-          top: y - GRIP_GAP - GRIP_HIT - 20,
-          width,
-          height: 20,
-        }}
-      >
-        {size.width} × {size.height} · {breakpointAt(size.width, breakpoints)}
-        {scale < 1 && ` · ${Math.round(scale * 100)} %`}
-      </div>
       <div
         className="absolute overflow-hidden rounded-md bg-background shadow-xl ring-1 ring-border"
         style={{ left: x, top: y, width, height }}
@@ -591,11 +575,7 @@ function ViewportTool({
       {/* Hidden in the settings, the tool can't unframe the app, so it shows
           the app whole until it's back */}
       {frame && isToolShown(id) && (
-        <ViewportStage
-          frame={frame}
-          onFrameChange={setFrame}
-          breakpoints={breakpoints}
-        />
+        <ViewportStage frame={frame} onFrameChange={setFrame} />
       )}
     </>
   )

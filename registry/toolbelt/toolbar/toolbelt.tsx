@@ -1186,10 +1186,61 @@ function ToolbeltTool({
 }
 
 /**
- * A popover tool's content, off its button and away from the page's edge:
- * a title row over the content, which scrolls past `height`. Built on Base UI
- * rather than shadcn's PopoverContent for its `anchor`: a tool in the More
- * menu opens off the More button, its own being out of the bar
+ * The toolbelt's popover surface, off the bar and away from the page's edge,
+ * for popover tools and the settings. It keeps that side even when there's
+ * little room, getting shorter instead, so it never covers the bar; its
+ * content scrolls. Built on Base UI rather than shadcn's PopoverContent for
+ * that, and for `anchor`: a tool in the More menu opens off the More button,
+ * its own being out of the bar
+ */
+function ToolbeltPopoverContent({
+  anchor,
+  align = "center",
+  className,
+  ...props
+}: PopoverPrimitive.Popup.Props & {
+  /** What it opens off, if not its trigger */
+  anchor?: Element | null
+  align?: "start" | "center" | "end"
+}) {
+  const { popupSide } = useToolbelt()
+  const popup = React.useRef<HTMLDivElement>(null)
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Positioner
+        side={popupSide}
+        align={align}
+        sideOffset={8}
+        anchor={anchor ?? undefined}
+        collisionAvoidance={{
+          side: "none",
+          align: "shift",
+          fallbackAxisSide: "none",
+        }}
+        className="isolate z-50"
+      >
+        <PopoverPrimitive.Popup
+          // The popup itself rather than its first control, which may be an
+          // info icon whose card would open along with the popover
+          ref={popup}
+          initialFocus={popup}
+          {...ui}
+          // shadcn's PopoverContent, without its padding and gap, and no
+          // taller than the room it has
+          className={cn(
+            "z-50 flex max-h-(--available-height) origin-(--transform-origin) flex-col rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            className
+          )}
+          {...props}
+        />
+      </PopoverPrimitive.Positioner>
+    </PopoverPrimitive.Portal>
+  )
+}
+
+/**
+ * A popover tool's content: a title row over the content, which scrolls past
+ * `height` or the room the popover has, whichever is less
  */
 function ToolbeltPopover({
   title,
@@ -1209,46 +1260,30 @@ function ToolbeltPopover({
   className?: string
   children: React.ReactNode
 }) {
-  const { popupSide } = useToolbelt()
-  const popup = React.useRef<HTMLDivElement>(null)
   return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner
-        side={popupSide}
-        sideOffset={8}
-        anchor={anchor ?? undefined}
-        className="isolate z-50"
+    <ToolbeltPopoverContent
+      anchor={anchor}
+      data-slot="toolbelt-popover"
+      className={className}
+      style={{
+        width,
+        maxHeight: `min(${height}px, var(--available-height))`,
+      }}
+    >
+      <div className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+        {icon}
+        <PopoverTitle className="truncate text-xs text-foreground">
+          {title}
+        </PopoverTitle>
+      </div>
+      <Separator />
+      <div
+        data-slot="toolbelt-popover-content"
+        className="min-h-0 flex-1 overflow-auto"
       >
-        <PopoverPrimitive.Popup
-          // The popup itself rather than its first control, which may be an
-          // info icon whose card would open along with the popover
-          ref={popup}
-          initialFocus={popup}
-          data-slot="toolbelt-popover"
-          {...ui}
-          // shadcn's PopoverContent, without its padding and gap
-          className={cn(
-            "z-50 flex origin-(--transform-origin) flex-col rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            className
-          )}
-          style={{ width, maxHeight: height }}
-        >
-          <div className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
-            {icon}
-            <PopoverTitle className="truncate text-xs text-foreground">
-              {title}
-            </PopoverTitle>
-          </div>
-          <Separator />
-          <div
-            data-slot="toolbelt-popover-content"
-            className="min-h-0 flex-1 overflow-auto"
-          >
-            {children}
-          </div>
-        </PopoverPrimitive.Popup>
-      </PopoverPrimitive.Positioner>
-    </PopoverPrimitive.Portal>
+        {children}
+      </div>
+    </ToolbeltPopoverContent>
   )
 }
 
@@ -1434,6 +1469,7 @@ export {
   ToolbeltTool,
   ToolbeltWindow,
   ToolbeltPopover,
+  ToolbeltPopoverContent,
   ToolbeltAction,
   ToolbeltHide,
   ToolbeltTip,

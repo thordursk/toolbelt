@@ -17,19 +17,14 @@ import {
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Kbd } from "@/components/ui/kbd"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 import {
-  TOOLBELT_UI_ATTRIBUTE,
   ToolbeltInfo,
+  ToolbeltPopoverContent,
   ToolbeltTip,
   useToggleShortcutLabel,
   useToolbelt,
@@ -65,9 +60,7 @@ function ToolbeltSettings({
   label?: string
   children?: React.ReactNode
 }) {
-  const { popupSide } = useToolbelt()
   const shortcutLabel = useToggleShortcutLabel()
-  const popup = React.useRef<HTMLDivElement>(null)
   const [page, setPage] = React.useState<string | null>(null)
   const [slot, setSlot] = React.useState<HTMLDivElement | null>(null)
   return (
@@ -87,22 +80,18 @@ function ToolbeltSettings({
           <SettingsIcon />
         </PopoverTrigger>
       </ToolbeltTip>
-      <PopoverContent
-        side={popupSide}
+      <ToolbeltPopoverContent
         align="end"
-        sideOffset={8}
-        // The popup itself, not its first control: that's the info icon,
-        // whose card would open with the popover
-        ref={popup}
-        initialFocus={popup}
         data-slot="toolbelt-settings"
-        {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
-        className="w-64 gap-0 p-0 text-xs"
+        // No taller than the room off the bar, so long lists scroll
+        className="max-h-[min(var(--available-height),30rem)] w-64"
       >
         <SettingsPagesContext value={{ page, openPage: setPage, slot }}>
           {/* Hidden rather than unmounted while a page shows, since the pages
               are among its children */}
-          <div className={cn("flex flex-col", page !== null && "hidden")}>
+          <div
+            className={cn("flex min-h-0 flex-col", page !== null && "hidden")}
+          >
             <div className="flex items-center gap-1.5 px-3 py-2.5">
               <PopoverTitle className="text-xs">Settings</PopoverTitle>
               <ToolbeltInfo>
@@ -114,7 +103,7 @@ function ToolbeltSettings({
               </ToolbeltInfo>
             </div>
             <Separator />
-            <FieldGroup className="gap-2.5 p-3">
+            <FieldGroup className="min-h-0 gap-2.5 overflow-y-auto p-3">
               {children ?? (
                 <>
                   <ToolbeltSettingsPosition />
@@ -132,10 +121,10 @@ function ToolbeltSettings({
           <div
             ref={setSlot}
             data-slot="toolbelt-settings-page"
-            className={cn("flex flex-col", page === null && "hidden")}
+            className={cn("flex min-h-0 flex-col", page === null && "hidden")}
           />
         </SettingsPagesContext>
-      </PopoverContent>
+      </ToolbeltPopoverContent>
     </Popover>
   )
 }
@@ -240,7 +229,10 @@ function ToolbeltSettingsPage({
               {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
             </div>
             <Separator />
-            <div className="flex flex-col gap-2.5 p-3">{children}</div>
+            {/* The header stays; the content scrolls when it's too long */}
+            <div className="flex min-h-0 flex-col gap-2.5 overflow-y-auto p-3">
+              {children}
+            </div>
           </>,
           slot
         )}
