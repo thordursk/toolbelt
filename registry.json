@@ -94,6 +94,26 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "design-tokens",
+      "type": "registry:component",
+      "title": "Design tokens tool",
+      "description": "The theme's colour tokens as the current mode resolves them, copied as the token, var(), OKLCH, Hex, RGB or HSL, with contrast for -foreground pairs; the radius and type scales; and a light and dark switch.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@toolbelt/toolbelt",
+        "field",
+        "select",
+        "tabs",
+        "toggle-group"
+      ],
+      "files": [
+        {
+          "path": "registry/toolbelt/tools/design-tokens.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

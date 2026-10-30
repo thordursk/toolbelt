@@ -1,26 +1,9 @@
 "use client"
 
 import * as React from "react"
-import {
-  ActivityIcon,
-  BugIcon,
-  CookieIcon,
-  DatabaseIcon,
-  FlagIcon,
-  FlaskConicalIcon,
-  GaugeIcon,
-  KeyRoundIcon,
-  LanguagesIcon,
-  ListChecksIcon,
-  NetworkIcon,
-  PaletteIcon,
-  ShieldIcon,
-  SunMoonIcon,
-  TerminalIcon,
-} from "lucide-react"
+import { ListChecksIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import { Button } from "@/components/ui/button"
 import {
   Toolbelt,
   ToolbeltBar,
@@ -31,13 +14,15 @@ import {
   ToolbeltTools,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 import { ToolbeltSettings } from "@/registry/toolbelt/toolbar/toolbelt-settings"
+import {
+  DesignTokensReadout,
+  DesignTokensTool,
+} from "@/registry/toolbelt/tools/design-tokens"
 import { ScreenshotTool } from "@/registry/toolbelt/tools/screenshot"
 import {
   ViewportReadout,
   ViewportTool,
 } from "@/registry/toolbelt/tools/viewport"
-
-// Stand-in tools for exercising the toolbelt's parts until the real ones exist
 
 const noSubscription = () => () => {}
 
@@ -50,36 +35,23 @@ function useHydrated() {
   )
 }
 
-function ThemeReadout() {
-  const { resolvedTheme } = useTheme()
-  // next-themes knows the theme while hydrating, but the server didn't
-  return <>{(useHydrated() && resolvedTheme) || "–"}</>
-}
-
-function ThemePanel() {
-  const { theme, setTheme } = useTheme()
-  return (
-    <div className="flex flex-col gap-2 p-3 text-xs">
-      <p className="text-muted-foreground">Theme: {theme}</p>
-      <div className="flex gap-1">
-        {["light", "dark", "system"].map((option) => (
-          <Button
-            key={option}
-            size="xs"
-            variant={theme === option ? "default" : "outline"}
-            onClick={() => setTheme(option)}
-          >
-            {option}
-          </Button>
-        ))}
-      </div>
-    </div>
-  )
+/**
+ * The Design tokens tool's mode from next-themes, which owns it here. After
+ * hydration only: next-themes knows the theme while hydrating, but the
+ * server didn't
+ */
+function useThemeMode() {
+  const { resolvedTheme, setTheme } = useTheme()
+  const hydrated = useHydrated()
+  return {
+    mode: hydrated ? resolvedTheme : undefined,
+    onModeChange: setTheme,
+  }
 }
 
 /** What to try, shown in the Checks tool */
 const CHECKS = [
-  "Each tool button opens its window above the button; Theme is a popover instead, and closes on a click away.",
+  "Each tool button opens its window above the button; Screenshot is a popover instead, and closes on a click away.",
   "Clicking a readout opens the same tool as its button.",
   "Windows drag by the title bar, resize from the corner and stack in focus order.",
   "Open windows and dragged positions survive a reload.",
@@ -91,32 +63,14 @@ const CHECKS = [
   "Settings › Tools: hide and show tools, and drag them (or use the arrow keys on a grip) to reorder the bar.",
   "Screenshot: copies or downloads the screen or the full page without the toolbelt; while Viewport frames the page, the frame's page.",
   "Hide lives in the settings popover, beside the resets.",
+  "Tokens: colours with contrast for -foreground pairs, the radius and type scales; the Light and Dark switch follows next-themes, in the Viewport frame too.",
   "Viewport: a device frames this page in an iframe, scaled to fit; its media queries follow the frame's width.",
   "Viewport: the grips resize the frame, Rotate swaps its sides, and W and H commit on Enter or blur.",
   "Viewport: the frame has no toolbelt of its own, and the hide shortcut works with focus inside it.",
 ]
 
-/**
- * Empty tools, to see how the bar copes with many: half windows, half
- * popovers. Hide them in Settings › Tools
- */
-const STRESS_TOOLS = [
-  { label: "Performance", icon: <ActivityIcon /> },
-  { label: "Network", icon: <NetworkIcon /> },
-  { label: "Storage", icon: <DatabaseIcon /> },
-  { label: "Cookies", icon: <CookieIcon /> },
-  { label: "Flags", icon: <FlagIcon /> },
-  { label: "Console", icon: <TerminalIcon /> },
-  { label: "Vitals", icon: <GaugeIcon /> },
-  { label: "Palette", icon: <PaletteIcon /> },
-  { label: "Auth", icon: <KeyRoundIcon /> },
-  { label: "Locale", icon: <LanguagesIcon /> },
-  { label: "Security", icon: <ShieldIcon /> },
-  { label: "Errors", icon: <BugIcon /> },
-]
-
 export function DevToolbelt() {
-  const [flagged, setFlagged] = React.useState(false)
+  const themeMode = useThemeMode()
 
   return (
     <Toolbelt storageKey="toolbelt-dev">
@@ -126,8 +80,8 @@ export function DevToolbelt() {
             <ViewportReadout />
           </ToolbeltReadout>
           <ToolbeltSeparator />
-          <ToolbeltReadout tool="theme" label="Theme">
-            <ThemeReadout />
+          <ToolbeltReadout tool="tokens" label="Design tokens">
+            <DesignTokensReadout {...themeMode} />
           </ToolbeltReadout>
         </ToolbeltReadouts>
 
@@ -147,51 +101,7 @@ export function DevToolbelt() {
           </ToolbeltTool>
           <ViewportTool />
           <ScreenshotTool />
-          <ToolbeltTool
-            id="theme"
-            label="Theme"
-            icon={<SunMoonIcon />}
-            display="popover"
-            width={240}
-          >
-            <ThemePanel />
-          </ToolbeltTool>
-          <ToolbeltTool
-            id="active"
-            label="Active"
-            icon={<FlaskConicalIcon />}
-            width={300}
-            height={140}
-            active={flagged}
-          >
-            <div className="flex flex-col items-start gap-2 p-3 text-xs">
-              <p className="text-muted-foreground">
-                A tool that changes the page marks its button with a dot.
-              </p>
-              <Button
-                size="xs"
-                variant="outline"
-                onClick={() => setFlagged(!flagged)}
-              >
-                {flagged ? "Clear" : "Mark active"}
-              </Button>
-            </div>
-          </ToolbeltTool>
-          {STRESS_TOOLS.map((tool, index) => (
-            <ToolbeltTool
-              key={tool.label}
-              id={`stress-${tool.label.toLowerCase()}`}
-              label={tool.label}
-              icon={tool.icon}
-              display={index % 2 === 0 ? "window" : "popover"}
-              width={280}
-              height={160}
-            >
-              <p className="p-3 text-xs text-muted-foreground">
-                An empty {tool.label} tool, for stress testing the bar.
-              </p>
-            </ToolbeltTool>
-          ))}
+          <DesignTokensTool {...themeMode} />
           <ToolbeltSeparator className="mx-1" />
           <ToolbeltSettings />
         </ToolbeltTools>

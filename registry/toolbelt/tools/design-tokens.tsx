@@ -1,0 +1,734 @@
+"use client"
+
+import * as React from "react"
+import { CheckIcon, MoonIcon, SunIcon, SwatchBookIcon } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import { Field, FieldLabel } from "@/components/ui/field"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+import {
+  TOOLBELT_FRAME_ATTRIBUTE,
+  ToolbeltInfo,
+  ToolbeltTip,
+  ToolbeltTool,
+  useToolbelt,
+  type ToolDisplay,
+} from "@/registry/toolbelt/toolbar/toolbelt"
+
+/**
+ * The Design tokens tool: the theme's tokens as the current mode resolves
+ * them, with a switch between light and dark. Colours are read from the
+ * page's stylesheets, so tokens you add show up without touching this file;
+ * radius and type are the Tailwind scale, rendered and measured.
+ */
+
+/** Rules a shadcn theme declares its tokens in */
+const THEME_SELECTORS = new Set([":root", ".light", ".dark"])
+
+/**
+ * Tailwind's own variables, which `@layer theme` declares on `:root` too.
+ * They're the palette and scale, not the project's tokens
+ */
+const TAILWIND_LAYER = "theme"
+
+// Tokens are grouped by their first word; the rest are surface and text
+const GROUPS: Record<string, string> = {
+  chart: "Chart",
+  sidebar: "Sidebar",
+}
+const OTHER = "Surface and text"
+
+/** Every custom property the theme rules declare, in source order */
+function themeTokenNames() {
+  const names = new Set<string>()
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSStyleRule) {
+        const selectors = rule.selectorText.split(",").map((s) => s.trim())
+        if (!selectors.some((selector) => THEME_SELECTORS.has(selector))) {
+          continue
+        }
+        for (const name of Array.from(rule.style)) {
+          if (name.startsWith("--") && !name.startsWith("--tw-")) {
+            names.add(name)
+          }
+        }
+      } else if (
+        rule instanceof CSSLayerBlockRule &&
+        rule.name === TAILWIND_LAYER
+      ) {
+        continue
+      } else if ("cssRules" in rule) {
+        visit((rule as CSSGroupingRule).cssRules)
+      }
+    }
+  }
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      visit(sheet.cssRules)
+    } catch {
+      // A cross-origin sheet: not the project's
+    }
+  }
+  return [...names]
+}
+
+type ColorToken = {
+  name: string
+  value: string
+  /** Its `-foreground` partner, drawn on it */
+  foreground?: { name: string; value: string }
+}
+
+/** The partner a token's text is set in: `--x-foreground`, or for the page `--foreground` */
+const foregroundOf = (name: string) =>
+  name === "--background" ? "--foreground" : `${name}-foreground`
+
+function readColorTokens() {
+  const computed = getComputedStyle(document.documentElement)
+  const values = new Map<string, string>()
+  for (const name of themeTokenNames()) {
+    const value = computed.getPropertyValue(name).trim()
+    if (value && CSS.supports("color", value)) values.set(name, value)
+  }
+  const groups = new Map<string, ColorToken[]>([[OTHER, []]])
+  for (const [name, value] of values) {
+    const partner = foregroundOf(name)
+    const foreground = values.has(partner)
+      ? { name: partner, value: values.get(partner)! }
+      : undefined
+    const group = GROUPS[name.slice(2).split("-")[0]] ?? OTHER
+    groups.set(group, [
+      ...(groups.get(group) ?? []),
+      { name, value, foreground },
+    ])
+  }
+  return [...groups].filter(([, tokens]) => tokens.length > 0)
+}
+
+let colorCanvas: CanvasRenderingContext2D | null = null
+
+/**
+ * A colour as 8-bit sRGB and alpha. From its exact OKLCH where the browser
+ * gives it, since painting a translucent colour loses most of its channels;
+ * otherwise by painting it, which reads any CSS colour the browser does
+ */
+function toRgb(color: string) {
+  const exact = readOklch(color)
+  if (exact) return [...oklchToRgb(exact.lch), exact.alpha]
+  colorCanvas ??= document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true })
+  if (!colorCanvas) return null
+  colorCanvas.clearRect(0, 0, 1, 1)
+  colorCanvas.fillStyle = color
+  colorCanvas.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = colorCanvas.getImageData(0, 0, 1, 1).data
+  return [r, g, b, a / 255]
+}
+
+/** WCAG 2 relative luminance */
+const luminance = ([r, g, b]: number[]) => {
+  const linear = (channel: number) => {
+    const c = channel / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+}
+
+/** WCAG 2 contrast ratio between two colours, from 1 to 21 */
+function contrast(a: string, b: string) {
+  const ra = toRgb(a)
+  const rb = toRgb(b)
+  if (!ra || !rb) return null
+  const [light, dark] = [luminance(ra), luminance(rb)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+/** The page's mode, as shadcn themes set it: a `dark` class on <html> */
+const isDark = () => document.documentElement.classList.contains("dark")
+
+function subscribeToMode(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  })
+  return () => observer.disconnect()
+}
+
+function useClassMode() {
+  return React.useSyncExternalStore(
+    subscribeToMode,
+    () => (isDark() ? "dark" : "light"),
+    () => "light"
+  )
+}
+
+/**
+ * Sets the `dark` class on the page, and on the Viewport tool's framed page,
+ * which has a document of its own
+ */
+function applyClassMode(mode: string) {
+  const frame = document.querySelector<HTMLIFrameElement>(
+    `iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`
+  )
+  for (const doc of [document, frame?.contentDocument]) {
+    if (!doc) continue
+    doc.documentElement.classList.toggle("dark", mode === "dark")
+    doc.documentElement.style.colorScheme = mode
+  }
+}
+
+type ModeProps = {
+  /**
+   * The current mode, when something else owns it, such as next-themes'
+   * `resolvedTheme`. Without it, the tool reads the `dark` class on <html>
+   */
+  mode?: string
+  /**
+   * Called to change the mode, such as next-themes' `setTheme`. Without it,
+   * the tool sets the `dark` class itself, which a theme library may undo
+   */
+  onModeChange?: (mode: string) => void
+}
+
+function useMode({ mode, onModeChange }: ModeProps) {
+  const classMode = useClassMode()
+  return [mode ?? classMode, onModeChange ?? applyClassMode] as const
+}
+
+/** How a token is copied */
+type CopyFormat = "name" | "var" | "oklch" | "hex" | "rgb" | "hsl"
+
+const COPY_FORMATS: { value: CopyFormat; label: string }[] = [
+  { value: "name", label: "Token" },
+  { value: "var", label: "var()" },
+  { value: "oklch", label: "OKLCH" },
+  { value: "hex", label: "Hex" },
+  { value: "rgb", label: "RGB" },
+  { value: "hsl", label: "HSL" },
+]
+
+/** Rounded, without trailing zeros */
+const round = (value: number, places: number) => Number(value.toFixed(places))
+
+const alphaPart = (alpha: number) => (alpha < 1 ? ` / ${round(alpha, 3)}` : "")
+
+/** OKLCH from 8-bit sRGB, for browsers without relative colour syntax */
+function rgbToOklch([r, g, b]: number[]) {
+  const linear = (channel: number) => {
+    const c = channel / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const [R, G, B] = [linear(r), linear(g), linear(b)]
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B)
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B)
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B)
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
+  const Bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  return [
+    L,
+    Math.hypot(A, Bb),
+    ((Math.atan2(Bb, A) * 180) / Math.PI + 360) % 360,
+  ]
+}
+
+let probe: HTMLSpanElement | null = null
+
+/**
+ * A colour's OKLCH and alpha, as the browser converts it with relative colour
+ * syntax: exact, and out of sRGB too. Null where that syntax isn't supported
+ */
+function readOklch(color: string) {
+  const relative = `oklch(from ${color} l c h / alpha)`
+  if (!CSS.supports("color", relative)) return null
+  probe ??= Object.assign(document.createElement("span"), { hidden: true })
+  if (!probe.isConnected) document.body.append(probe)
+  probe.style.color = relative
+  const match = getComputedStyle(probe).color.match(/^oklch\((.+)\)$/)
+  if (!match) return null
+  const [channels, alpha] = match[1].split("/").map((part) => part.trim())
+  return {
+    lch: channels
+      .split(/\s+/)
+      .map((value) => (value === "none" ? 0 : parseFloat(value))),
+    alpha: alpha === undefined ? 1 : parseFloat(alpha),
+  }
+}
+
+/** 8-bit sRGB from OKLCH, clamped into sRGB */
+function oklchToRgb([L, C, H]: number[]) {
+  const a = C * Math.cos((H * Math.PI) / 180)
+  const b = C * Math.sin((H * Math.PI) / 180)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  return linear.map((channel) => {
+    const c = Math.min(1, Math.max(0, channel))
+    const gamma = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+    return Math.round(gamma * 255)
+  })
+}
+
+/** A colour in OKLCH: exact where the browser converts it, else from sRGB */
+function toOklch(color: string) {
+  const exact = readOklch(color)
+  let lch = exact?.lch
+  let alpha = exact?.alpha ?? 1
+  if (!lch) {
+    const rgb = toRgb(color)
+    if (!rgb) return color
+    lch = rgbToOklch(rgb)
+    alpha = rgb[3]
+  }
+  const [l, c, h] = lch
+  // Without chroma the hue means nothing, so it's written 0
+  return `oklch(${round(l, 3)} ${round(c, 3)} ${c < 0.0005 ? 0 : round(h, 2)}${alphaPart(alpha)})`
+}
+
+const hexByte = (value: number) => value.toString(16).padStart(2, "0")
+
+function rgbToHsl([r, g, b]: number[]) {
+  const [R, G, B] = [r / 255, g / 255, b / 255]
+  const max = Math.max(R, G, B)
+  const min = Math.min(R, G, B)
+  const l = (max + min) / 2
+  const d = max - min
+  if (d === 0) return [0, 0, l]
+  const s = d / (1 - Math.abs(2 * l - 1))
+  const h =
+    max === R
+      ? ((G - B) / d + 6) % 6
+      : max === G
+        ? (B - R) / d + 2
+        : (R - G) / d + 4
+  return [h * 60, s, l]
+}
+
+/** A token as it's copied in a format */
+function formatToken(
+  token: { name: string; value: string },
+  format: CopyFormat
+) {
+  if (format === "name") return token.name
+  if (format === "var") return `var(${token.name})`
+  if (format === "oklch") return toOklch(token.value)
+  const rgba = toRgb(token.value)
+  if (!rgba) return token.value
+  const [r, g, b, a] = rgba
+  if (format === "hex") {
+    return `#${hexByte(r)}${hexByte(g)}${hexByte(b)}${a < 1 ? hexByte(Math.round(a * 255)) : ""}`
+  }
+  if (format === "rgb") return `rgb(${r} ${g} ${b}${alphaPart(a)})`
+  const [h, sat, l] = rgbToHsl(rgba)
+  return `hsl(${round(h, 1)} ${round(sat * 100, 1)}% ${round(l * 100, 1)}%${alphaPart(a)})`
+}
+
+/** How long a row says it was copied */
+const COPIED_MS = 1500
+
+function ColorRow({
+  token,
+  format,
+}: {
+  token: ColorToken
+  format: CopyFormat
+}) {
+  const [copied, setCopied] = React.useState(false)
+  React.useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), COPIED_MS)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  const text = formatToken(token, format)
+  // A name says nothing about the colour, so the row shows it in OKLCH
+  const shown =
+    format === "name" || format === "var" ? formatToken(token, "oklch") : text
+  const ratio = token.foreground
+    ? contrast(token.foreground.value, token.value)
+    : null
+
+  return (
+    <ToolbeltTip content={`Copy ${text}`}>
+      <button
+        type="button"
+        onClick={() =>
+          navigator.clipboard.writeText(text).then(
+            () => setCopied(true),
+            (error: unknown) =>
+              console.error("toolbelt: copying a token failed", error)
+          )
+        }
+        className="flex min-w-0 items-center gap-2 rounded-md p-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <span
+          className="flex size-7 shrink-0 items-center justify-center rounded-sm text-xs font-medium ring-1 ring-foreground/15"
+          style={{ background: token.value, color: token.foreground?.value }}
+        >
+          {token.foreground && "Aa"}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-mono text-xs">
+            {token.name.slice(2)}
+          </span>
+          <span className="truncate font-mono text-[0.625rem] text-muted-foreground">
+            {shown}
+          </span>
+        </span>
+        {copied ? (
+          <span
+            role="status"
+            className="flex shrink-0 items-center gap-1 text-[0.625rem] text-foreground"
+          >
+            <CheckIcon className="size-3" />
+            Copied
+          </span>
+        ) : (
+          ratio !== null && (
+            <span
+              className={cn(
+                "shrink-0 font-mono text-[0.625rem] tabular-nums",
+                ratio < 4.5 ? "text-destructive" : "text-muted-foreground"
+              )}
+            >
+              {ratio.toFixed(1)}:1
+            </span>
+          )
+        )}
+      </button>
+    </ToolbeltTip>
+  )
+}
+
+function Colors() {
+  const { storageKey } = useToolbelt()
+  const [format, setFormat] = usePersistedState<CopyFormat>(
+    `${storageKey}:tokens-copy-format`,
+    "name"
+  )
+  const groups = readColorTokens()
+  if (groups.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        No colour tokens on <code>:root</code> or <code>.dark</code>.
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <Field orientation="horizontal" className="gap-3">
+        <FieldLabel className="flex-1 text-xs font-normal">Copy as</FieldLabel>
+        <Select
+          items={COPY_FORMATS}
+          value={format}
+          onValueChange={(next) => next && setFormat(next as CopyFormat)}
+        >
+          <SelectTrigger size="sm" className="w-28 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} align="end">
+            <SelectGroup>
+              {COPY_FORMATS.map((option) => (
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  className="text-xs"
+                >
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </Field>
+      {groups.map(([group, tokens]) => (
+        <section key={group} className="flex flex-col gap-1">
+          <h3 className="flex items-center gap-1.5 text-xs font-medium">
+            {group}
+            {group === OTHER && (
+              <ToolbeltInfo>
+                <p>
+                  A token with a <code>-foreground</code> partner shows
+                  &ldquo;Aa&rdquo; in it, and their contrast ratio.
+                </p>
+                <p>
+                  Under 4.5:1, WCAG AA&apos;s floor for body text, it&apos;s
+                  red.
+                </p>
+                <p>Click a token to copy it, as picked above.</p>
+              </ToolbeltInfo>
+            )}
+          </h3>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1">
+            {tokens.map((token) => (
+              <ColorRow key={token.name} token={token} format={format} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+// Literal class names, so the project's Tailwind generates them
+const RADII = [
+  { name: "sm", className: "rounded-sm" },
+  { name: "md", className: "rounded-md" },
+  { name: "lg", className: "rounded-lg" },
+  { name: "xl", className: "rounded-xl" },
+  { name: "2xl", className: "rounded-2xl" },
+  { name: "3xl", className: "rounded-3xl" },
+  { name: "4xl", className: "rounded-4xl" },
+]
+
+const FONTS = [
+  { name: "sans", className: "font-sans" },
+  { name: "heading", className: "font-heading" },
+  { name: "mono", className: "font-mono" },
+]
+
+const TYPE_SCALE = [
+  { name: "xs", className: "text-xs" },
+  { name: "sm", className: "text-sm" },
+  { name: "base", className: "text-base" },
+  { name: "lg", className: "text-lg" },
+  { name: "xl", className: "text-xl" },
+  { name: "2xl", className: "text-2xl" },
+  { name: "3xl", className: "text-3xl" },
+  { name: "4xl", className: "text-4xl" },
+]
+
+/** A sample's computed style, read once it's rendered */
+function useMeasured<T>(read: (style: CSSStyleDeclaration) => T) {
+  const ref = React.useRef<HTMLElement>(null)
+  const [value, setValue] = React.useState<T | null>(null)
+  const latestRead = React.useRef(read)
+  React.useLayoutEffect(() => {
+    latestRead.current = read
+  })
+  React.useLayoutEffect(() => {
+    if (ref.current) setValue(latestRead.current(getComputedStyle(ref.current)))
+  }, [])
+  return [ref, value] as const
+}
+
+const px = (value: string) => `${Math.round(parseFloat(value) * 100) / 100}px`
+
+function RadiusSample({
+  name,
+  className,
+}: {
+  name: string
+  className: string
+}) {
+  const [ref, radius] = useMeasured((style) => px(style.borderTopLeftRadius))
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div
+        ref={ref as React.RefObject<HTMLDivElement>}
+        className={cn("size-12 border-2 border-primary bg-muted", className)}
+      />
+      <span className="font-mono text-xs">{name}</span>
+      <span className="font-mono text-[0.625rem] text-muted-foreground">
+        {radius ?? "…"}
+      </span>
+    </div>
+  )
+}
+
+function Radius() {
+  const base = getComputedStyle(document.documentElement)
+    .getPropertyValue("--radius")
+    .trim()
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-xs text-muted-foreground">
+        <code className="text-foreground">--radius</code> {base || "isn't set"}
+      </p>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-3">
+        {RADII.map((radius) => (
+          <RadiusSample key={radius.name} {...radius} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** A family's first name, as the browser reads `font-family` */
+const firstFamily = (family: string) =>
+  family
+    .split(",")[0]
+    .trim()
+    .replace(/^["']|["']$/g, "")
+
+function FontSample({ name, className }: { name: string; className: string }) {
+  const [ref, family] = useMeasured((style) => firstFamily(style.fontFamily))
+  return (
+    <div className="flex items-baseline gap-3 border-b py-2 last:border-b-0">
+      <span
+        ref={ref as React.RefObject<HTMLSpanElement>}
+        className={cn("text-2xl", className)}
+      >
+        Aa
+      </span>
+      <span className="font-mono text-xs">{name}</span>
+      <span className="ml-auto truncate text-xs text-muted-foreground">
+        {family ?? "…"}
+      </span>
+    </div>
+  )
+}
+
+function TypeSample({ name, className }: { name: string; className: string }) {
+  const [ref, size] = useMeasured(
+    (style) => `${px(style.fontSize)} / ${px(style.lineHeight)}`
+  )
+  return (
+    <div className="flex items-baseline gap-3">
+      <span
+        ref={ref as React.RefObject<HTMLSpanElement>}
+        className={cn("truncate", className)}
+      >
+        The quick fox
+      </span>
+      <span className="ml-auto shrink-0 font-mono text-xs">{name}</span>
+      <span className="w-24 shrink-0 text-right font-mono text-[0.625rem] text-muted-foreground">
+        {size ?? "…"}
+      </span>
+    </div>
+  )
+}
+
+function Type() {
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="flex flex-col">
+        <h3 className="text-xs font-medium">Families</h3>
+        {FONTS.map((font) => (
+          <FontSample key={font.name} {...font} />
+        ))}
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-xs font-medium">Scale</h3>
+        {TYPE_SCALE.map((step) => (
+          <TypeSample key={step.name} {...step} />
+        ))}
+      </section>
+    </div>
+  )
+}
+
+/** The tokens, by kind, under a light and dark switch */
+function DesignTokensPanel(props: ModeProps) {
+  const [mode, setMode] = useMode(props)
+  return (
+    <Tabs defaultValue="colors" className="gap-0">
+      <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+        <TabsList className="h-7">
+          <TabsTrigger value="colors" className="text-xs">
+            Colors
+          </TabsTrigger>
+          <TabsTrigger value="radius" className="text-xs">
+            Radius
+          </TabsTrigger>
+          <TabsTrigger value="type" className="text-xs">
+            Type
+          </TabsTrigger>
+        </TabsList>
+        <ToggleGroup
+          aria-label="Mode"
+          variant="outline"
+          size="sm"
+          spacing={0}
+          value={[mode]}
+          onValueChange={([next]) => next && setMode(next)}
+        >
+          <ToggleGroupItem
+            value="light"
+            aria-label="Light"
+            className="h-6 min-w-6 px-1.5"
+          >
+            <SunIcon />
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="dark"
+            aria-label="Dark"
+            className="h-6 min-w-6 px-1.5"
+          >
+            <MoonIcon />
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      {/* Keyed on the mode, so every token and sample is read again */}
+      <div key={mode} className="p-3">
+        <TabsContent value="colors">
+          <Colors />
+        </TabsContent>
+        <TabsContent value="radius">
+          <Radius />
+        </TabsContent>
+        <TabsContent value="type">
+          <Type />
+        </TabsContent>
+      </div>
+    </Tabs>
+  )
+}
+
+/** The page's mode in the bar */
+function DesignTokensReadout(props: ModeProps) {
+  const [mode] = useMode(props)
+  return <>{mode}</>
+}
+
+/**
+ * The Design tokens tool for the toolbelt's bar. Pass `mode` and
+ * `onModeChange` if a theme library owns the mode, such as next-themes'
+ * `resolvedTheme` and `setTheme`
+ */
+function DesignTokensTool({
+  id = "tokens",
+  label = "Tokens",
+  icon = <SwatchBookIcon />,
+  display = "window",
+  ...modeProps
+}: ModeProps & {
+  id?: string
+  label?: string
+  icon?: React.ReactNode
+  /** In a draggable window, or a popover off its button */
+  display?: ToolDisplay
+}) {
+  return (
+    <ToolbeltTool
+      id={id}
+      label={label}
+      icon={icon}
+      display={display}
+      width={440}
+      height={520}
+    >
+      <DesignTokensPanel {...modeProps} />
+    </ToolbeltTool>
+  )
+}
+
+export { DesignTokensTool, DesignTokensPanel, DesignTokensReadout }
