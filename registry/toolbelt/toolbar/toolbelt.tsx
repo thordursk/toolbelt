@@ -454,14 +454,29 @@ function Toolbelt(props: ToolbeltProps) {
     isInToolbeltFrame,
     () => false
   )
-  return inFrame ? <FrameShortcut /> : <ToolbeltRoot {...props} />
+  return inFrame ? <InFrame /> : <ToolbeltRoot {...props} />
 }
 
 /**
- * Inside a toolbelt frame, hands the hide shortcut to the toolbelt around it,
+ * Framework dev indicators a page in a toolbelt frame hides, since the page
+ * around the frame shows its own: each by its host element and the CSS for
+ * its shadow root. Best effort, as these are the frameworks' internals; one
+ * that changes just shows up in the frame again. Error overlays stay
+ */
+const FRAME_HIDDEN_INDICATORS = [
+  // Next.js's dev tools button, beside its error overlay
+  {
+    host: "nextjs-portal",
+    css: "#devtools-indicator { display: none !important; }",
+  },
+]
+
+/**
+ * The page in a toolbelt frame: no toolbelt of its own, no second framework
+ * dev indicator, and the hide shortcut handed to the toolbelt around it,
  * which can't hear keys pressed while the frame has focus
  */
-function FrameShortcut() {
+function InFrame() {
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!isToggleShortcut(e)) return
@@ -479,6 +494,30 @@ function FrameShortcut() {
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [])
+
+  React.useEffect(() => {
+    const styled = new WeakSet<ShadowRoot>()
+    const hide = () => {
+      for (const { host, css } of FRAME_HIDDEN_INDICATORS) {
+        for (const element of document.querySelectorAll(host)) {
+          const root = element.shadowRoot
+          if (!root || styled.has(root)) continue
+          // Adopted rather than a <style> in the root, which the framework
+          // re-rendering its overlay could remove
+          const sheet = new CSSStyleSheet()
+          sheet.replaceSync(css)
+          root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
+          styled.add(root)
+        }
+      }
+    }
+    hide()
+    // Overlays mount after the page, on <body>
+    const observer = new MutationObserver(hide)
+    observer.observe(document.body, { childList: true })
+    return () => observer.disconnect()
+  }, [])
+
   return null
 }
 
@@ -844,8 +883,8 @@ const TOOL_ICON_LENGTH = { horizontal: 28, vertical: 24 }
 /** A labelled tool button's width less its label: `px-1.5` either side of a 14px icon, and `gap-1` before the label */
 const TOOL_LABEL_EXTRA = 12 + 14 + 4
 
-/** The More button's length along the bar: `icon-xs` */
-const MORE_LENGTH = 24
+/** The More button's length along the bar: a tool button's, `min-w-7` */
+const MORE_LENGTH = 28
 
 /** The most of the bar the readouts keep when the tools need room */
 const READOUTS_SHARE = 0.4
@@ -981,6 +1020,7 @@ function ToolbeltTools({
   const [moreButton, setMoreButton] = React.useState<HTMLButtonElement | null>(
     null
   )
+  const [menuOpen, setMenuOpen] = React.useState(false)
   const [layout, setLayout] = React.useState<ToolsLayout>({
     labels: false,
     overflow: [],
@@ -1031,23 +1071,20 @@ function ToolbeltTools({
       >
         {children}
         {overflowed.length > 0 && (
-          <DropdownMenu>
+          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <ToolbeltTip content="More tools">
               <DropdownMenuTrigger
                 render={
-                  <Button
+                  <ToolbeltToolButton
                     ref={setMoreButton}
-                    size="icon-xs"
-                    variant="ghost"
+                    // Pressed while its menu, or a tool from it, is open
+                    pressed={
+                      menuOpen || overflowed.some((tool) => isOpen(tool.id))
+                    }
                     aria-label="More tools"
                     data-slot="toolbelt-more"
                     // After the tools, before the other controls
                     style={{ order: -1 }}
-                    className={cn(
-                      "relative",
-                      overflowed.some((tool) => isOpen(tool.id)) &&
-                        "bg-muted text-foreground"
-                    )}
                   />
                 }
               >
@@ -1088,6 +1125,27 @@ function ToolbeltTools({
         )}
       </div>
     </ToolsLayoutContext>
+  )
+}
+
+/**
+ * The button every tool has in the bar: a small toggle, pressed while what it
+ * opens is open. Other controls that open something, such as Settings, use it
+ * too, so the bar's controls match
+ */
+function ToolbeltToolButton({
+  className,
+  ...props
+}: React.ComponentProps<typeof Toggle>) {
+  return (
+    <Toggle
+      size="sm"
+      className={cn(
+        "relative h-6 px-1.5 text-xs aria-pressed:text-foreground",
+        className
+      )}
+      {...props}
+    />
   )
 }
 
@@ -1175,8 +1233,7 @@ function ToolbeltTool({
   const order = ordered === -1 ? -2 : ordered - settings.toolOrder.length - 2
 
   const button = (
-    <Toggle
-      size="sm"
+    <ToolbeltToolButton
       pressed={opened}
       // A popover's trigger opens and closes it instead
       onClick={
@@ -1184,10 +1241,7 @@ function ToolbeltTool({
       }
       aria-label={label}
       data-slot="toolbelt-tool"
-      className={cn(
-        "relative h-6 px-1.5 text-xs aria-pressed:text-foreground",
-        overflowed && "hidden"
-      )}
+      className={cn(overflowed && "hidden")}
       style={{ order }}
     >
       {icon}
@@ -1198,7 +1252,7 @@ function ToolbeltTool({
           className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"
         />
       )}
-    </Toggle>
+    </ToolbeltToolButton>
   )
 
   if (display === "popover") {
@@ -1530,6 +1584,7 @@ export {
   ToolbeltReadout,
   ToolbeltTools,
   ToolbeltTool,
+  ToolbeltToolButton,
   ToolbeltWindow,
   ToolbeltPopover,
   ToolbeltPopoverContent,

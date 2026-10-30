@@ -26,6 +26,7 @@ import {
   ToolbeltInfo,
   ToolbeltPopoverContent,
   ToolbeltTip,
+  ToolbeltToolButton,
   useToggleShortcutLabel,
   useToolbelt,
   type ToolbeltPosition,
@@ -61,17 +62,24 @@ function ToolbeltSettings({
   children?: React.ReactNode
 }) {
   const shortcutLabel = useToggleShortcutLabel()
+  const [open, setOpen] = React.useState(false)
   const [page, setPage] = React.useState<string | null>(null)
   const [slot, setSlot] = React.useState<HTMLDivElement | null>(null)
   return (
-    // Opens on the main list again, whichever page it closed on
-    <Popover onOpenChange={(open) => !open && setPage(null)}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        // Opens on the main list again, whichever page it closed on
+        if (!next) setPage(null)
+      }}
+    >
       <ToolbeltTip content={label}>
         <PopoverTrigger
           render={
-            <Button
-              size="icon-xs"
-              variant="ghost"
+            <ToolbeltToolButton
+              // Pressed while the settings are open, as a tool's is
+              pressed={open}
               aria-label={label}
               data-slot="toolbelt-settings-trigger"
             />
@@ -103,7 +111,7 @@ function ToolbeltSettings({
               </ToolbeltInfo>
             </div>
             <Separator />
-            <FieldGroup className="min-h-0 gap-2.5 overflow-y-auto p-3">
+            <FieldGroup className="min-h-0 gap-1.5 overflow-y-auto p-3">
               {children ?? (
                 <>
                   <ToolbeltSettingsPosition />
@@ -206,7 +214,7 @@ function ToolbeltSettingsPage({
         size="sm"
         onClick={() => openPage(id)}
         data-slot="toolbelt-settings-page-link"
-        className="-mx-2 h-7 justify-between px-2 text-xs font-normal"
+        className="-mx-2 h-8 justify-between px-2 text-xs font-normal"
       >
         {label}
         <span className="flex items-center gap-1 text-muted-foreground">
@@ -218,22 +226,25 @@ function ToolbeltSettingsPage({
         slot &&
         createPortal(
           <>
-            <div className="flex items-center gap-1.5 py-2 pr-3 pl-1.5">
+            {/* The whole header goes back; an info icon sits beside it, as a
+                button can't hold another */}
+            <div className={cn("flex items-center gap-1 p-1", info && "pr-3")}>
               <Button
                 ref={back}
                 variant="ghost"
-                size="icon-xs"
-                aria-label="Back to settings"
+                size="sm"
+                aria-label={`${label}, back to settings`}
                 onClick={() => openPage(null)}
+                className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium"
               >
-                <ChevronLeftIcon />
+                <ChevronLeftIcon data-icon="inline-start" />
+                {label}
               </Button>
-              <span className="text-xs font-medium">{label}</span>
               {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
             </div>
             <Separator />
             {/* The header stays; the content scrolls when it's too long */}
-            <div className="flex min-h-0 flex-col gap-2.5 overflow-y-auto p-3">
+            <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto p-3">
               {children}
             </div>
           </>,
