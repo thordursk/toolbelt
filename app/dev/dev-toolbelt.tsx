@@ -16,6 +16,10 @@ import {
   DesignTokensReadout,
   DesignTokensTool,
 } from "@/registry/toolbelt/tools/design-tokens"
+import {
+  PerformanceReadout,
+  PerformanceTool,
+} from "@/registry/toolbelt/tools/performance"
 import { ScreenshotTool } from "@/registry/toolbelt/tools/screenshot"
 import {
   ViewportReadout,
@@ -54,6 +58,10 @@ export function DevToolbelt() {
     <Toolbelt storageKey="toolbelt-dev">
       <ToolbeltBar>
         <ToolbeltReadouts>
+          <ToolbeltReadout tool="performance" label="Performance">
+            <PerformanceReadout />
+          </ToolbeltReadout>
+          <ToolbeltSeparator />
           <ToolbeltReadout tool="viewport" label="Viewport">
             <ViewportReadout />
           </ToolbeltReadout>
@@ -64,6 +72,7 @@ export function DevToolbelt() {
         </ToolbeltReadouts>
 
         <ToolbeltTools>
+          <PerformanceTool />
           <ViewportTool />
           <ScreenshotTool />
           <DesignTokensTool {...themeMode} />

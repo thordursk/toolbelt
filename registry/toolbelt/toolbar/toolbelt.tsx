@@ -308,18 +308,81 @@ const clamp = ({ x, y }: Position, size: Size, space: Size) => ({
   y: Math.max(0, Math.min(y, space.height - size.height)),
 })
 
-/** A short tooltip on a bar control, opening away from the page's edge */
-function ToolbeltTip({
-  content,
-  children,
-}: {
+type ToolbeltTipProps = {
   content: React.ReactNode
   children: React.ReactElement
-}) {
+  /**
+   * Its own delay in ms, for controls in a long list: it waits that long even
+   * right after another tooltip, and closes when anything scrolls. Without
+   * it, the tooltip shares the toolbelt's group, where neighbours open at once
+   */
+  delay?: number
+}
+
+/** A short tooltip on a control, opening away from the page's edge */
+function ToolbeltTip(props: ToolbeltTipProps) {
+  return props.delay === undefined ? (
+    <GroupTip {...props} />
+  ) : (
+    <DelayedTip {...props} delay={props.delay} />
+  )
+}
+
+function GroupTip({ content, children }: ToolbeltTipProps) {
   const side = React.useContext(ToolbeltContext)?.popupSide
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
+      <TooltipContent side={side} {...ui}>
+        {content}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+function DelayedTip({
+  content,
+  children,
+  delay,
+}: ToolbeltTipProps & { delay: number }) {
+  const side = React.useContext(ToolbeltContext)?.popupSide
+  const [open, setOpen] = React.useState(false)
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const cancel = React.useCallback(() => clearTimeout(timer.current), [])
+
+  React.useEffect(() => {
+    // Scrolling slides controls under a still pointer, which would open their
+    // tooltips one after another, and moves an open one off its control
+    const onScroll = () => {
+      cancel()
+      setOpen(false)
+    }
+    window.addEventListener("scroll", onScroll, true)
+    return () => {
+      cancel()
+      window.removeEventListener("scroll", onScroll, true)
+    }
+  }, [cancel])
+
+  return (
+    // Timed here rather than by Base UI, whose group opens a tooltip at once
+    // while a neighbour's is open
+    <Tooltip
+      open={open}
+      onOpenChange={(next, { reason }) => {
+        cancel()
+        // Hovering waits; focusing, from the keyboard, doesn't
+        if (next && reason === "trigger-hover") {
+          timer.current = setTimeout(() => setOpen(true), delay)
+        } else setOpen(next)
+      }}
+    >
+      <TooltipTrigger
+        delay={0}
+        onPointerLeave={cancel}
+        onPointerDown={cancel}
+        render={children}
+      />
       <TooltipContent side={side} {...ui}>
         {content}
       </TooltipContent>

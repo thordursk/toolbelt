@@ -341,6 +341,9 @@ function formatToken(
   return `hsl(${round(h, 1)} ${round(sat * 100, 1)}% ${round(l * 100, 1)}%${alphaPart(a)})`
 }
 
+/** How long a token is hovered before its tooltip shows */
+const TOKEN_TIP_DELAY_MS = 700
+
 /** How long a row says it was copied */
 const COPIED_MS = 1500
 
@@ -367,7 +370,8 @@ function ColorRow({
     : null
 
   return (
-    <ToolbeltTip content={`Copy ${text}`}>
+    // Its own, longer delay: the list is long and scrolls
+    <ToolbeltTip content={`Copy ${text}`} delay={TOKEN_TIP_DELAY_MS}>
       <button
         type="button"
         onClick={() =>
@@ -617,6 +621,111 @@ function TypeSample({ name, className }: { name: string; className: string }) {
   )
 }
 
+// Literal class names, so the project's Tailwind generates them
+const WEIGHTS = [
+  { name: "thin", className: "font-thin", weight: 100 },
+  { name: "extralight", className: "font-extralight", weight: 200 },
+  { name: "light", className: "font-light", weight: 300 },
+  { name: "normal", className: "font-normal", weight: 400 },
+  { name: "medium", className: "font-medium", weight: 500 },
+  { name: "semibold", className: "font-semibold", weight: 600 },
+  { name: "bold", className: "font-bold", weight: 700 },
+  { name: "extrabold", className: "font-extrabold", weight: 800 },
+  { name: "black", className: "font-black", weight: 900 },
+]
+
+/** A @font-face weight, "400" or a variable font's "100 900", as a range */
+function weightRange(weight: string) {
+  const named: Record<string, number> = { normal: 400, bold: 700 }
+  const [min, max = min] = weight
+    .split(/\s+/)
+    .map((part) => named[part] ?? Number(part))
+  return [min, max]
+}
+
+/**
+ * Whether the page's fonts include a weight of a family, so it isn't
+ * synthesized from another. Null for a family with no @font-face, such as a
+ * system font, where the page can't tell
+ */
+function hasWeight(family: string, weight: number) {
+  let declared = false
+  for (const face of document.fonts) {
+    if (firstFamily(face.family) !== family) continue
+    declared = true
+    const [min, max] = weightRange(face.weight)
+    if (weight >= min && weight <= max) return true
+  }
+  return declared ? false : null
+}
+
+/** Every weight, drawn in one family */
+function WeightList({ className }: { className: string }) {
+  const [ref, family] = useMeasured((style) => firstFamily(style.fontFamily))
+  return (
+    <div
+      ref={ref as React.RefObject<HTMLDivElement>}
+      className={cn("flex flex-col gap-2", className)}
+    >
+      {WEIGHTS.map((step) => (
+        <div key={step.name} className="flex items-baseline gap-3">
+          <span className={cn("truncate text-base", step.className)}>
+            The quick fox
+          </span>
+          <span className="ml-auto shrink-0 font-sans text-xs font-normal">
+            {step.name}
+          </span>
+          <span className="w-24 shrink-0 text-right font-mono text-[0.625rem] font-normal text-muted-foreground">
+            {family && hasWeight(family, step.weight) === false
+              ? `${step.weight} synthesized`
+              : step.weight}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Weights() {
+  const [family, setFamily] = React.useState(FONTS[0].name)
+  const font = FONTS.find((f) => f.name === family) ?? FONTS[0]
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center gap-1.5">
+        <h3 className="text-xs font-medium">Weights</h3>
+        <ToolbeltInfo>
+          <p>Every weight, in the family picked.</p>
+          <p>
+            &ldquo;Synthesized&rdquo; weights aren&apos;t in the page&apos;s
+            font files, so the browser fakes them from another weight.
+          </p>
+        </ToolbeltInfo>
+        <ToggleGroup
+          aria-label="Family"
+          variant="outline"
+          size="sm"
+          spacing={0}
+          value={[family]}
+          onValueChange={([next]) => next && setFamily(next)}
+          className="ml-auto"
+        >
+          {FONTS.map((option) => (
+            <ToggleGroupItem
+              key={option.name}
+              value={option.name}
+              className="h-6 px-1.5 text-xs"
+            >
+              {option.name}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+      {/* Keyed on the family, so its name is measured again */}
+      <WeightList key={font.name} className={font.className} />
+    </section>
+  )
+}
+
 function Type() {
   return (
     <div className="flex flex-col gap-4">
@@ -626,6 +735,7 @@ function Type() {
           <FontSample key={font.name} {...font} />
         ))}
       </section>
+      <Weights />
       <section className="flex flex-col gap-2">
         <h3 className="text-xs font-medium">Scale</h3>
         {TYPE_SCALE.map((step) => (
