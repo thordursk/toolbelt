@@ -38,6 +38,21 @@ function subscribe(onChange: () => void) {
   }
 }
 
+/** Forgets every key starting with `prefix`, for every hook reading one */
+export function clearPersistedState(prefix: string) {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix)) localStorage.removeItem(key)
+    }
+  } catch {
+    // Storage blocked: only the in-memory values below were kept
+  }
+  for (const key of cache.keys()) {
+    if (key.startsWith(prefix)) cache.delete(key)
+  }
+  listeners.forEach((listener) => listener())
+}
+
 /**
  * State remembered across reloads in localStorage, shared by every component
  * reading the same key. The server render and hydration use `fallback`; the

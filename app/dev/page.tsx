@@ -7,13 +7,15 @@ export const metadata: Metadata = {
 }
 
 const checks = [
-  "Each tool button opens its window above the button.",
+  "Each tool button opens its window above the button; Theme is a popover instead, and closes on a click away.",
   "Clicking a readout opens the same tool as its button.",
   "Windows drag by the title bar, resize from the corner and stack in focus order.",
   "Open windows and dragged positions survive a reload.",
   "The bar drops its labels, then its readouts, as the page narrows.",
-  "⌘⇧. (Ctrl+Shift+. elsewhere) hides and shows the toolbelt; hiding offers Undo.",
+  "⌘. (Ctrl+. elsewhere) hides and shows the bar; hiding offers Undo. Tooltips wait a moment before showing.",
   "The end of this page scrolls clear of the bar.",
+  "Settings (the cog) open in a popover: move the bar to each edge, and windows, tooltips and the Viewport frame follow it.",
+  "Settings: tool labels, readouts and making room for the bar apply at once and survive a reload; the resets work.",
   "Viewport: a device frames this page in an iframe, scaled to fit; its media queries follow the frame's width.",
   "Viewport: the grips resize the frame, Rotate swaps its sides, and W and H commit on Enter or blur.",
   "Viewport: the frame has no toolbelt of its own, and the hide shortcut works with focus inside it.",

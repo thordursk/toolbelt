@@ -6,7 +6,7 @@ It is modelled on `imas-helm-devtools` in hefring-platform: a thin bar along the
 
 ## Status
 
-The `toolbelt` item (the bar and its parts) and the `viewport` tool are in place.
+The `toolbelt` item (the bar and its parts), `toolbelt-settings` and the `viewport` tool are in place.
 
 ## Usage
 
@@ -14,8 +14,6 @@ The `toolbelt` item (the bar and its parts) and the `viewport` tool are in place
 <Toolbelt>
   <ToolbeltBar>
     <ToolbeltReadouts>
-      <ToolbeltLabel>My app</ToolbeltLabel>
-      <ToolbeltSeparator />
       <ToolbeltReadout tool="theme" label="Theme">
         {theme}
       </ToolbeltReadout>
@@ -24,28 +22,42 @@ The `toolbelt` item (the bar and its parts) and the `viewport` tool are in place
       <ToolbeltTool id="theme" label="Theme" icon={<SunMoonIcon />}>
         <ThemePanel />
       </ToolbeltTool>
+      <ToolbeltSettings />
       <ToolbeltHide />
     </ToolbeltTools>
   </ToolbeltBar>
 </Toolbelt>
 ```
 
-| Part                                  | What it is                                                                                                                                                                        |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Toolbelt`                            | Root. Keeps open tools, window positions and the hidden state in localStorage under `storageKey`, pads the body so the bar never covers the page, and hides on ⌘⇧. (Ctrl+Shift+.) |
-| `ToolbeltBar`                         | The bar along the bottom of the page                                                                                                                                              |
-| `ToolbeltReadouts`, `ToolbeltReadout` | Live values at the start of the bar. A readout with `tool` opens that tool                                                                                                        |
-| `ToolbeltTools`, `ToolbeltTool`       | Tool buttons at the end of the bar. A tool is a button plus a draggable, resizable window holding its children. Every tool, built-in or yours, is a `ToolbeltTool`                |
-| `ToolbeltAction`, `ToolbeltHide`      | Icon buttons for one-off actions, and the hide button                                                                                                                             |
-| `ToolbeltLabel`, `ToolbeltSeparator`  | The name at the start of the bar, and a divider                                                                                                                                   |
-| `ToolbeltWindow`                      | The window itself, for tools that open one some other way                                                                                                                         |
-| `useToolbelt()`                       | Open, close, toggle and focus tools by id from anywhere inside                                                                                                                    |
+| Part                                  | What it is                                                                                                                                                                                                                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Toolbelt`                            | Root. Keeps the settings, open tools, window positions and the hidden state in localStorage under `storageKey`, pads the body so the bar never covers the page, and hides and shows on ⌘. (Ctrl+.). `defaultSettings` sets the settings until they're changed                                        |
+| `ToolbeltBar`                         | The bar along the bottom of the page                                                                                                                                                                                                                                                                 |
+| `ToolbeltReadouts`, `ToolbeltReadout` | Live values at the start of the bar. A readout with `tool` opens that tool                                                                                                                                                                                                                           |
+| `ToolbeltTools`, `ToolbeltTool`       | Tool buttons at the end of the bar. A tool is a button plus its content, shown in a draggable, resizable window (the default) or, with `display="popover"`, in a popover off the button that closes on a click away. Every tool, built-in or yours, is a `ToolbeltTool`, so every tool can be either |
+| `ToolbeltAction`, `ToolbeltHide`      | Icon buttons for one-off actions, and the hide button                                                                                                                                                                                                                                                |
+| `ToolbeltSeparator`                   | A divider across the bar                                                                                                                                                                                                                                                                             |
+| `ToolbeltWindow`, `ToolbeltPopover`   | The window and the popover themselves, for tools that open one some other way                                                                                                                                                                                                                        |
+| `useToolbelt()`                       | Open, close, toggle and focus tools by id from anywhere inside                                                                                                                                                                                                                                       |
+
+## Settings
+
+`toolbelt-settings` adds `<ToolbeltSettings />`: a cog in the bar that opens the settings in a popover rather than a window. They're kept per browser.
+
+| Setting   | What it does                                                                                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Position  | The edge the bar runs along: bottom, top, left or right. Windows open beside the bar, tooltips and popovers open away from it, and tools lay out in the space beside it. Along the side, readouts run down the bar and tools show icons only |
+| Labels    | Labels beside the tools' icons: once the bar has room for them all (Auto), always, or never                                                                                                                                                  |
+| Readouts  | Show the readouts                                                                                                                                                                                                                            |
+| Make room | Pad the page's body by the bar's size, or let the bar lie over the page                                                                                                                                                                      |
+
+Each setting is one compact row, with any explanation behind an info icon (`ToolbeltInfo`, which tool windows can use too). Below them are Reset windows (closes every window and forgets where they were dragged) and Reset settings. With children, `ToolbeltSettings` shows those instead of the defaults, so you can pick from `ToolbeltSettingsPosition`, `ToolbeltSettingsToolLabels`, `ToolbeltSettingsReadouts`, `ToolbeltSettingsReserveSpace` and `ToolbeltSettingsReset`, and add your own as `ToolbeltSettingsRow`s.
 
 ## Tools
 
-| Item       | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `viewport` | `<ViewportTool />` shows the app at a device's size, centred above the bar and scaled to fit, with grips to drag it to any size. The app runs in a same-origin iframe of the current page, so media queries (and every responsive class) follow the frame's width, not the window's. `<ViewportReadout />` shows the size and breakpoint in the bar. Pass `devices` and `breakpoints` to match your project. Pages sent with `X-Frame-Options: DENY` can't be framed |
+| Item       | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `viewport` | `<ViewportTool />` shows the app at a device's size, centred beside the bar and scaled to fit, with grips to drag it to any size. The app runs in a same-origin iframe of the current page, so media queries (and every responsive class) follow the frame's width, not the window's. `<ViewportReadout />` shows the size and breakpoint in the bar. `display="popover"` puts its controls in a popover instead of a window. Pass `devices` and `breakpoints` to match your project. Pages sent with `X-Frame-Options: DENY` can't be framed |
 
 Tools depend on the `toolbelt` item through the `@toolbelt` namespace, so a project installing them needs it in `components.json`:
 

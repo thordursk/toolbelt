@@ -23,22 +23,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
-import { useWindowSize } from "@/registry/toolbelt/hooks/use-window-size"
 import {
-  TOOLBELT_BAR_HEIGHT,
   TOOLBELT_FRAME_ATTRIBUTE,
+  ToolbeltTip,
   ToolbeltTool,
   useToolbelt,
+  useToolbeltSpace,
+  type ToolDisplay,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
 /**
- * The Viewport tool: shows the app at a device's size, centred above the bar
+ * The Viewport tool: shows the app at a device's size, centred beside the bar
  * and scaled down to fit, with grips on its sides to drag it to any size, as
  * in Chrome's device mode.
  *
@@ -107,16 +103,16 @@ const breakpointAt = (width: number, breakpoints: ViewportBreakpoint[]) =>
     .sort((a, b) => b.minWidth - a.minWidth)[0]?.name ?? "base"
 
 /**
- * Where a frame lands in the page above the bar: centred, and scaled down
+ * Where a frame lands in the page beside the bar: centred, and scaled down
  * when it doesn't fit
  */
 function fitFrame(
   frame: ViewportFrame,
-  page: { width: number; height: number }
+  space: { width: number; height: number }
 ) {
   const available = {
-    width: page.width - FRAME_MARGIN * 2,
-    height: page.height - TOOLBELT_BAR_HEIGHT - FRAME_MARGIN * 2,
+    width: space.width - FRAME_MARGIN * 2,
+    height: space.height - FRAME_MARGIN * 2,
   }
   const scale = Math.min(
     1,
@@ -137,20 +133,17 @@ function useViewportFrame() {
   return usePersistedState<ViewportFrame | null>(`${storageKey}:viewport`, null)
 }
 
-/** The app's size as the bar shows it: the frame, or the page above the bar */
+/** The app's size as the bar shows it: the frame, or the page beside the bar */
 function ViewportReadout({
   breakpoints = VIEWPORT_BREAKPOINTS,
 }: {
   breakpoints?: ViewportBreakpoint[]
 }) {
   const [frame] = useViewportFrame()
-  const page = useWindowSize()
-  if (!page) return null
-  const size = frame ?? {
-    width: page.width,
-    height: page.height - TOOLBELT_BAR_HEIGHT,
-  }
-  const { scale } = frame ? fitFrame(frame, page) : { scale: 1 }
+  const space = useToolbeltSpace()
+  if (!space) return null
+  const size = frame ?? space
+  const { scale } = frame ? fitFrame(frame, space) : { scale: 1 }
   return (
     <span className="flex items-center gap-1.5">
       {frame && <span className="size-1.5 rounded-full bg-primary" />}
@@ -230,10 +223,8 @@ function ViewportPanel({
   breakpoints?: ViewportBreakpoint[]
 }) {
   const [frame, setFrame] = useViewportFrame()
-  const page = useWindowSize()
-  const fullWindow = page
-    ? { width: page.width, height: page.height - TOOLBELT_BAR_HEIGHT }
-    : { width: 1280, height: 800 }
+  const space = useToolbeltSpace()
+  const fullWindow = space ?? { width: 1280, height: 800 }
   // Matches a device in either orientation
   const device =
     frame &&
@@ -255,7 +246,7 @@ function ViewportPanel({
     },
   ]
   const size = frame ?? fullWindow
-  const scale = frame && page ? fitFrame(frame, page).scale : 1
+  const scale = frame && space ? fitFrame(frame, space).scale : 1
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -311,25 +302,19 @@ function ViewportPanel({
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon-sm"
-                disabled={!frame}
-                onClick={() =>
-                  frame &&
-                  setFrame({ width: frame.height, height: frame.width })
-                }
-                aria-label="Rotate"
-              />
+        <ToolbeltTip content="Rotate">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={!frame}
+            onClick={() =>
+              frame && setFrame({ width: frame.height, height: frame.width })
             }
+            aria-label="Rotate"
           >
             <RotateCcwSquareIcon />
-          </TooltipTrigger>
-          <TooltipContent>Rotate</TooltipContent>
-        </Tooltip>
+          </Button>
+        </ToolbeltTip>
       </div>
       <div className="flex items-center gap-1.5">
         <SideInput
@@ -380,7 +365,7 @@ function ViewportStage({
   breakpoints: ViewportBreakpoint[]
 }) {
   const { windowLayer } = useToolbelt()
-  const page = useWindowSize()
+  const space = useToolbeltSpace()
   // The page's URL when it was framed; resizing keeps the frame's page as is
   const [src] = React.useState(() => window.location.href)
   // While a grip is dragged, the live size; saved when the drag ends
@@ -398,10 +383,10 @@ function ViewportStage({
     }
   }, [])
 
-  if (!windowLayer || !page) return null
+  if (!windowLayer || !space) return null
 
   const size = resizing ?? frame
-  const { scale, x, y } = fitFrame(size, page)
+  const { scale, x, y } = fitFrame(size, space)
   const width = size.width * scale
   const height = size.height * scale
 
@@ -574,12 +559,15 @@ function ViewportTool({
   id = "viewport",
   label = "Viewport",
   icon = <MonitorSmartphoneIcon />,
+  display = "window",
   devices = VIEWPORT_DEVICES,
   breakpoints = VIEWPORT_BREAKPOINTS,
 }: {
   id?: string
   label?: string
   icon?: React.ReactNode
+  /** In a draggable window, or a popover off its button */
+  display?: ToolDisplay
   devices?: ViewportDevice[]
   breakpoints?: ViewportBreakpoint[]
 }) {
@@ -590,8 +578,10 @@ function ViewportTool({
         id={id}
         label={label}
         icon={icon}
+        display={display}
         width={320}
-        height={160}
+        // A window's height includes its title bar; a popover fits its content
+        height={display === "window" ? 160 : undefined}
         // The app is framed rather than filling the window
         active={frame !== null}
       >

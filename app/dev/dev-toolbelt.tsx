@@ -10,13 +10,13 @@ import {
   ToolbeltAction,
   ToolbeltBar,
   ToolbeltHide,
-  ToolbeltLabel,
   ToolbeltReadout,
   ToolbeltReadouts,
   ToolbeltSeparator,
   ToolbeltTool,
   ToolbeltTools,
 } from "@/registry/toolbelt/toolbar/toolbelt"
+import { ToolbeltSettings } from "@/registry/toolbelt/toolbar/toolbelt-settings"
 import {
   ViewportReadout,
   ViewportTool,
@@ -69,8 +69,6 @@ export function DevToolbelt() {
     <Toolbelt storageKey="toolbelt-dev">
       <ToolbeltBar>
         <ToolbeltReadouts>
-          <ToolbeltLabel>Toolbelt</ToolbeltLabel>
-          <ToolbeltSeparator />
           <ToolbeltReadout tool="viewport" label="Viewport">
             <ViewportReadout />
           </ToolbeltReadout>
@@ -86,8 +84,8 @@ export function DevToolbelt() {
             id="theme"
             label="Theme"
             icon={<SunMoonIcon />}
-            width={280}
-            height={140}
+            display="popover"
+            width={240}
           >
             <ThemePanel />
           </ToolbeltTool>
@@ -119,6 +117,7 @@ export function DevToolbelt() {
           >
             <CameraIcon />
           </ToolbeltAction>
+          <ToolbeltSettings />
           <ToolbeltHide />
         </ToolbeltTools>
       </ToolbeltBar>
