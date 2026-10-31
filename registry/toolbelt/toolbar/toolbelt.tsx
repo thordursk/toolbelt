@@ -838,6 +838,27 @@ const ReadoutsCardContext = React.createContext<{
 const isSeparator = (child: React.ReactNode) =>
   React.isValidElement(child) && child.type === ToolbeltSeparator
 
+/** The readouts left once those of hidden tools go, without separators at either end or side by side */
+function shownReadouts(
+  children: React.ReactNode,
+  isToolShown: (id: string) => boolean
+) {
+  const shown = React.Children.toArray(children).filter((child) => {
+    if (!React.isValidElement<{ tool?: unknown }>(child)) return true
+    const { tool } = child.props
+    return typeof tool !== "string" || isToolShown(tool)
+  })
+  return shown.filter(
+    (child, index) =>
+      !isSeparator(child) ||
+      (index > 0 &&
+        index < shown.length - 1 &&
+        !isSeparator(shown[index - 1]) &&
+        // A run of separators keeps its first, if a readout follows the run
+        shown.slice(index + 1).some((next) => !isSeparator(next)))
+  )
+}
+
 /**
  * The live readouts at the start of the bar, and down a bar along the side.
  * Those that don't fit beside the tools go in a hover card behind a +N
@@ -848,9 +869,10 @@ function ToolbeltReadouts({
   children,
   ...props
 }: React.ComponentProps<"div">) {
-  const { settings, popupSide } = useToolbelt()
+  const { settings, popupSide, isToolShown } = useToolbelt()
   const vertical = isVertical(settings.position)
-  const items = React.Children.toArray(children)
+  // A hidden tool's readout goes with it
+  const items = shownReadouts(children, isToolShown)
   const list = React.useRef<HTMLDivElement>(null)
   const trigger = React.useRef<HTMLButtonElement>(null)
   const [cardOpen, setCardOpen] = React.useState(false)

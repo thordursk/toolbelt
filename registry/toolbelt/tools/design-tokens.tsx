@@ -548,7 +548,10 @@ function RadiusSample({
     <div className="flex flex-col items-center gap-1.5">
       <div
         ref={ref as React.RefObject<HTMLDivElement>}
-        className={cn("size-12 border-2 border-primary bg-muted", className)}
+        className={cn(
+          "size-12 border border-foreground/25 bg-muted",
+          className
+        )}
       />
       <span className="font-mono text-xs">{name}</span>
       <span className="font-mono text-[0.625rem] text-muted-foreground">
