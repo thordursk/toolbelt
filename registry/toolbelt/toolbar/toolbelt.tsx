@@ -805,18 +805,139 @@ function ToolbeltSeparator({
   )
 }
 
+/** An element's length along the bar, with its margins */
+function alongBar(element: Element, vertical: boolean) {
+  const rect = element.getBoundingClientRect()
+  const style = getComputedStyle(element)
+  return vertical
+    ? rect.height + parseFloat(style.marginTop) + parseFloat(style.marginBottom)
+    : rect.width + parseFloat(style.marginLeft) + parseFloat(style.marginRight)
+}
+
+/** The bar's length inside its padding */
+function barLength(bar: HTMLElement, vertical: boolean) {
+  const style = getComputedStyle(bar)
+  return vertical
+    ? bar.clientHeight -
+        parseFloat(style.paddingTop) -
+        parseFloat(style.paddingBottom)
+    : bar.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+}
+
+/** The +N button's length along the bar, and the separator's before it */
+const MORE_READOUTS_LENGTH = 28 + 1
+
+/** A readout in the hover card rather than the bar: it closes the card, and anchors popovers to its trigger */
+const ReadoutsCardContext = React.createContext<{
+  anchor: React.RefObject<HTMLElement | null>
+  close: () => void
+} | null>(null)
+
+const isSeparator = (child: React.ReactNode) =>
+  React.isValidElement(child) && child.type === ToolbeltSeparator
+
 /**
- * The live readouts at the start of the bar. They give way first on a short
- * bar, so the tools stay reachable, and run down a bar along the side
+ * The live readouts at the start of the bar, and down a bar along the side.
+ * Those that don't fit beside the tools go in a hover card behind a +N
+ * button, so the tools stay reachable
  */
 function ToolbeltReadouts({
   className,
+  children,
   ...props
 }: React.ComponentProps<"div">) {
-  const { settings } = useToolbelt()
-  if (!settings.readouts) return null
+  const { settings, popupSide } = useToolbelt()
+  const vertical = isVertical(settings.position)
+  const items = React.Children.toArray(children)
+  const list = React.useRef<HTMLDivElement>(null)
+  const trigger = React.useRef<HTMLButtonElement>(null)
+  const [cardOpen, setCardOpen] = React.useState(false)
+  // Each item's length, kept while it's hidden so it can come back
+  const lengths = React.useRef<number[]>([])
+  // How many items fit, for the items it was measured with; all until then
+  const [fitting, setFitting] = React.useState({ count: -1, fit: Infinity })
+  const fit = fitting.count === items.length ? fitting.fit : items.length
+  const enabled = settings.readouts
+
+  React.useLayoutEffect(() => {
+    const element = list.current
+    const bar = element?.closest<HTMLElement>("[data-slot=toolbelt-bar]")
+    if (!enabled || !element || !bar) return
+    const count = items.length
+
+    const measure = () => {
+      const wrappers = [...element.children].filter((child) =>
+        child.matches("[data-slot=toolbelt-readouts-item]")
+      )
+      wrappers.forEach((wrapper, index) => {
+        // A hidden item keeps the length it had when last shown
+        if (getComputedStyle(wrapper).display === "none") return
+        lengths.current[index] = [...wrapper.children].reduce(
+          (sum, child) => sum + alongBar(child, vertical),
+          0
+        )
+      })
+      lengths.current.length = count
+      const gap = parseFloat(getComputedStyle(element).columnGap) || 0
+      const total = (n: number) =>
+        lengths.current.slice(0, n).reduce((sum, length) => sum + length, 0) +
+        gap * Math.max(0, n - 1)
+      // The tools make room for all of them, up to their share of the bar
+      element.dataset.length = String(total(count))
+
+      const barStyle = getComputedStyle(bar)
+      const barGap =
+        parseFloat(vertical ? barStyle.rowGap : barStyle.columnGap) || 0
+      const others = [...bar.children].filter(
+        (child) =>
+          child !== element && getComputedStyle(child).display !== "none"
+      )
+      // Their boxes only: the tools' auto margin is the space left over
+      const room =
+        barLength(bar, vertical) -
+        others.reduce((sum, child) => {
+          const rect = child.getBoundingClientRect()
+          return sum + (vertical ? rect.height : rect.width) + barGap
+        }, 0)
+
+      let next = count
+      if (total(count) > room) {
+        const left = room - MORE_READOUTS_LENGTH - gap * 2
+        next = 0
+        while (next < count && total(next + 1) <= left) next++
+        // Not ending on a separator: the +N button brings its own
+        while (next > 0 && isSeparator(items[next - 1])) next--
+      }
+      setFitting((previous) =>
+        previous.count === count && previous.fit === next
+          ? previous
+          : { count, fit: next }
+      )
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(bar)
+    for (const child of bar.children)
+      if (child !== element) observer.observe(child)
+    // Readouts whose values change length
+    for (const child of element.querySelectorAll(
+      ":scope > [data-slot=toolbelt-readouts-item] > *"
+    ))
+      observer.observe(child)
+    return () => observer.disconnect()
+    // items is new each render; its length and the fit change what's observed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, vertical, items.length, fit])
+
+  if (!enabled) return null
+  const hidden = items.slice(fit).filter((item) => !isSeparator(item))
+
   return (
     <div
+      ref={list}
       data-slot="toolbelt-readouts"
       className={cn(
         "flex items-center gap-2 overflow-hidden whitespace-nowrap",
@@ -826,11 +947,63 @@ function ToolbeltReadouts({
         className
       )}
       {...props}
-    />
+    >
+      {items.map((item, index) => (
+        <div
+          key={React.isValidElement(item) ? item.key : index}
+          data-slot="toolbelt-readouts-item"
+          className={index < fit ? "contents" : "hidden"}
+        >
+          {item}
+        </div>
+      ))}
+      {hidden.length > 0 && (
+        <>
+          {fit > 0 && <ToolbeltSeparator />}
+          <HoverCard open={cardOpen} onOpenChange={setCardOpen}>
+            <HoverCardTrigger
+              delay={150}
+              closeDelay={200}
+              render={
+                <button
+                  ref={trigger}
+                  type="button"
+                  aria-label={`${hidden.length} more readouts`}
+                  data-slot="toolbelt-readouts-more"
+                  onClick={() => setCardOpen(true)}
+                  className={cn(
+                    "flex shrink-0 items-center rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:text-foreground",
+                    vertical ? "w-6 py-1" : "h-6 px-1"
+                  )}
+                />
+              }
+            >
+              +{hidden.length}
+            </HoverCardTrigger>
+            <HoverCardContent
+              {...ui}
+              side={popupSide}
+              align="start"
+              sideOffset={8}
+              className="flex w-auto min-w-56 flex-col gap-0.5 p-1 text-xs text-muted-foreground"
+            >
+              <ReadoutsCardContext
+                value={{ anchor: trigger, close: () => setCardOpen(false) }}
+              >
+                {hidden}
+              </ReadoutsCardContext>
+            </HoverCardContent>
+          </HoverCard>
+        </>
+      )}
+    </div>
   )
 }
 
-/** A live value in the bar. With `tool`, clicking it opens that tool */
+/**
+ * A live value in the bar. With `tool`, clicking it opens that tool. In the
+ * readouts' hover card it's a row, with its label beside it
+ */
 function ToolbeltReadout({
   tool,
   label,
@@ -845,35 +1018,69 @@ function ToolbeltReadout({
   children: React.ReactNode
 }) {
   const { toggle, settings, isToolShown } = useToolbelt()
+  const card = React.useContext(ReadoutsCardContext)
   const vertical = isVertical(settings.position)
   // A hidden tool can't open, so its readout is a plain value
-  const content =
-    tool && isToolShown(tool) ? (
+  const opens = tool && isToolShown(tool)
+
+  if (card) {
+    const row = (
+      <>
+        {label && <span className="font-sans">{label}</span>}
+        <span className="ml-auto flex items-center gap-2">{children}</span>
+      </>
+    )
+    const rowClass =
+      "flex h-7 shrink-0 items-center gap-4 rounded-md px-2 font-mono whitespace-nowrap tabular-nums"
+    return opens ? (
       <button
         type="button"
         data-slot="toolbelt-readout"
-        aria-label={label}
-        onClick={(e) => toggle(tool, e.currentTarget)}
+        onClick={() => {
+          card.close()
+          toggle(tool, card.anchor.current)
+        }}
         className={cn(
-          "flex shrink-0 items-center gap-2 rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-          // Sized across the bar, whichever way its text runs
-          vertical ? "w-6 py-1" : "h-6 px-1",
+          rowClass,
+          "outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
           className
         )}
       >
-        {children}
+        {row}
       </button>
     ) : (
-      <span
-        data-slot="toolbelt-readout"
-        className={cn(
-          "flex shrink-0 items-center gap-2 font-mono tabular-nums",
-          className
-        )}
-      >
-        {children}
-      </span>
+      <div data-slot="toolbelt-readout" className={cn(rowClass, className)}>
+        {row}
+      </div>
     )
+  }
+
+  const content = opens ? (
+    <button
+      type="button"
+      data-slot="toolbelt-readout"
+      aria-label={label}
+      onClick={(e) => toggle(tool, e.currentTarget)}
+      className={cn(
+        "flex shrink-0 items-center gap-2 rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+        // Sized across the bar, whichever way its text runs
+        vertical ? "w-6 py-1" : "h-6 px-1",
+        className
+      )}
+    >
+      {children}
+    </button>
+  ) : (
+    <span
+      data-slot="toolbelt-readout"
+      className={cn(
+        "flex shrink-0 items-center gap-2 font-mono tabular-nums",
+        className
+      )}
+    >
+      {children}
+    </span>
+  )
   return label ? <ToolbeltTip content={label}>{content}</ToolbeltTip> : content
 }
 
@@ -923,30 +1130,14 @@ function layoutTools(
   vertical: boolean,
   labelSetting: ToolbeltSettings["toolLabels"]
 ): ToolsLayout {
-  const along = (element: Element) => {
-    const rect = element.getBoundingClientRect()
-    const style = getComputedStyle(element)
-    return vertical
-      ? rect.height +
-          parseFloat(style.marginTop) +
-          parseFloat(style.marginBottom)
-      : rect.width +
-          parseFloat(style.marginLeft) +
-          parseFloat(style.marginRight)
-  }
+  const along = (element: Element) => alongBar(element, vertical)
   const barStyle = getComputedStyle(bar)
   const groupStyle = getComputedStyle(group)
   const gap =
     parseFloat(vertical ? groupStyle.rowGap : groupStyle.columnGap) || 0
   const barGap =
     parseFloat(vertical ? barStyle.rowGap : barStyle.columnGap) || 0
-  const length = vertical
-    ? bar.clientHeight -
-      parseFloat(barStyle.paddingTop) -
-      parseFloat(barStyle.paddingBottom)
-    : bar.clientWidth -
-      parseFloat(barStyle.paddingLeft) -
-      parseFloat(barStyle.paddingRight)
+  const length = barLength(bar, vertical)
 
   const others = [...group.children].filter(
     (child) =>
@@ -961,7 +1152,9 @@ function layoutTools(
   )
   const readoutsLength = readouts
     ? Math.min(
-        vertical ? readouts.scrollHeight : readouts.scrollWidth,
+        // All of them, though some may be in the readouts' hover card
+        Number(readouts.dataset.length) ||
+          (vertical ? readouts.scrollHeight : readouts.scrollWidth),
         length * READOUTS_SHARE
       ) + barGap
     : 0
