@@ -352,7 +352,7 @@ function Pricing() {
           title="Simple plans that grow with you"
           description="Start free, upgrade when your team needs more. No surprises on the invoice."
         />
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {PLANS.map((plan) => (
             <Card
               key={plan.name}

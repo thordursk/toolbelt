@@ -26,6 +26,8 @@ import {
   ViewportTool,
 } from "@/registry/toolbelt/tools/viewport"
 
+import { FeatureFlagsReadout, FeatureFlagsTool } from "./feature-flags"
+
 const noSubscription = () => () => {}
 
 /** False on the server and during hydration, true after */
@@ -69,6 +71,10 @@ export function DevToolbelt() {
           <ToolbeltReadout tool="tokens" label="Design tokens">
             <DesignTokensReadout {...themeMode} />
           </ToolbeltReadout>
+          <ToolbeltSeparator />
+          <ToolbeltReadout tool="flags" label="Feature flags">
+            <FeatureFlagsReadout />
+          </ToolbeltReadout>
         </ToolbeltReadouts>
 
         <ToolbeltTools>
@@ -76,6 +82,8 @@ export function DevToolbelt() {
           <ViewportTool />
           <ScreenshotTool />
           <DesignTokensTool {...themeMode} />
+          {/* The app's own tool, built from the same parts */}
+          <FeatureFlagsTool />
           <ToolbeltSeparator className="mx-1" />
           <ToolbeltSettings />
         </ToolbeltTools>

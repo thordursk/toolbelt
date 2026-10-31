@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { DevToolbelt } from "./dev-toolbelt"
+import { AnnouncementBar } from "./feature-flags"
 import { Landing } from "./landing"
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function DevPage() {
   return (
     <>
+      <AnnouncementBar />
       <Landing />
       <DevToolbelt />
     </>

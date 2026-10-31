@@ -1377,6 +1377,7 @@ function ToolbeltTool({
   width = TOOL_SIZE[display].width,
   height = TOOL_SIZE[display].height,
   placement = "trigger",
+  header = true,
   active = false,
   children,
 }: {
@@ -1394,6 +1395,11 @@ function ToolbeltTool({
   height?: number
   /** Where a window opens: beside its button, or at the top of the page */
   placement?: ToolPlacement
+  /**
+   * A popover's title row. Without it the content fills the popover, for
+   * tools whose content says what they are; a window always has one, to drag
+   */
+  header?: boolean
   /** The tool is changing the page, which earns its button a dot */
   active?: boolean
   /** The tool's content */
@@ -1484,6 +1490,7 @@ function ToolbeltTool({
           icon={icon}
           width={width}
           height={height}
+          header={header}
           anchor={overflowed ? layout?.moreButton : undefined}
         >
           {children}
@@ -1544,6 +1551,9 @@ function ToolbeltPopoverContent({
         align={align}
         sideOffset={8}
         anchor={anchor ?? undefined}
+        // Fixed, like the bar: placed absolutely, it scrolls away with the
+        // page and is put back a frame later, so it bounces
+        positionMethod="fixed"
         collisionAvoidance={{
           side: "none",
           align: "shift",
@@ -1579,6 +1589,7 @@ function ToolbeltPopover({
   icon,
   width,
   height,
+  header = true,
   anchor,
   className,
   children,
@@ -1587,6 +1598,8 @@ function ToolbeltPopover({
   icon?: React.ReactNode
   width: number
   height: number
+  /** The title row; without it, the title only names the popover */
+  header?: boolean
   /** What it opens off, if not its trigger */
   anchor?: Element | null
   className?: string
@@ -1596,19 +1609,24 @@ function ToolbeltPopover({
     <ToolbeltPopoverContent
       anchor={anchor}
       data-slot="toolbelt-popover"
+      aria-label={header ? undefined : title}
       className={className}
       style={{
         width,
         maxHeight: `min(${height}px, var(--available-height))`,
       }}
     >
-      <div className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
-        {icon}
-        <PopoverTitle className="truncate text-xs text-foreground">
-          {title}
-        </PopoverTitle>
-      </div>
-      <Separator />
+      {header && (
+        <>
+          <div className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+            {icon}
+            <PopoverTitle className="truncate text-xs text-foreground">
+              {title}
+            </PopoverTitle>
+          </div>
+          <Separator />
+        </>
+      )}
       <div
         data-slot="toolbelt-popover-content"
         className="min-h-0 flex-1 overflow-auto"
