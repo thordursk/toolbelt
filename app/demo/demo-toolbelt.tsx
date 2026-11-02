@@ -22,11 +22,15 @@ import {
 } from "@/registry/toolbelt/tools/performance"
 import { ScreenshotTool } from "@/registry/toolbelt/tools/screenshot"
 import {
+  VIEWPORT_DEVICES,
   ViewportReadout,
   ViewportTool,
 } from "@/registry/toolbelt/tools/viewport"
 
 import { FeatureFlagsReadout, FeatureFlagsTool } from "./feature-flags"
+
+/** The demo opens framed at a desktop's size, so the Viewport tool shows first */
+const DESKTOP = VIEWPORT_DEVICES.find((device) => device.name === "Desktop")!
 
 const noSubscription = () => () => {}
 
@@ -53,11 +57,11 @@ function useThemeMode() {
   }
 }
 
-export function DevToolbelt() {
+export function DemoToolbelt() {
   const themeMode = useThemeMode()
 
   return (
-    <Toolbelt storageKey="toolbelt-dev">
+    <Toolbelt storageKey="toolbelt-demo">
       <ToolbeltBar>
         <ToolbeltReadouts>
           <ToolbeltReadout tool="performance" label="Performance">
@@ -65,7 +69,7 @@ export function DevToolbelt() {
           </ToolbeltReadout>
           <ToolbeltSeparator />
           <ToolbeltReadout tool="viewport" label="Viewport">
-            <ViewportReadout />
+            <ViewportReadout defaultFrame={DESKTOP} />
           </ToolbeltReadout>
           <ToolbeltSeparator />
           <ToolbeltReadout tool="tokens" label="Design tokens">
@@ -79,7 +83,7 @@ export function DevToolbelt() {
 
         <ToolbeltTools>
           <PerformanceTool />
-          <ViewportTool />
+          <ViewportTool defaultFrame={DESKTOP} />
           <ScreenshotTool />
           <DesignTokensTool {...themeMode} />
           {/* The app's own tool, built from the same parts */}

@@ -43,7 +43,7 @@ A tool is a `ToolbeltTool`: an id, a label, an icon, and your content.
 
 That's a whole tool. It gets a button in the bar with a tooltip, and its content opens in a window you can drag and resize, which remembers where it was across reloads. It can be shown, hidden and reordered in the settings, it moves into the More (⋯) menu when the bar runs out of room, and it opens away from whichever edge the bar is on.
 
-Here's a fuller one: the app's feature flags, overridden from the toolbelt. It's on the dev page, in [`app/dev/feature-flags.tsx`](app/dev/feature-flags.tsx).
+Here's a fuller one: the app's feature flags, overridden from the toolbelt. It's on the demo page at `/demo`, in [`app/demo/feature-flags.tsx`](app/demo/feature-flags.tsx).
 
 ```tsx
 "use client"
@@ -205,7 +205,7 @@ registry/toolbelt/
   tools/                  Built-in tools: viewport, design tokens, performance, screenshot
   hooks/                  Hooks shared by the toolbar and tools
   lib/                    Non-React helpers
-app/dev/                  The toolbelt over a made-up SaaS landing page, with the feature flags example
+app/demo/                 The public demo: the toolbelt over a made-up SaaS landing page, with the feature flags example
 ```
 
 `pnpm registry:build` runs `shadcn build`, which writes each item to `public/r/<name>.json` (git-ignored). `pnpm build` builds the registry, then the site.
@@ -213,7 +213,7 @@ app/dev/                  The toolbelt over a made-up SaaS landing page, with th
 ## Development
 
 ```bash
-pnpm dev                  # site at http://localhost:3000, toolbelt at /dev
+pnpm dev                  # site at http://localhost:3000, demo at /demo
 pnpm registry:build       # build registry items into public/r
 pnpm typecheck
 pnpm lint

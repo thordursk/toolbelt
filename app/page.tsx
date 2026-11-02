@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import registry from "@/registry.json"
 
 export default function Page() {
@@ -10,6 +12,12 @@ export default function Page() {
           handed out as a shadcn registry. Pick the tools it carries, or build
           your own.
         </p>
+        <Link
+          href="/demo"
+          className="self-start text-sm font-medium underline underline-offset-4"
+        >
+          See it in action →
+        </Link>
       </header>
 
       <section className="flex flex-col gap-3">

@@ -127,19 +127,28 @@ function fitFrame(
   }
 }
 
-/** The framed size, shared by every part of the tool; null for the full window */
-function useViewportFrame() {
+/**
+ * The framed size, shared by every part of the tool; null for the full window.
+ * `defaultFrame` is the size until one is picked
+ */
+function useViewportFrame(defaultFrame: ViewportFrame | null = null) {
   const { storageKey } = useToolbelt()
-  return usePersistedState<ViewportFrame | null>(`${storageKey}:viewport`, null)
+  return usePersistedState<ViewportFrame | null>(
+    `${storageKey}:viewport`,
+    defaultFrame
+  )
 }
 
 /** The app's size as the bar shows it: the frame, or the page beside the bar */
 function ViewportReadout({
   breakpoints = VIEWPORT_BREAKPOINTS,
+  defaultFrame = null,
 }: {
   breakpoints?: ViewportBreakpoint[]
+  /** The same as the tool's */
+  defaultFrame?: ViewportFrame | null
 }) {
-  const [frame] = useViewportFrame()
+  const [frame] = useViewportFrame(defaultFrame)
   const space = useToolbeltSpace()
   if (!space) return null
   const size = frame ?? space
@@ -218,11 +227,14 @@ const deviceKey = (device: ViewportDevice) =>
 function ViewportPanel({
   devices = VIEWPORT_DEVICES,
   breakpoints = VIEWPORT_BREAKPOINTS,
+  defaultFrame = null,
 }: {
   devices?: ViewportDevice[]
   breakpoints?: ViewportBreakpoint[]
+  /** The same as the tool's */
+  defaultFrame?: ViewportFrame | null
 }) {
-  const [frame, setFrame] = useViewportFrame()
+  const [frame, setFrame] = useViewportFrame(defaultFrame)
   const space = useToolbeltSpace()
   const fullWindow = space ?? { width: 1280, height: 800 }
   // Matches a device in either orientation
@@ -537,7 +549,8 @@ function ViewportStage({
 /**
  * The Viewport tool for the toolbelt's bar: its button and window, and the
  * framed app while a size is picked. Pass `devices` and `breakpoints` to match
- * your project.
+ * your project, and `defaultFrame` to open framed at a size (pass it to
+ * `ViewportReadout` too).
  */
 function ViewportTool({
   id = "viewport",
@@ -546,6 +559,7 @@ function ViewportTool({
   display = "window",
   devices = VIEWPORT_DEVICES,
   breakpoints = VIEWPORT_BREAKPOINTS,
+  defaultFrame = null,
 }: {
   id?: string
   label?: string
@@ -554,9 +568,11 @@ function ViewportTool({
   display?: ToolDisplay
   devices?: ViewportDevice[]
   breakpoints?: ViewportBreakpoint[]
+  /** The size the app is framed at until one is picked; null for the full window */
+  defaultFrame?: ViewportFrame | null
 }) {
-  const [frame, setFrame] = useViewportFrame()
-  const { isToolShown } = useToolbelt()
+  const [frame, setFrame] = useViewportFrame(defaultFrame)
+  const { isToolShown, windowLayer } = useToolbelt()
   return (
     <>
       <ToolbeltTool
@@ -570,11 +586,16 @@ function ViewportTool({
         // The app is framed rather than filling the window
         active={frame !== null}
       >
-        <ViewportPanel devices={devices} breakpoints={breakpoints} />
+        <ViewportPanel
+          devices={devices}
+          breakpoints={breakpoints}
+          defaultFrame={defaultFrame}
+        />
       </ToolbeltTool>
       {/* Hidden in the settings, the tool can't unframe the app, so it shows
-          the app whole until it's back */}
-      {frame && isToolShown(id) && (
+          the app whole until it's back. Mounted once there's a window layer,
+          so only in the browser, even when framed by default */}
+      {frame && isToolShown(id) && windowLayer && (
         <ViewportStage frame={frame} onFrameChange={setFrame} />
       )}
     </>
