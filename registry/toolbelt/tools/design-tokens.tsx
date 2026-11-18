@@ -13,11 +13,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
 import {
   TOOLBELT_FRAME_ATTRIBUTE,
+  TOOLBELT_UI_ATTRIBUTE,
   ToolbeltInfo,
   ToolbeltTip,
   ToolbeltTool,
@@ -448,7 +450,12 @@ function Colors() {
           <SelectTrigger size="sm" className="w-28 text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false} align="end">
+          {/* Marked as the toolbelt's, though it renders outside the window */}
+          <SelectContent
+            {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
+            alignItemWithTrigger={false}
+            align="end"
+          >
             <SelectGroup>
               {COPY_FORMATS.map((option) => (
                 <SelectItem
@@ -749,13 +756,31 @@ function Type() {
   )
 }
 
+/** A tab's body, scrolling under the tabs, which stay put */
+function TokensTab({
+  value,
+  children,
+}: {
+  value: string
+  children: React.ReactNode
+}) {
+  return (
+    <TabsContent value={value} className="flex min-h-0 flex-col">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-3">{children}</div>
+      </ScrollArea>
+    </TabsContent>
+  )
+}
+
 /** The tokens, by kind, under a light and dark switch */
 function DesignTokensPanel(props: ModeProps) {
   const [mode, setMode] = useMode(props)
   return (
-    <Tabs defaultValue="colors" className="gap-0">
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-        <TabsList className="h-7">
+    <Tabs defaultValue="colors" className="min-h-0 flex-1 gap-0">
+      {/* The list fills the header, so the active tab's line sits on its border */}
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
+        <TabsList variant="line" className="h-full!">
           <TabsTrigger value="colors" className="text-xs">
             Colors
           </TabsTrigger>
@@ -791,16 +816,16 @@ function DesignTokensPanel(props: ModeProps) {
         </ToggleGroup>
       </div>
       {/* Keyed on the mode, so every token and sample is read again */}
-      <div key={mode} className="p-3">
-        <TabsContent value="colors">
+      <div key={mode} className="flex min-h-0 flex-1 flex-col">
+        <TokensTab value="colors">
           <Colors />
-        </TabsContent>
-        <TabsContent value="radius">
+        </TokensTab>
+        <TokensTab value="radius">
           <Radius />
-        </TabsContent>
-        <TabsContent value="type">
+        </TokensTab>
+        <TokensTab value="type">
           <Type />
-        </TabsContent>
+        </TokensTab>
       </div>
     </Tabs>
   )

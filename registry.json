@@ -48,7 +48,7 @@
         "popover",
         "separator",
         "switch",
-        "toggle-group"
+        "select"
       ],
       "files": [
         {
@@ -107,7 +107,8 @@
         "field",
         "select",
         "tabs",
-        "toggle-group"
+        "toggle-group",
+        "scroll-area"
       ],
       "files": [
         {
@@ -122,7 +123,13 @@
       "title": "Performance tool",
       "description": "How the page is running, live: frame rate, blocking time, memory and DOM size, React commits, Web Vitals, and the slowest interactions, commits and long tasks; with a readout for the bar.",
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@toolbelt/toolbelt", "button", "table", "tabs"],
+      "registryDependencies": [
+        "@toolbelt/toolbelt",
+        "button",
+        "table",
+        "tabs",
+        "scroll-area"
+      ],
       "files": [
         {
           "path": "registry/toolbelt/tools/performance.tsx",

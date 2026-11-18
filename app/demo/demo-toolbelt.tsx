@@ -1,9 +1,14 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { ChevronLeftIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { cn } from "@/lib/utils"
+import { buttonVariants } from "@/components/ui/button"
 import {
+  TOOLBELT_UI_ATTRIBUTE,
   Toolbelt,
   ToolbeltBar,
   ToolbeltReadout,
@@ -12,10 +17,7 @@ import {
   ToolbeltTools,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 import { ToolbeltSettings } from "@/registry/toolbelt/toolbar/toolbelt-settings"
-import {
-  DesignTokensReadout,
-  DesignTokensTool,
-} from "@/registry/toolbelt/tools/design-tokens"
+import { DesignTokensTool } from "@/registry/toolbelt/tools/design-tokens"
 import {
   PerformanceReadout,
   PerformanceTool,
@@ -27,7 +29,7 @@ import {
   ViewportTool,
 } from "@/registry/toolbelt/tools/viewport"
 
-import { FeatureFlagsReadout, FeatureFlagsTool } from "./feature-flags"
+import { FeatureFlagsTool } from "./feature-flags"
 
 /** The demo opens framed at a desktop's size, so the Viewport tool shows first */
 const DESKTOP = VIEWPORT_DEVICES.find((device) => device.name === "Desktop")!
@@ -57,27 +59,47 @@ function useThemeMode() {
   }
 }
 
+/**
+ * Back to the landing page, floating in the top-left corner. Above the
+ * Viewport tool's backdrop, which covers the page while it frames it, and
+ * inside the toolbelt, so it's left out of the framed page, hides with the
+ * toolbelt and is left out of screenshots
+ */
+function BackToSite() {
+  return (
+    <Link
+      href="/"
+      aria-label="Back to the toolbelt site"
+      {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
+      className={cn(
+        buttonVariants({ variant: "outline", size: "lg" }),
+        "fixed top-3 left-3 z-[60] h-10 rounded-full bg-background/80 pr-4 pl-2.5 text-sm shadow-lg backdrop-blur-md"
+      )}
+    >
+      <ChevronLeftIcon data-icon="inline-start" />
+      Back
+    </Link>
+  )
+}
+
 export function DemoToolbelt() {
   const themeMode = useThemeMode()
 
   return (
-    <Toolbelt storageKey="toolbelt-demo">
+    <Toolbelt
+      storageKey="toolbelt-demo"
+      // The viewport readout starts off, to keep the bar short; it can be
+      // turned on in the settings
+      defaultSettings={{ hiddenReadouts: ["viewport"] }}
+    >
+      <BackToSite />
       <ToolbeltBar>
         <ToolbeltReadouts>
           <ToolbeltReadout tool="performance" label="Performance">
             <PerformanceReadout />
           </ToolbeltReadout>
-          <ToolbeltSeparator />
           <ToolbeltReadout tool="viewport" label="Viewport">
             <ViewportReadout defaultFrame={DESKTOP} />
-          </ToolbeltReadout>
-          <ToolbeltSeparator />
-          <ToolbeltReadout tool="tokens" label="Design tokens">
-            <DesignTokensReadout {...themeMode} />
-          </ToolbeltReadout>
-          <ToolbeltSeparator />
-          <ToolbeltReadout tool="flags" label="Feature flags">
-            <FeatureFlagsReadout />
           </ToolbeltReadout>
         </ToolbeltReadouts>
 
@@ -88,7 +110,7 @@ export function DemoToolbelt() {
           <DesignTokensTool {...themeMode} />
           {/* The app's own tool, built from the same parts */}
           <FeatureFlagsTool />
-          <ToolbeltSeparator className="mx-1" />
+          <ToolbeltSeparator />
           <ToolbeltSettings />
         </ToolbeltTools>
       </ToolbeltBar>

@@ -16,7 +16,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
 import {
-  TOOLBELT_BAR_SIZE,
+  TOOLBELT_RESERVED_SIZE,
   TOOLBELT_FRAME_ATTRIBUTE,
   ToolbeltInfo,
   ToolbeltTool,
@@ -87,7 +87,7 @@ function fileName(location: Location, width: number, height: number) {
  */
 function reservedInsets(settings: ToolbeltSettings) {
   const insets = { top: 0, right: 0, bottom: 0, left: 0 }
-  if (settings.reserveSpace) insets[settings.position] = TOOLBELT_BAR_SIZE
+  if (settings.reserveSpace) insets[settings.position] = TOOLBELT_RESERVED_SIZE
   return insets
 }
 

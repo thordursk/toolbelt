@@ -4,6 +4,202 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  /* The landing page's floating tools: a slow bob, on translate so it leaves
+     their rotate alone */
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -10px;
+    }
+  }
+
+  /* A floating tool, clicked: one of a few launches, one of a few bursts,
+     and its own label rising out of it. Launches turn on --tilt, the tile's
+     resting angle, so they end where they began */
+  --animate-launch-bounce: launch-bounce 0.8s ease-out;
+  --animate-launch-spin: launch-spin 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+  --animate-launch-wiggle: launch-wiggle 0.6s ease-in-out;
+  --animate-launch-jelly: launch-jelly 0.7s ease-out;
+  --animate-launch-flip: launch-flip 0.75s ease-in-out;
+  --animate-spark: spark 0.7s ease-out forwards;
+  --animate-fountain: fountain 0.9s ease-in forwards;
+  --animate-confetti: confetti 1s ease-out forwards;
+  --animate-rise: rise 1.3s ease-out forwards;
+  --animate-outline: outline 0.7s ease-out forwards;
+  --animate-flash: flash 0.45s ease-out forwards;
+  /* The comparison's divider, moving: sparkles drift off it into the clean
+     side */
+  --animate-sparkle: sparkle 0.9s ease-out forwards;
+
+  @keyframes launch-bounce {
+    0%,
+    44%,
+    80%,
+    100% {
+      translate: 0 0;
+    }
+    22% {
+      translate: 0 -38%;
+    }
+    62% {
+      translate: 0 -14%;
+    }
+  }
+
+  @keyframes launch-spin {
+    from {
+      rotate: var(--tilt);
+    }
+    to {
+      rotate: calc(var(--tilt) + 360deg);
+    }
+  }
+
+  @keyframes launch-wiggle {
+    0%,
+    100% {
+      rotate: var(--tilt);
+    }
+    20%,
+    60% {
+      rotate: calc(var(--tilt) - 14deg);
+    }
+    40%,
+    80% {
+      rotate: calc(var(--tilt) + 14deg);
+    }
+  }
+
+  @keyframes launch-jelly {
+    0%,
+    100% {
+      scale: 1;
+    }
+    25% {
+      scale: 1.25 0.75;
+    }
+    45% {
+      scale: 0.85 1.2;
+    }
+    65% {
+      scale: 1.1 0.92;
+    }
+    82% {
+      scale: 0.97 1.04;
+    }
+  }
+
+  @keyframes launch-flip {
+    from {
+      transform: perspective(320px) rotateY(0);
+    }
+    to {
+      transform: perspective(320px) rotateY(360deg);
+    }
+  }
+
+  @keyframes spark {
+    from {
+      opacity: 1;
+      translate: -50% -50%;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      translate: calc(-50% + var(--dx)) calc(-50% + var(--dy));
+      scale: 0.2;
+    }
+  }
+
+  /* Up in an arc, then down past where it started */
+  @keyframes fountain {
+    0% {
+      opacity: 1;
+      translate: -50% -50%;
+    }
+    45% {
+      opacity: 1;
+      translate: calc(-50% + var(--dx) * 0.6) calc(-50% - var(--rise));
+    }
+    100% {
+      opacity: 0;
+      translate: calc(-50% + var(--dx)) calc(-50% + var(--rise) * 0.4);
+    }
+  }
+
+  @keyframes confetti {
+    from {
+      opacity: 1;
+      translate: -50% -50%;
+      rotate: 0deg;
+    }
+    to {
+      opacity: 0;
+      translate: calc(-50% + var(--dx)) calc(-50% + var(--dy));
+      rotate: var(--spin);
+    }
+  }
+
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      translate: -50% 6px;
+    }
+    15%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: -50% -28px;
+    }
+  }
+
+  /* React Scan's render outline, pulsing out from the tile */
+  @keyframes outline {
+    from {
+      opacity: 1;
+      scale: 0.95;
+    }
+    to {
+      opacity: 0;
+      scale: 1.35;
+    }
+  }
+
+  @keyframes sparkle {
+    0% {
+      opacity: 0;
+      scale: 0.3;
+      translate: -50% -50%;
+    }
+    30% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 0.4;
+      translate: calc(-50% + 22px) calc(-50% - 8px);
+    }
+  }
+
+  @keyframes flash {
+    from {
+      opacity: 0.6;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);

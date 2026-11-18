@@ -5,13 +5,14 @@ import { createPortal } from "react-dom"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  EllipsisIcon,
+  EllipsisVerticalIcon,
   EyeOffIcon,
   GripVerticalIcon,
   PanelBottomIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PanelTopIcon,
-  SettingsIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -20,9 +21,16 @@ import { Kbd } from "@/components/ui/kbd"
 import { Popover, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import {
+  TOOLBELT_UI_ATTRIBUTE,
   ToolbeltInfo,
   ToolbeltPopoverContent,
   ToolbeltTip,
@@ -62,6 +70,9 @@ function ToolbeltSettings({
   children?: React.ReactNode
 }) {
   const shortcutLabel = useToggleShortcutLabel()
+  const { settings } = useToolbelt()
+  // Across the bar, as the grip's dots are
+  const vertical = settings.position === "left" || settings.position === "right"
   const [open, setOpen] = React.useState(false)
   const [page, setPage] = React.useState<string | null>(null)
   const [slot, setSlot] = React.useState<HTMLDivElement | null>(null)
@@ -85,7 +96,7 @@ function ToolbeltSettings({
             />
           }
         >
-          <SettingsIcon />
+          {vertical ? <EllipsisIcon /> : <EllipsisVerticalIcon />}
         </PopoverTrigger>
       </ToolbeltTip>
       <ToolbeltPopoverContent
@@ -100,7 +111,8 @@ function ToolbeltSettings({
           <div
             className={cn("flex min-h-0 flex-col", page !== null && "hidden")}
           >
-            <div className="flex items-center gap-1.5 px-3 py-2.5">
+            {/* In line with the rows' labels: the list's padding and theirs */}
+            <div className="flex items-center gap-1.5 px-3.5 py-2.5">
               <PopoverTitle className="text-xs">Settings</PopoverTitle>
               <ToolbeltInfo>
                 <p>Settings are kept in this browser.</p>
@@ -111,17 +123,16 @@ function ToolbeltSettings({
               </ToolbeltInfo>
             </div>
             <Separator />
-            <FieldGroup className="min-h-0 gap-1.5 overflow-y-auto p-3">
+            <FieldGroup className="min-h-0 gap-0 overflow-y-auto p-1.5">
               {children ?? (
                 <>
                   <ToolbeltSettingsPosition />
-                  <ToolbeltSettingsToolLabels />
-                  <ToolbeltSettingsReadouts />
                   <ToolbeltSettingsReserveSpace />
                   <ToolbeltSettingsTools />
-                  <Separator className="my-1" />
+                  <ToolbeltSettingsReadouts />
+                  <Separator className="my-1.5" />
                   {/* One row, so the footer takes little room */}
-                  <div className="-mx-1 flex items-center justify-between">
+                  <div className="flex items-center justify-between pl-2">
                     <ToolbeltSettingsReset />
                     <ToolbeltSettingsHide />
                   </div>
@@ -140,9 +151,26 @@ function ToolbeltSettings({
   )
 }
 
+/** A settings row's shape, in line with the list's other rows */
+const ROW = "rounded-md px-2"
+
+/** A row a click works: highlighted under the pointer, as the flags tool's are */
+const CLICKABLE_ROW = "cursor-pointer hover:bg-muted"
+
+/**
+ * A click on a row that missed its controls, which then works the row's
+ * main control, as a label does. Clicks on a control, the label itself (which
+ * already reaches its control) or an info icon are left to them
+ */
+const missedControls = (e: React.MouseEvent) =>
+  !(e.target as Element).closest(
+    "button, a, input, label, [role=switch], [data-slot=toolbelt-info]"
+  )
+
 /**
  * One setting: its label, with an optional info hover, and its control at
- * the end of the row. Use it for settings of your own
+ * the end of the row. With `htmlFor`, a click anywhere on the row works the
+ * control. Use it for settings of your own
  */
 function ToolbeltSettingsRow({
   label,
@@ -161,10 +189,19 @@ function ToolbeltSettingsRow({
     <Field
       orientation="horizontal"
       data-slot="toolbelt-settings-row"
-      className="min-h-7 gap-3"
+      // Only a row a click works is highlighted; one with controls of its
+      // own, such as a dropdown, leaves the pointer to them
+      className={cn("min-h-8 gap-3", ROW, htmlFor && CLICKABLE_ROW)}
+      onClick={(e) => {
+        if (htmlFor && missedControls(e))
+          document.getElementById(htmlFor)?.click()
+      }}
     >
       <div className="flex flex-1 items-center gap-1.5">
-        <FieldLabel htmlFor={htmlFor} className="text-xs font-normal">
+        <FieldLabel
+          htmlFor={htmlFor}
+          className={cn("text-xs font-normal", htmlFor && "cursor-pointer")}
+        >
           {label}
         </FieldLabel>
         {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
@@ -214,7 +251,8 @@ function ToolbeltSettingsPage({
         size="sm"
         onClick={() => openPage(id)}
         data-slot="toolbelt-settings-page-link"
-        className="-mx-2 h-8 justify-between px-2 text-xs font-normal"
+        // The rows' hover, which a ghost button halves in dark mode
+        className="h-8 justify-between rounded-md px-2 text-xs font-normal dark:hover:bg-muted"
       >
         {label}
         <span className="flex items-center gap-1 text-muted-foreground">
@@ -235,7 +273,8 @@ function ToolbeltSettingsPage({
                 size="sm"
                 aria-label={`${label}, back to settings`}
                 onClick={() => openPage(null)}
-                className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium"
+                // The rows' hover, which a ghost button halves in dark mode
+                className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium dark:hover:bg-muted"
               >
                 <ChevronLeftIcon data-icon="inline-start" />
                 {label}
@@ -244,51 +283,13 @@ function ToolbeltSettingsPage({
             </div>
             <Separator />
             {/* The header stays; the content scrolls when it's too long */}
-            <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto p-3">
+            <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto p-1.5">
               {children}
             </div>
           </>,
           slot
         )}
     </>
-  )
-}
-
-/** One pick from a few, as a row of small toggles; the pressed one stays pressed */
-function SettingsChoice<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: { value: T; label: string; icon?: React.ReactNode }[]
-  onChange: (value: T) => void
-}) {
-  return (
-    <ToggleGroup
-      aria-label={label}
-      variant="outline"
-      size="sm"
-      spacing={0}
-      value={[value]}
-      onValueChange={([next]) => {
-        const option = options.find((o) => o.value === next)
-        if (option) onChange(option.value)
-      }}
-    >
-      {options.map((option) => (
-        <ToggleGroupItem
-          key={option.value}
-          value={option.value}
-          aria-label={option.label}
-          className="h-6 min-w-6 px-1.5 text-xs"
-        >
-          {option.icon ?? option.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
   )
 }
 
@@ -303,71 +304,42 @@ const POSITIONS: {
   { value: "right", label: "Right", icon: <PanelRightIcon /> },
 ]
 
-/** The edge of the page the bar runs along */
+/** The edge of the page the dock floats at, picked from a dropdown */
 function ToolbeltSettingsPosition() {
   const { settings, updateSettings } = useToolbelt()
   return (
     <ToolbeltSettingsRow label="Position">
-      <SettingsChoice
-        label="Position"
+      <Select
+        items={POSITIONS}
         value={settings.position}
-        options={POSITIONS}
-        onChange={(position) => updateSettings({ position })}
-      />
-    </ToolbeltSettingsRow>
-  )
-}
-
-const TOOL_LABELS: {
-  value: ToolbeltSettings["toolLabels"]
-  label: string
-}[] = [
-  { value: "auto", label: "Auto" },
-  { value: "always", label: "On" },
-  { value: "never", label: "Off" },
-]
-
-/** Whether tools show their names beside their icons */
-function ToolbeltSettingsToolLabels() {
-  const { settings, updateSettings } = useToolbelt()
-  return (
-    <ToolbeltSettingsRow
-      label="Labels"
-      info={
-        <>
-          <p>Names beside the tools&apos; icons.</p>
-          <p>
-            Auto shows them once the bar has room for them all. A bar along the
-            side shows icons only.
-          </p>
-        </>
-      }
-    >
-      <SettingsChoice
-        label="Labels"
-        value={settings.toolLabels}
-        options={TOOL_LABELS}
-        onChange={(toolLabels) => updateSettings({ toolLabels })}
-      />
-    </ToolbeltSettingsRow>
-  )
-}
-
-/** Whether the bar shows its readouts */
-function ToolbeltSettingsReadouts() {
-  const { settings, updateSettings } = useToolbelt()
-  return (
-    <ToolbeltSettingsRow
-      label="Readouts"
-      info="Live values at the start of the bar, such as the viewport's size."
-      htmlFor="toolbelt-settings-readouts"
-    >
-      <Switch
-        id="toolbelt-settings-readouts"
-        size="sm"
-        checked={settings.readouts}
-        onCheckedChange={(readouts) => updateSettings({ readouts })}
-      />
+        onValueChange={(position) => {
+          if (position) updateSettings({ position })
+        }}
+      >
+        <SelectTrigger
+          size="sm"
+          aria-label="Position"
+          className="h-7 w-28 text-xs"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
+          {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
+          alignItemWithTrigger={false}
+          align="end"
+        >
+          {POSITIONS.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              className="text-xs"
+            >
+              {option.icon}
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </ToolbeltSettingsRow>
   )
 }
@@ -398,45 +370,60 @@ const moveTo = (ids: string[], id: string, index: number) => {
   return next
 }
 
+/** A row in a SortableList */
+type SortableItem = {
+  id: string
+  label: string
+  icon?: React.ReactNode
+  shown: boolean
+}
+
 /**
- * The tools in the bar's order, each with a switch to show or hide it.
+ * Items in the bar's order, each with a switch to show or hide it, as the
+ * Tools and Readouts pages list theirs. A click on a row works its switch.
  * Dragged to reorder, or from its grip with the arrow keys
  */
-function ToolList() {
-  const { tools, settings, updateSettings } = useToolbelt()
+function SortableList({
+  label,
+  items,
+  empty,
+  onOrderChange,
+  onShownChange,
+}: {
+  /** The list's name, and what each switch shows "in the bar" */
+  label: string
+  items: SortableItem[]
+  /** Said when there's nothing to list */
+  empty: string
+  onOrderChange: (ids: string[]) => void
+  onShownChange: (id: string, shown: boolean) => void
+}) {
   // While dragging, the order as it would drop; saved on the drop
   const [preview, setPreview] = React.useState<string[] | null>(null)
   const [dragging, setDragging] = React.useState<string | null>(null)
   const list = React.useRef<HTMLUListElement>(null)
-  // A tool moved from the keyboard, whose grip takes focus again once moved
+  // An item moved from the keyboard, whose grip takes focus again once moved
   const [moved, setMoved] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     if (!moved) return
     list.current
-      ?.querySelector<HTMLElement>(`[data-tool-grip="${CSS.escape(moved)}"]`)
+      ?.querySelector<HTMLElement>(`[data-item-grip="${CSS.escape(moved)}"]`)
       ?.focus()
-  }, [moved, tools])
+  }, [moved, items])
 
-  if (tools.length === 0) {
-    return <p className="text-muted-foreground">No tools in the bar.</p>
+  if (items.length === 0) {
+    return <p className="px-2 py-1.5 text-muted-foreground">{empty}</p>
   }
 
-  const ids = preview ?? tools.map((tool) => tool.id)
-  const byId = new Map(tools.map((tool) => [tool.id, tool]))
-  const saveOrder = (toolOrder: string[]) => updateSettings({ toolOrder })
-  const setShown = (id: string, shown: boolean) =>
-    updateSettings({
-      hiddenTools: shown
-        ? settings.hiddenTools.filter((hidden) => hidden !== id)
-        : [...settings.hiddenTools, id],
-    })
+  const ids = preview ?? items.map((item) => item.id)
+  const byId = new Map(items.map((item) => [item.id, item]))
 
   return (
-    <ul ref={list} aria-label="Tools" className="-mx-1 flex flex-col gap-0.5">
+    <ul ref={list} aria-label={label} className="flex flex-col">
       {ids.map((id, index) => {
-        const tool = byId.get(id)
-        if (!tool) return null
+        const item = byId.get(id)
+        if (!item) return null
         return (
           <li
             key={id}
@@ -454,23 +441,29 @@ function ToolList() {
             }}
             onDrop={(e) => {
               e.preventDefault()
-              if (preview) saveOrder(preview)
+              if (preview) onOrderChange(preview)
             }}
             // Also after a drop outside the list, which leaves the order as it was
             onDragEnd={() => {
               setDragging(null)
               setPreview(null)
             }}
-            data-slot="toolbelt-settings-tool"
+            data-slot="toolbelt-settings-item"
+            // Shows or hides the item, as its switch does
+            onClick={(e) => {
+              if (missedControls(e)) onShownChange(item.id, !item.shown)
+            }}
             className={cn(
-              "flex h-8 items-center gap-2 rounded-md px-1",
+              "flex h-8 items-center gap-2",
+              ROW,
+              CLICKABLE_ROW,
               dragging === id && "bg-muted opacity-60"
             )}
           >
             <button
               type="button"
-              aria-label={`Move ${tool.label}, with the arrow keys`}
-              data-tool-grip={id}
+              aria-label={`Move ${item.label}, with the arrow keys`}
+              data-item-grip={id}
               onKeyDown={(e) => {
                 const to =
                   e.key === "ArrowUp"
@@ -480,34 +473,99 @@ function ToolList() {
                       : -1
                 if (to < 0 || to >= ids.length) return
                 e.preventDefault()
-                saveOrder(moveTo(ids, id, to))
+                onOrderChange(moveTo(ids, id, to))
                 setMoved(id)
               }}
               className="flex cursor-grab rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
             >
               <GripVerticalIcon className="size-3.5" />
             </button>
-            <span className="flex text-muted-foreground [&_svg]:size-3.5">
-              {tool.icon}
-            </span>
+            {item.icon && (
+              <span className="flex text-muted-foreground [&_svg]:size-3.5">
+                {item.icon}
+              </span>
+            )}
             <span
               className={cn(
                 "flex-1 truncate",
-                !tool.shown && "text-muted-foreground"
+                !item.shown && "text-muted-foreground"
               )}
             >
-              {tool.label}
+              {item.label}
             </span>
             <Switch
               size="sm"
-              checked={tool.shown}
-              onCheckedChange={(shown) => setShown(tool.id, shown)}
-              aria-label={`Show ${tool.label} in the bar`}
+              checked={item.shown}
+              onCheckedChange={(shown) => onShownChange(item.id, shown)}
+              aria-label={`Show ${item.label} in the bar`}
             />
           </li>
         )
       })}
     </ul>
+  )
+}
+
+/** `id` added to or taken out of a list of hidden ids */
+const withShown = (hidden: string[], id: string, shown: boolean) =>
+  shown ? hidden.filter((other) => other !== id) : [...hidden, id]
+
+/** The tools in the bar's order, each with a switch to show or hide it */
+function ToolList() {
+  const { tools, settings, updateSettings } = useToolbelt()
+  return (
+    <SortableList
+      label="Tools"
+      items={tools}
+      empty="No tools in the bar."
+      onOrderChange={(toolOrder) => updateSettings({ toolOrder })}
+      onShownChange={(id, shown) =>
+        updateSettings({
+          hiddenTools: withShown(settings.hiddenTools, id, shown),
+        })
+      }
+    />
+  )
+}
+
+/**
+ * The readouts in the bar's order, each with a switch to show or hide it,
+ * whether or not its tool is in the bar
+ */
+function ReadoutList() {
+  const { readouts, tools, settings, updateSettings } = useToolbelt()
+  return (
+    <SortableList
+      label="Readouts"
+      items={readouts.map((readout) => ({
+        id: readout.id,
+        label: readout.label,
+        icon: tools.find((tool) => tool.id === readout.tool)?.icon,
+        shown: readout.shown,
+      }))}
+      empty="No readouts in the bar."
+      onOrderChange={(readoutOrder) => updateSettings({ readoutOrder })}
+      onShownChange={(id, shown) =>
+        updateSettings({
+          hiddenReadouts: withShown(settings.hiddenReadouts, id, shown),
+        })
+      }
+    />
+  )
+}
+
+/** Which readouts the bar shows, and in what order, on a page of its own */
+function ToolbeltSettingsReadouts() {
+  const { readouts } = useToolbelt()
+  const shown = readouts.filter((readout) => readout.shown).length
+  return (
+    <ToolbeltSettingsPage
+      id="readouts"
+      label="Readouts"
+      summary={`${shown} of ${readouts.length}`}
+    >
+      <ReadoutList />
+    </ToolbeltSettingsPage>
   )
 }
 
@@ -576,7 +634,6 @@ export {
   ToolbeltSettingsPage,
   ToolbeltSettingsTools,
   ToolbeltSettingsPosition,
-  ToolbeltSettingsToolLabels,
   ToolbeltSettingsReadouts,
   ToolbeltSettingsReserveSpace,
   ToolbeltSettingsReset,

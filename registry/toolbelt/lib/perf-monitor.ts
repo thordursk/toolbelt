@@ -72,6 +72,8 @@ export type PerfSnapshot = {
   fps: number | null
   /** Lowest one-second frame rate over the last minute */
   minFps: number | null
+  /** The one-second frame rates over the last minute, oldest first */
+  fpsHistory: number[]
   /** Long tasks (50 ms and over) in the last 10 s */
   longTasks: { count: number; blockingTime: number }
   heap: { usedMb: number; minMb: number; maxMb: number; limitMb: number } | null
@@ -143,6 +145,7 @@ let listeners: (() => void)[] = []
 const EMPTY: PerfSnapshot = {
   fps: null,
   minFps: null,
+  fpsHistory: [],
   longTasks: { count: 0, blockingTime: 0 },
   heap: null,
   domNodes: 0,
@@ -199,6 +202,7 @@ function buildSnapshot(): PerfSnapshot {
   return {
     fps: fpsValues.at(-1) ?? null,
     minFps: fpsValues.length ? Math.min(...fpsValues) : null,
+    fpsHistory: fpsValues,
     longTasks: {
       count: recentTasks.length,
       blockingTime: recentTasks.reduce(

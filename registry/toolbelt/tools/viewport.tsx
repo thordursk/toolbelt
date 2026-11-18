@@ -25,7 +25,11 @@ import {
 } from "@/components/ui/select"
 import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
 import {
+  TOOLBELT_BACKDROP_CLASS,
+  TOOLBELT_BACKDROP_STYLE,
+  TOOLBELT_BAR_SIZE,
   TOOLBELT_FRAME_ATTRIBUTE,
+  TOOLBELT_UI_ATTRIBUTE,
   ToolbeltTip,
   ToolbeltTool,
   useToolbelt,
@@ -141,10 +145,8 @@ function useViewportFrame(defaultFrame: ViewportFrame | null = null) {
 
 /** The app's size as the bar shows it: the frame, or the page beside the bar */
 function ViewportReadout({
-  breakpoints = VIEWPORT_BREAKPOINTS,
   defaultFrame = null,
 }: {
-  breakpoints?: ViewportBreakpoint[]
   /** The same as the tool's */
   defaultFrame?: ViewportFrame | null
 }) {
@@ -152,19 +154,23 @@ function ViewportReadout({
   const space = useToolbeltSpace()
   if (!space) return null
   const size = frame ?? space
-  const { scale } = frame ? fitFrame(frame, space) : { scale: 1 }
+  // One length along the text, with room for four digits a side, so
+  // resizing doesn't shift the bar; shorter sizes leave that room on both
+  // sides, centred. The dot, filled while framed, its gap, two 4ch sides and
+  // " × " between them: 11ch and a gap. At least that, as down a side bar the
+  // × turns upright and takes more room
   return (
-    <span className="flex items-center gap-1.5">
-      {frame && <span className="size-1.5 rounded-full bg-primary" />}
-      {size.width} × {size.height}
-      <span className="text-muted-foreground">
-        {breakpointAt(size.width, breakpoints)}
+    <span className="flex items-center justify-center gap-1.5 [min-inline-size:calc(11ch+0.75rem)]">
+      <span
+        className={cn(
+          "size-1.5 shrink-0 rounded-full",
+          frame ? "bg-primary" : "bg-muted-foreground/40"
+        )}
+      />
+      {/* Its spaces kept, which a flex row would trim */}
+      <span className="whitespace-pre">
+        {size.width} × {size.height}
       </span>
-      {scale < 1 && (
-        <span className="text-muted-foreground">
-          {Math.round(scale * 100)} %
-        </span>
-      )}
     </span>
   )
 }
@@ -278,7 +284,12 @@ function ViewportPanel({
           <SelectTrigger size="sm" className="min-w-0 flex-1 text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false} align="start">
+          {/* Marked as the toolbelt's, though it renders outside the window */}
+          <SelectContent
+            {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
+            alignItemWithTrigger={false}
+            align="start"
+          >
             <SelectGroup>
               <SelectItem value={FULL_WINDOW} className="text-xs">
                 Full window
@@ -374,7 +385,7 @@ function ViewportStage({
   frame: ViewportFrame
   onFrameChange: (frame: ViewportFrame) => void
 }) {
-  const { windowLayer } = useToolbelt()
+  const { windowLayer, settings } = useToolbelt()
   const space = useToolbeltSpace()
   // The page's URL when it was framed; resizing keeps the frame's page as is
   const [src] = React.useState(() => window.location.href)
@@ -394,7 +405,12 @@ function ViewportStage({
   if (!windowLayer || !space) return null
 
   const size = frame
-  const { scale, x, y } = fitFrame(size, space)
+  const fitted = fitFrame(size, space)
+  const { scale } = fitted
+  // The backdrop runs on under the dock to the page's edge, so the page
+  // doesn't show around the dock; on the top or left that moves its origin
+  const x = fitted.x + (settings.position === "left" ? TOOLBELT_BAR_SIZE : 0)
+  const y = fitted.y + (settings.position === "top" ? TOOLBELT_BAR_SIZE : 0)
   const width = size.width * scale
   const height = size.height * scale
 
@@ -473,14 +489,15 @@ function ViewportStage({
   return createPortal(
     <div
       data-slot="viewport-stage"
-      className="pointer-events-auto absolute inset-0 bg-muted"
+      // The toolbelt's backdrop, whose dot grid sets the frame's edge off
+      className={cn(
+        "pointer-events-auto absolute inset-0",
+        TOOLBELT_BACKDROP_CLASS
+      )}
       style={{
+        ...TOOLBELT_BACKDROP_STYLE,
         zIndex: 0,
-        // A dot grid, so the frame's edge reads against the backdrop
-        backgroundImage:
-          "radial-gradient(circle, var(--border) 1px, transparent 1.5px)",
-        backgroundSize: "20px 20px",
-        backgroundPosition: "center",
+        [settings.position]: -TOOLBELT_BAR_SIZE,
       }}
     >
       <div

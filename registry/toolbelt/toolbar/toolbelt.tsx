@@ -8,6 +8,7 @@ import {
   EllipsisIcon,
   EllipsisVerticalIcon,
   EyeOffIcon,
+  GripHorizontalIcon,
   GripVerticalIcon,
   InfoIcon,
   XIcon,
@@ -43,8 +44,24 @@ import {
 } from "@/registry/toolbelt/hooks/use-persisted-state"
 import { useWindowSize } from "@/registry/toolbelt/hooks/use-window-size"
 
-/** The bar's thickness in px: `h-9` or `w-9` on the bar, matched by the window layer's inset */
-const BAR_SIZE = 36
+/** The dock's thickness in px: `h-11` or `w-11` */
+const DOCK_SIZE = 44
+
+/** The space in px between the dock and the page's edge: `bottom-3` and the like */
+const DOCK_INSET = 12
+
+/**
+ * The strip along the page's edge the dock floats in, in px: what windows keep
+ * clear of, matched by the window layer's inset
+ */
+const BAR_SIZE = DOCK_SIZE + DOCK_INSET
+
+/**
+ * What Make room pads the page by, in px: the dock with its gap on both
+ * sides, so the dock sits clear of the page as it does of the window's edge.
+ * Matched by the reserved strip's `h-17` or `w-17`
+ */
+const RESERVED_SIZE = DOCK_SIZE + DOCK_INSET * 2
 
 /**
  * Marks an iframe showing the app inside the toolbelt, such as the Viewport
@@ -60,9 +77,32 @@ const FRAME_ATTRIBUTE = "data-toolbelt-frame"
 const UI_ATTRIBUTE = "data-toolbelt-ui"
 const ui = { [UI_ATTRIBUTE]: "" }
 
+/**
+ * No transitions anywhere in the toolbelt's UI, and no animating popups in or
+ * out, so every control answers at once. The shadcn parts it's built from
+ * keep theirs everywhere else on the page. Animations that show work going
+ * on, such as a spinner, stay
+ */
+const NO_MOTION_CSS = `[${UI_ATTRIBUTE}], [${UI_ATTRIBUTE}] * { transition: none !important; }
+:is([${UI_ATTRIBUTE}], [${UI_ATTRIBUTE}] *):is([data-open], [data-closed], [data-starting-style], [data-ending-style]) { animation: none !important; }`
+
 /** True for a node that's part of the toolbelt's own UI, or inside it */
 const isToolbeltUi = (node: Node) =>
   node instanceof Element && node.closest(`[${UI_ATTRIBUTE}]`) !== null
+
+/**
+ * The corners of the dock's triggers: where the browser draws corner shapes,
+ * a squircle as round as a 32px button goes, half its height, like an app
+ * icon; a rounded square elsewhere. In px, so a wide readout's ends match a
+ * square button's. Each is the dock's corner less its padding, so the
+ * buttons at the ends follow the dock's curve
+ */
+const TRIGGER_SHAPE =
+  "rounded-[12px] supports-[corner-shape:squircle]:rounded-[16px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
+
+/** The dock's corners: its triggers' plus its `p-1.5` padding */
+const DOCK_SHAPE =
+  "rounded-[18px] supports-[corner-shape:squircle]:rounded-[22px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
 /** Space between a window and the bar or the page's edge */
 const WINDOW_GAP = 8
@@ -80,13 +120,13 @@ type ToolbeltSettings = {
   position: ToolbeltPosition
   /** Pad the page so the bar never covers it, rather than lying over it */
   reserveSpace: boolean
+  /** Ids of the readouts left out of the bar */
+  hiddenReadouts: string[]
   /**
-   * Labels beside the tools' icons: once the bar has room for them all, always,
-   * or never. A bar along the left or right shows icons only
+   * Ids of the readouts in the order the bar shows them. Readouts not in it
+   * follow, in the order they're rendered
    */
-  toolLabels: "auto" | "always" | "never"
-  /** Show the readouts at the start of the bar */
-  readouts: boolean
+  readoutOrder: string[]
   /** Ids of the tools left out of the bar */
   hiddenTools: string[]
   /**
@@ -98,9 +138,9 @@ type ToolbeltSettings = {
 
 const DEFAULT_SETTINGS: ToolbeltSettings = {
   position: "bottom",
-  reserveSpace: true,
-  toolLabels: "auto",
-  readouts: true,
+  reserveSpace: false,
+  hiddenReadouts: [],
+  readoutOrder: [],
   hiddenTools: [],
   toolOrder: [],
 }
@@ -173,6 +213,17 @@ type ToolbeltToolInfo = {
   shown: boolean
 }
 
+/** A readout as the settings list it */
+type ToolbeltReadoutInfo = {
+  /** Its `id`, or the tool it opens */
+  id: string
+  label: string
+  /** The tool it opens, whose icon the settings show beside it */
+  tool?: string
+  /** Shown in the bar, rather than hidden in the settings, whether or not its tool is */
+  shown: boolean
+}
+
 type ToolbeltContextValue = {
   storageKey: string
   settings: ToolbeltSettings
@@ -197,6 +248,12 @@ type ToolbeltContextValue = {
   ) => () => void
   /** How a tool's window or popover opens, read when it's opened */
   configureTool: (id: string, config: ToolConfig) => void
+  /** Every readout in the bar, shown or hidden, in the bar's order */
+  readouts: ToolbeltReadoutInfo[]
+  /** Lists the bar's readouts in the settings, in the order rendered */
+  listReadouts: (
+    readouts: Pick<ToolbeltReadoutInfo, "id" | "label" | "tool">[]
+  ) => void
   /** Whether a tool is shown in the bar, rather than hidden in the settings */
   isToolShown: (id: string) => boolean
   /** Whether a tool's window or popover is open */
@@ -521,11 +578,35 @@ function InFrame() {
   return null
 }
 
+/**
+ * The toolbelt's backdrop, for room it takes from the page: muted, under a
+ * dot grid, so it reads as the toolbelt's rather than the page's. Put the
+ * class and the style on an element that fills that room. The dots are the
+ * border colour in dark mode, and darker in light mode, where the border
+ * colour all but vanishes against the muted fill
+ */
+const BACKDROP_CLASS =
+  "bg-muted [--toolbelt-dot:color-mix(in_oklch,var(--foreground)_18%,transparent)] dark:[--toolbelt-dot:var(--border)]"
+const BACKDROP_STYLE: React.CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle, var(--toolbelt-dot) 1px, transparent 1.5px)",
+  backgroundSize: "20px 20px",
+  backgroundPosition: "center",
+}
+
+/** The strip along the page's edge that Make room pads the page by */
+const RESERVED_STRIP: Record<ToolbeltPosition, string> = {
+  bottom: "inset-x-0 bottom-0 h-17 border-t",
+  top: "inset-x-0 top-0 h-17 border-b",
+  left: "inset-y-0 left-0 w-17 border-r",
+  right: "inset-y-0 right-0 w-17 border-l",
+}
+
 const LAYER_INSET: Record<ToolbeltPosition, string> = {
-  bottom: "inset-x-0 top-0 bottom-9",
-  top: "inset-x-0 top-9 bottom-0",
-  left: "inset-y-0 right-0 left-9",
-  right: "inset-y-0 right-9 left-0",
+  bottom: "inset-x-0 top-0 bottom-14",
+  top: "inset-x-0 top-14 bottom-0",
+  left: "inset-y-0 right-0 left-14",
+  right: "inset-y-0 right-14 left-0",
 }
 
 const BODY_PADDING = {
@@ -583,6 +664,18 @@ function ToolbeltRoot({
     []
   )
 
+  // The bar's readouts, as ToolbeltReadouts last listed them
+  const [listedReadouts, setListedReadouts] = React.useState<
+    Pick<ToolbeltReadoutInfo, "id" | "label" | "tool">[]
+  >([])
+  const listReadouts = React.useCallback(
+    (next: Pick<ToolbeltReadoutInfo, "id" | "label" | "tool">[]) =>
+      setListedReadouts((previous) =>
+        JSON.stringify(previous) === JSON.stringify(next) ? previous : next
+      ),
+    []
+  )
+
   const configureTool = React.useCallback((id: string, config: ToolConfig) => {
     toolConfigs.current.set(id, config)
   }, [])
@@ -599,6 +692,19 @@ function ToolbeltRoot({
   const tools = ordered.map((tool) => ({
     ...tool,
     shown: isToolShown(tool.id),
+  }))
+
+  // Readouts the same way: the saved order first, then any it doesn't know
+  const readouts = [
+    ...settings.readoutOrder.flatMap(
+      (id) => listedReadouts.find((readout) => readout.id === id) ?? []
+    ),
+    ...listedReadouts.filter(
+      (readout) => !settings.readoutOrder.includes(readout.id)
+    ),
+  ].map((readout) => ({
+    ...readout,
+    shown: !settings.hiddenReadouts.includes(readout.id),
   }))
 
   const isPopover = (id: string) =>
@@ -683,7 +789,7 @@ function ToolbeltRoot({
     if (hidden || !settings.reserveSpace) return
     const side = BODY_PADDING[settings.position]
     const previous = document.body.style[side]
-    document.body.style[side] = `${BAR_SIZE}px`
+    document.body.style[side] = `${RESERVED_SIZE}px`
     return () => {
       document.body.style[side] = previous
     }
@@ -703,6 +809,8 @@ function ToolbeltRoot({
     tools,
     registerTool,
     configureTool,
+    readouts,
+    listReadouts,
     isToolShown,
     isOpen,
     open,
@@ -715,6 +823,10 @@ function ToolbeltRoot({
 
   return (
     <ToolbeltContext value={context}>
+      {/* Hoisted into the head once, however many toolbelts render */}
+      <style href="toolbelt-no-motion" precedence="default">
+        {NO_MOTION_CSS}
+      </style>
       {/* One tooltip group for every control in the toolbelt: the first
           tooltip waits, then neighbours' open at once while one is showing */}
       <TooltipProvider delay={TOOLTIP_DELAY_MS}>
@@ -736,6 +848,21 @@ function ToolbeltRoot({
           )
         ) : (
           <>
+            {/* The room made for the dock, as the toolbelt's backdrop rather
+                than the page's bare edge, under the dock */}
+            {settings.reserveSpace && (
+              <div
+                aria-hidden="true"
+                data-slot="toolbelt-reserved-space"
+                {...ui}
+                className={cn(
+                  "pointer-events-none fixed z-40",
+                  BACKDROP_CLASS,
+                  RESERVED_STRIP[settings.position]
+                )}
+                style={BACKDROP_STYLE}
+              />
+            )}
             {/* The page beside the bar, which windows drag within */}
             <div
               ref={setWindowLayer}
@@ -754,36 +881,164 @@ function ToolbeltRoot({
   )
 }
 
+// Centred on its edge by auto margins between insets, and as long as its
+// content up to those insets. The cap is spelled out, since a fitted width
+// never goes below the readouts' unwrapped text, and they shrink only under it
 const BAR_POSITION: Record<ToolbeltPosition, string> = {
-  bottom: "inset-x-0 bottom-0 h-9 border-t px-3",
-  top: "inset-x-0 top-0 h-9 border-b px-3",
-  left: "inset-y-0 left-0 w-9 flex-col border-r py-3",
-  right: "inset-y-0 right-0 w-9 flex-col border-l py-3",
+  bottom: "inset-x-3 bottom-3 mx-auto h-11 w-fit max-w-[calc(100%-1.5rem)]",
+  top: "inset-x-3 top-3 mx-auto h-11 w-fit max-w-[calc(100%-1.5rem)]",
+  left: "inset-y-3 left-3 my-auto h-fit max-h-[calc(100%-1.5rem)] w-11 flex-col",
+  right:
+    "inset-y-3 right-3 my-auto h-fit max-h-[calc(100%-1.5rem)] w-11 flex-col",
 }
 
+/** How far the pointer moves before a press on the dock becomes a drag */
+const DRAG_THRESHOLD = 4
+
+/** The edge of the page nearest a point, which a dragged dock lands on */
+function nearestEdge(x: number, y: number): ToolbeltPosition {
+  const { clientWidth: width, clientHeight: height } = document.documentElement
+  const distances: [ToolbeltPosition, number][] = [
+    ["left", x],
+    ["right", width - x],
+    ["top", y],
+    ["bottom", height - y],
+  ]
+  return distances.reduce((nearest, next) =>
+    next[1] < nearest[1] ? next : nearest
+  )[0]
+}
+
+/** Where the dock would land, as a strip in its place */
+const DROP_PREVIEW: Record<ToolbeltPosition, string> = {
+  bottom: "inset-x-3 bottom-3 h-11",
+  top: "inset-x-3 top-3 h-11",
+  left: "inset-y-3 left-3 w-11",
+  right: "inset-y-3 right-3 w-11",
+}
+
+/** The arrow keys on the grip, each moving the dock to the edge it points at */
+const ARROW_EDGES: Record<string, ToolbeltPosition> = {
+  ArrowUp: "top",
+  ArrowDown: "bottom",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+}
+
+/** A press that lands on a control is the control's, not a drag */
+const onControl = (target: EventTarget) =>
+  target instanceof Element &&
+  !target.closest("[data-slot=toolbelt-grip]") &&
+  target.closest("button, a, input, select, textarea, [role=switch]") !== null
+
 /**
- * The bar along the edge of the page that the settings put it at. Put
- * readouts and tools in it
+ * The dock: a rounded bar floating off the edge of the page that the settings
+ * put it at, as long as what's in it. Put readouts and tools in it.
+ *
+ * Drag it, by its grip or anywhere that isn't a control, to another edge: it
+ * follows the pointer, the nearest edge lights up, and it lands there on
+ * release. The grip's arrow keys do the same from the keyboard
  */
-function ToolbeltBar({ className, ...props }: React.ComponentProps<"div">) {
-  const { settings } = useToolbelt()
+function ToolbeltBar({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { settings, updateSettings } = useToolbelt()
+  const vertical = isVertical(settings.position)
+  // The press, until it moves far enough to be a drag
+  const press = React.useRef<{ x: number; y: number } | null>(null)
+  const [drag, setDrag] = React.useState<{
+    x: number
+    y: number
+    edge: ToolbeltPosition
+  } | null>(null)
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Presses in the dock only. Tools' windows and popovers are portalled out
+    // of it, but React still bubbles their events here; taking the pointer on
+    // those would steal a window's drag from its title bar
+    if (!e.currentTarget.contains(e.target as Node)) return
+    if (e.button !== 0 || onControl(e.target)) return
+    press.current = { x: e.clientX, y: e.clientY }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = press.current
+    if (!start) return
+    const x = e.clientX - start.x
+    const y = e.clientY - start.y
+    if (!drag && Math.hypot(x, y) < DRAG_THRESHOLD) return
+    setDrag({ x, y, edge: nearestEdge(e.clientX, e.clientY) })
+  }
+
+  const onPointerUp = () => {
+    if (drag && drag.edge !== settings.position)
+      updateSettings({ position: drag.edge })
+    press.current = null
+    setDrag(null)
+  }
+
   return (
-    <div
-      role="toolbar"
-      aria-label="Developer tools"
-      aria-orientation={
-        isVertical(settings.position) ? "vertical" : "horizontal"
-      }
-      data-slot="toolbelt-bar"
-      {...ui}
-      data-position={settings.position}
-      className={cn(
-        "@container/toolbelt fixed z-50 flex items-center gap-2 bg-background text-xs text-muted-foreground select-none",
-        BAR_POSITION[settings.position],
-        className
+    <>
+      {drag && (
+        <div
+          aria-hidden="true"
+          data-slot="toolbelt-drop-preview"
+          {...ui}
+          className={cn(
+            "pointer-events-none fixed z-50 border-2 border-dashed border-primary/40 bg-primary/5",
+            DOCK_SHAPE,
+            DROP_PREVIEW[drag.edge]
+          )}
+        />
       )}
-      {...props}
-    />
+      <div
+        role="toolbar"
+        aria-label="Developer tools"
+        aria-orientation={vertical ? "vertical" : "horizontal"}
+        data-slot="toolbelt-bar"
+        {...ui}
+        data-position={settings.position}
+        data-dragging={drag ? "" : undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        className={cn(
+          "fixed z-50 flex touch-none items-center gap-1 border bg-background/80 p-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-md select-none data-dragging:cursor-grabbing data-dragging:shadow-2xl",
+          DOCK_SHAPE,
+          BAR_POSITION[settings.position],
+          className
+        )}
+        style={drag ? { translate: `${drag.x}px ${drag.y}px` } : undefined}
+        {...props}
+      >
+        <ToolbeltTip content="Drag to another edge">
+          <button
+            type="button"
+            data-slot="toolbelt-grip"
+            aria-label="Move the developer tools to another edge, with the arrow keys"
+            onKeyDown={(e) => {
+              const edge = ARROW_EDGES[e.key]
+              if (!edge) return
+              e.preventDefault()
+              if (edge !== settings.position) updateSettings({ position: edge })
+            }}
+            className={cn(
+              "flex shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground/60 outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing [&_svg]:size-3.5",
+              vertical ? "h-4 w-8" : "h-8 w-4"
+            )}
+          >
+            {vertical ? <GripHorizontalIcon /> : <GripVerticalIcon />}
+          </button>
+        </ToolbeltTip>
+        {/* The grip moves the dock; what follows is the dock's content */}
+        <ToolbeltSeparator />
+        {children}
+      </div>
+    </>
   )
 }
 
@@ -799,7 +1054,11 @@ function ToolbeltSeparator({
       // Across the bar, so along a side bar it lies flat
       orientation={vertical ? "horizontal" : "vertical"}
       data-slot="toolbelt-separator"
-      className={cn(vertical ? "data-horizontal:w-4" : "my-2.5", className)}
+      // No margin along the bar: the dock's gap either side is the space
+      className={cn(
+        vertical ? "mx-auto data-horizontal:w-4" : "my-2",
+        className
+      )}
       {...props}
     />
   )
@@ -814,20 +1073,33 @@ function alongBar(element: Element, vertical: boolean) {
     : rect.width + parseFloat(style.marginLeft) + parseFloat(style.marginRight)
 }
 
-/** The bar's length inside its padding */
+/**
+ * The most the dock's content can be along it: the page between the dock's
+ * insets, less its padding and border. The dock is only as long as what's in
+ * it, so its own length says nothing about the room it has
+ */
 function barLength(bar: HTMLElement, vertical: boolean) {
   const style = getComputedStyle(bar)
-  return vertical
-    ? bar.clientHeight -
-        parseFloat(style.paddingTop) -
-        parseFloat(style.paddingBottom)
-    : bar.clientWidth -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight)
+  const page = vertical
+    ? document.documentElement.clientHeight
+    : document.documentElement.clientWidth
+  const edges = vertical
+    ? ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"]
+    : ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]
+  return (
+    page -
+    DOCK_INSET * 2 -
+    edges.reduce(
+      (sum, edge) =>
+        sum +
+        (parseFloat(style[edge as keyof CSSStyleDeclaration] as string) || 0),
+      0
+    )
+  )
 }
 
-/** The +N button's length along the bar, and the separator's before it */
-const MORE_READOUTS_LENGTH = 28 + 1
+/** The +N button's length along the bar, `min-w-8`, and the separator's before it */
+const MORE_READOUTS_LENGTH = 32 + 5
 
 /** A readout in the hover card rather than the bar: it closes the card, and anchors popovers to its trigger */
 const ReadoutsCardContext = React.createContext<{
@@ -838,24 +1110,49 @@ const ReadoutsCardContext = React.createContext<{
 const isSeparator = (child: React.ReactNode) =>
   React.isValidElement(child) && child.type === ToolbeltSeparator
 
-/** The readouts left once those of hidden tools go, without separators at either end or side by side */
+/** What ToolbeltReadouts reads off each readout it's given */
+type ReadoutProps = { id?: string; tool?: string; label?: string }
+
+/** A readout's id: its `id`, or the tool it opens. Without either, it can't be listed in the settings */
+const readoutId = ({ props }: React.ReactElement<ReadoutProps>) =>
+  props.id ?? props.tool
+
+/** The readouts given to ToolbeltReadouts. Separators are left out: the bar puts its own between them, wherever they're moved to */
+const readoutElements = (children: React.ReactNode) =>
+  React.Children.toArray(children).filter(
+    (child): child is React.ReactElement<ReadoutProps> =>
+      React.isValidElement(child) && !isSeparator(child)
+  )
+
+/**
+ * The readouts the bar shows, in the settings' order and then as rendered,
+ * with a separator between each. Those hidden in the settings go; a readout
+ * stays whether or not its tool is in the bar, and is a plain value without it
+ */
 function shownReadouts(
-  children: React.ReactNode,
-  isToolShown: (id: string) => boolean
+  elements: React.ReactElement<ReadoutProps>[],
+  settings: ToolbeltSettings
 ) {
-  const shown = React.Children.toArray(children).filter((child) => {
-    if (!React.isValidElement<{ tool?: unknown }>(child)) return true
-    const { tool } = child.props
-    return typeof tool !== "string" || isToolShown(tool)
-  })
-  return shown.filter(
-    (child, index) =>
-      !isSeparator(child) ||
-      (index > 0 &&
-        index < shown.length - 1 &&
-        !isSeparator(shown[index - 1]) &&
-        // A run of separators keeps its first, if a readout follows the run
-        shown.slice(index + 1).some((next) => !isSeparator(next)))
+  const rank = (element: React.ReactElement<ReadoutProps>) => {
+    const id = readoutId(element)
+    const saved = id === undefined ? -1 : settings.readoutOrder.indexOf(id)
+    return saved === -1 ? Infinity : saved
+  }
+  const shown = elements
+    .map((element, index) => ({ element, index }))
+    .filter(({ element }) => {
+      const id = readoutId(element)
+      return id === undefined || !settings.hiddenReadouts.includes(id)
+    })
+    .sort((a, b) => rank(a.element) - rank(b.element) || a.index - b.index)
+    .map(({ element }) => element)
+  return shown.flatMap((element, index) =>
+    index === 0
+      ? [element]
+      : [
+          <ToolbeltSeparator key={`separator-${String(element.key)}`} />,
+          element,
+        ]
   )
 }
 
@@ -869,10 +1166,30 @@ function ToolbeltReadouts({
   children,
   ...props
 }: React.ComponentProps<"div">) {
-  const { settings, popupSide, isToolShown } = useToolbelt()
+  const { settings, popupSide, tools, listReadouts } = useToolbelt()
   const vertical = isVertical(settings.position)
-  // A hidden tool's readout goes with it
-  const items = shownReadouts(children, isToolShown)
+  const elements = readoutElements(children)
+  const items = shownReadouts(elements, settings)
+
+  // Every readout that has an id goes in the settings, shown or hidden, named
+  // by its label or else its tool's
+  const listed = elements.flatMap((element) => {
+    const id = readoutId(element)
+    if (id === undefined) return []
+    const { tool, label } = element.props
+    return [
+      {
+        id,
+        tool,
+        label: label ?? tools.find((t) => t.id === tool)?.label ?? id,
+      },
+    ]
+  })
+  const listedKey = JSON.stringify(listed)
+  React.useEffect(
+    () => listReadouts(JSON.parse(listedKey)),
+    [listReadouts, listedKey]
+  )
   const list = React.useRef<HTMLDivElement>(null)
   const trigger = React.useRef<HTMLButtonElement>(null)
   const [cardOpen, setCardOpen] = React.useState(false)
@@ -881,7 +1198,7 @@ function ToolbeltReadouts({
   // How many items fit, for the items it was measured with; all until then
   const [fitting, setFitting] = React.useState({ count: -1, fit: Infinity })
   const fit = fitting.count === items.length ? fitting.fit : items.length
-  const enabled = settings.readouts
+  const enabled = items.length > 0
 
   React.useLayoutEffect(() => {
     const element = list.current
@@ -949,11 +1266,17 @@ function ToolbeltReadouts({
       ":scope > [data-slot=toolbelt-readouts-item] > *"
     ))
       observer.observe(child)
-    return () => observer.disconnect()
+    // The room the dock has follows the page, which its own size may not
+    window.addEventListener("resize", measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", measure)
+    }
     // items is new each render; its length and the fit change what's observed
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, vertical, items.length, fit])
 
+  // All hidden: no readouts, and no separator before the tools
   if (!enabled) return null
   const hidden = items.slice(fit).filter((item) => !isSeparator(item))
 
@@ -962,7 +1285,7 @@ function ToolbeltReadouts({
       ref={list}
       data-slot="toolbelt-readouts"
       className={cn(
-        "flex items-center gap-2 overflow-hidden whitespace-nowrap",
+        "flex items-center gap-1 overflow-hidden whitespace-nowrap",
         isVertical(settings.position)
           ? "min-h-0 w-full [writing-mode:vertical-rl]"
           : "h-full min-w-0",
@@ -994,8 +1317,9 @@ function ToolbeltReadouts({
                   data-slot="toolbelt-readouts-more"
                   onClick={() => setCardOpen(true)}
                   className={cn(
-                    "flex shrink-0 items-center rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:text-foreground",
-                    vertical ? "w-6 py-1" : "h-6 px-1"
+                    "flex shrink-0 items-center justify-center font-mono tabular-nums outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground",
+                    TRIGGER_SHAPE,
+                    vertical ? "min-h-8 w-8 py-2" : "h-8 min-w-8 px-2"
                   )}
                 />
               }
@@ -1018,13 +1342,44 @@ function ToolbeltReadouts({
           </HoverCard>
         </>
       )}
+      {/* Apart from the tools after them */}
+      {items.length > 0 && <ToolbeltSeparator />}
     </div>
   )
 }
 
 /**
+ * Keeps an element from getting shorter along the bar: the longest it has
+ * been is its least, so a value that changes length grows it once rather than
+ * shifting the dock, which is only as long as what's in it, every time it
+ * ticks. Starts over when the bar turns
+ */
+function useSteadyLength(vertical: boolean, element: unknown) {
+  const ref = React.useRef<HTMLElement>(null)
+  React.useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const property = vertical ? "minHeight" : "minWidth"
+    element.style.minWidth = ""
+    element.style.minHeight = ""
+    let longest = 0
+    const observer = new ResizeObserver(() => {
+      const length = vertical ? element.offsetHeight : element.offsetWidth
+      if (length <= longest) return
+      longest = length
+      element.style[property] = `${length}px`
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+    // `element` names which element the ref is on, when that can change
+  }, [vertical, element])
+  return ref
+}
+
+/**
  * A live value in the bar. With `tool`, clicking it opens that tool. In the
- * readouts' hover card it's a row, with its label beside it
+ * readouts' hover card it's a row, with its label beside it. In the bar it
+ * never gets shorter, so the dock doesn't shift as its value changes
  */
 function ToolbeltReadout({
   tool,
@@ -1032,9 +1387,14 @@ function ToolbeltReadout({
   className,
   children,
 }: {
+  /**
+   * Its id in the settings, which show, hide and order readouts by it.
+   * Defaults to `tool`; a readout with neither is always shown, last
+   */
+  id?: string
   /** Id of the tool to open, as given to its ToolbeltTool */
   tool?: string
-  /** Tooltip, and the accessible name when it opens a tool */
+  /** Tooltip, the accessible name when it opens a tool, and its name in the settings */
   label?: string
   className?: string
   children: React.ReactNode
@@ -1044,6 +1404,7 @@ function ToolbeltReadout({
   const vertical = isVertical(settings.position)
   // A hidden tool can't open, so its readout is a plain value
   const opens = tool && isToolShown(tool)
+  const steady = useSteadyLength(vertical, opens ? "button" : "span")
 
   if (card) {
     const row = (
@@ -1079,14 +1440,16 @@ function ToolbeltReadout({
 
   const content = opens ? (
     <button
+      ref={steady as React.Ref<HTMLButtonElement>}
       type="button"
       data-slot="toolbelt-readout"
       aria-label={label}
       onClick={(e) => toggle(tool, e.currentTarget)}
       className={cn(
-        "flex shrink-0 items-center gap-2 rounded font-mono tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+        "flex shrink-0 items-center gap-2 font-mono tabular-nums outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+        TRIGGER_SHAPE,
         // Sized across the bar, whichever way its text runs
-        vertical ? "w-6 py-1" : "h-6 px-1",
+        vertical ? "w-8 py-2" : "h-8 px-2",
         className
       )}
     >
@@ -1094,9 +1457,11 @@ function ToolbeltReadout({
     </button>
   ) : (
     <span
+      ref={steady as React.Ref<HTMLSpanElement>}
       data-slot="toolbelt-readout"
       className={cn(
         "flex shrink-0 items-center gap-2 font-mono tabular-nums",
+        vertical ? "w-8 py-2" : "h-8 px-2",
         className
       )}
     >
@@ -1106,14 +1471,11 @@ function ToolbeltReadout({
   return label ? <ToolbeltTip content={label}>{content}</ToolbeltTip> : content
 }
 
-/** A tool button's length along the bar with its icon alone: `min-w-7` across a horizontal bar, `h-6` down a vertical one */
-const TOOL_ICON_LENGTH = { horizontal: 28, vertical: 24 }
+/** A tool button's length along the bar: `size-8` */
+const TOOL_LENGTH = 32
 
-/** A labelled tool button's width less its label: `px-1.5` either side of a 14px icon, and `gap-1` before the label */
-const TOOL_LABEL_EXTRA = 12 + 14 + 4
-
-/** The More button's length along the bar: a tool button's, `min-w-7` */
-const MORE_LENGTH = 28
+/** The More button's length along the bar: a tool button's */
+const MORE_LENGTH = TOOL_LENGTH
 
 /** The most of the bar the readouts keep when the tools need room */
 const READOUTS_SHARE = 0.4
@@ -1121,36 +1483,21 @@ const READOUTS_SHARE = 0.4
 /** Children of the tools group the layout places, rather than measures */
 const LAID_OUT = "[data-slot=toolbelt-tool], [data-slot=toolbelt-more]"
 
-let textCanvas: CanvasRenderingContext2D | null = null
-
-/** A label's width, measured off screen so it counts even while overflowed */
-function textWidth(text: string, font: string) {
-  textCanvas ??= document.createElement("canvas").getContext("2d")
-  if (!textCanvas) return text.length * 7
-  textCanvas.font = font
-  return textCanvas.measureText(text).width
-}
-
 type ToolsLayout = {
-  /** Labels beside the tools' icons */
-  labels: boolean
   /** Ids of the tools in the More menu rather than the bar, in the bar's order */
   overflow: string[]
 }
 
 /**
- * Which tools fit in the bar, and whether with labels. The readouts keep
- * their length up to a share of the bar, the other controls in the group keep
- * theirs, and the tools share what's left, in the bar's order; those that
- * don't fit go in the More menu. Auto labels show only if every tool fits
- * with its label.
+ * Which tools fit in the bar. The readouts keep their length up to a share of
+ * the bar, the other controls in the group keep theirs, and the tools share
+ * what's left, in the bar's order; those that don't fit go in the More menu
  */
 function layoutTools(
   group: HTMLElement,
   bar: HTMLElement,
-  tools: Pick<ToolbeltToolInfo, "id" | "label">[],
-  vertical: boolean,
-  labelSetting: ToolbeltSettings["toolLabels"]
+  tools: Pick<ToolbeltToolInfo, "id">[],
+  vertical: boolean
 ): ToolsLayout {
   const along = (element: Element) => alongBar(element, vertical)
   const barStyle = getComputedStyle(bar)
@@ -1182,38 +1529,15 @@ function layoutTools(
     : 0
   const room = length - readoutsLength - othersLength
 
-  const font = `500 ${groupStyle.fontSize} ${groupStyle.fontFamily}`
-  const iconOnly = vertical
-    ? TOOL_ICON_LENGTH.vertical
-    : TOOL_ICON_LENGTH.horizontal
-  const lengths = (labels: boolean) =>
-    tools.map(
-      (tool) =>
-        (labels
-          ? Math.ceil(TOOL_LABEL_EXTRA + textWidth(tool.label, font))
-          : iconOnly) + gap
-    )
-  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
+  const each = TOOL_LENGTH + gap
+  if (tools.length * each <= room) return { overflow: [] }
 
-  const labels =
-    !vertical &&
-    (labelSetting === "always" ||
-      (labelSetting === "auto" && sum(lengths(true)) <= room))
-  const each = lengths(labels)
-  if (sum(each) <= room) return { labels, overflow: [] }
-
-  let left = room - MORE_LENGTH - gap
-  let fit = 0
-  for (const toolLength of each) {
-    if (toolLength > left) break
-    left -= toolLength
-    fit++
-  }
-  return { labels, overflow: tools.slice(fit).map((tool) => tool.id) }
+  const fit = Math.max(0, Math.floor((room - MORE_LENGTH - gap) / each))
+  return { overflow: tools.slice(fit).map((tool) => tool.id) }
 }
 
 const sameLayout = (a: ToolsLayout, b: ToolsLayout) =>
-  a.labels === b.labels && a.overflow.join() === b.overflow.join()
+  a.overflow.join() === b.overflow.join()
 
 const ToolsLayoutContext = React.createContext<
   (ToolsLayout & { moreButton: HTMLElement | null }) | null
@@ -1236,10 +1560,7 @@ function ToolbeltTools({
     null
   )
   const [menuOpen, setMenuOpen] = React.useState(false)
-  const [layout, setLayout] = React.useState<ToolsLayout>({
-    labels: false,
-    overflow: [],
-  })
+  const [layout, setLayout] = React.useState<ToolsLayout>({ overflow: [] })
 
   const shown = tools.filter((tool) => tool.shown)
   // Read by the layout without re-running it for every new icon element
@@ -1247,27 +1568,26 @@ function ToolbeltTools({
   React.useLayoutEffect(() => {
     latestShown.current = shown
   })
-  const shownKey = shown.map((tool) => `${tool.id}:${tool.label}`).join("|")
+  const shownKey = shown.map((tool) => tool.id).join("|")
 
   React.useLayoutEffect(() => {
     const element = group.current
     const bar = element?.closest<HTMLElement>("[data-slot=toolbelt-bar]")
     if (!element || !bar) return
     const update = () => {
-      const next = layoutTools(
-        element,
-        bar,
-        latestShown.current,
-        vertical,
-        settings.toolLabels
-      )
+      const next = layoutTools(element, bar, latestShown.current, vertical)
       setLayout((previous) => (sameLayout(previous, next) ? previous : next))
     }
     update()
     const observer = new ResizeObserver(update)
     observer.observe(bar)
-    return () => observer.disconnect()
-  }, [vertical, settings.toolLabels, shownKey])
+    // The room the dock has follows the page, which its own size may not
+    window.addEventListener("resize", update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", update)
+    }
+  }, [vertical, shownKey])
 
   const overflowed = shown.filter((tool) => layout.overflow.includes(tool.id))
 
@@ -1277,7 +1597,7 @@ function ToolbeltTools({
         ref={group}
         data-slot="toolbelt-tools"
         className={cn(
-          "flex shrink-0 items-center gap-0.5",
+          "flex shrink-0 items-center gap-1",
           // Across the whole bar, so separators in it match those in the readouts
           vertical ? "mt-auto w-full flex-col" : "ml-auto h-full",
           className
@@ -1304,9 +1624,7 @@ function ToolbeltTools({
                 }
               >
                 {vertical ? <EllipsisVerticalIcon /> : <EllipsisIcon />}
-                {overflowed.some((tool) => tool.active) && (
-                  <span className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary" />
-                )}
+                {overflowed.some((tool) => tool.active) && <ActiveDot />}
               </DropdownMenuTrigger>
             </ToolbeltTip>
             <DropdownMenuContent
@@ -1344,9 +1662,11 @@ function ToolbeltTools({
 }
 
 /**
- * The button every tool has in the bar: a small toggle, pressed while what it
- * opens is open. Other controls that open something, such as Settings, use it
- * too, so the bar's controls match
+ * The button every tool has in the bar: an icon toggle, on a muted fill
+ * while what it opens is open, as a design tool's toolbar shows the tool in
+ * hand. Other
+ * controls that open something, such as Settings, use it too, so the bar's
+ * controls match
  */
 function ToolbeltToolButton({
   className,
@@ -1354,12 +1674,22 @@ function ToolbeltToolButton({
 }: React.ComponentProps<typeof Toggle>) {
   return (
     <Toggle
-      size="sm"
       className={cn(
-        "relative h-6 px-1.5 text-xs aria-pressed:text-foreground",
+        "relative size-8 min-w-0 p-0 aria-pressed:bg-muted aria-pressed:text-foreground",
+        TRIGGER_SHAPE,
         className
       )}
       {...props}
+    />
+  )
+}
+
+/** The dot on a button whose tool is changing the page, ringed in what is behind it */
+function ActiveDot() {
+  return (
+    <span
+      data-slot="toolbelt-tool-active"
+      className="absolute top-1 right-1 size-1.5 rounded-full bg-primary ring-2 ring-background group-aria-pressed/toggle:ring-muted"
     />
   )
 }
@@ -1442,10 +1772,6 @@ function ToolbeltTool({
   // In the More menu: the button leaves the bar, and the tool opens off the
   // More button instead
   const overflowed = layout?.overflow.includes(id) ?? false
-  // Outside a ToolbeltTools nothing measures the bar, so only "always" labels
-  const labelled = layout
-    ? layout.labels
-    : !isVertical(settings.position) && settings.toolLabels === "always"
   // Tools come first in the tools group: those the settings order, in that
   // order, then any it doesn't know yet, as rendered; then the More button,
   // then other controls. From the settings alone, so the bar never shifts as
@@ -1466,13 +1792,7 @@ function ToolbeltTool({
       style={{ order }}
     >
       {icon}
-      <span className={cn(!labelled && "hidden")}>{label}</span>
-      {active && (
-        <span
-          data-slot="toolbelt-tool-active"
-          className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"
-        />
-      )}
+      {active && <ActiveDot />}
     </ToolbeltToolButton>
   )
 
@@ -1567,10 +1887,10 @@ function ToolbeltPopoverContent({
           ref={popup}
           initialFocus={popup}
           {...ui}
-          // shadcn's PopoverContent, without its padding and gap, and no
-          // taller than the room it has
+          // shadcn's PopoverContent, without its padding and gap, no taller
+          // than the room it has, and there at once rather than animating in
           className={cn(
-            "z-50 flex max-h-(--available-height) origin-(--transform-origin) flex-col rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "z-50 flex max-h-(--available-height) flex-col rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
             className
           )}
           {...props}
@@ -1627,9 +1947,11 @@ function ToolbeltPopover({
           <Separator />
         </>
       )}
+      {/* A column, so content that scrolls parts of itself, such as a tool
+          with tabs, can take the height left and no more */}
       <div
         data-slot="toolbelt-popover-content"
-        className="min-h-0 flex-1 overflow-auto"
+        className="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         {children}
       </div>
@@ -1754,9 +2076,11 @@ function ToolbeltWindow({
           <XIcon />
         </Button>
       </div>
+      {/* A column, so content that scrolls parts of itself, such as a tool
+          with tabs, can take the height left and no more */}
       <div
         data-slot="toolbelt-window-content"
-        className="min-h-0 flex-1 overflow-auto"
+        className="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         {children}
       </div>
@@ -1772,11 +2096,12 @@ function ToolbeltAction({
   return (
     <ToolbeltTip content={label}>
       <Button
-        size="icon-xs"
+        size="icon"
         variant="ghost"
         aria-label={typeof label === "string" ? label : undefined}
         data-slot="toolbelt-action"
         {...props}
+        className={cn(TRIGGER_SHAPE, props.className)}
       />
     </ToolbeltTip>
   )
@@ -1806,8 +2131,12 @@ function ToolbeltHide(
 
 export {
   BAR_SIZE as TOOLBELT_BAR_SIZE,
+  RESERVED_SIZE as TOOLBELT_RESERVED_SIZE,
   FRAME_ATTRIBUTE as TOOLBELT_FRAME_ATTRIBUTE,
   UI_ATTRIBUTE as TOOLBELT_UI_ATTRIBUTE,
+  BACKDROP_CLASS as TOOLBELT_BACKDROP_CLASS,
+  BACKDROP_STYLE as TOOLBELT_BACKDROP_STYLE,
+  TRIGGER_SHAPE as TOOLBELT_TRIGGER_SHAPE,
   isToolbeltUi,
   DEFAULT_SETTINGS as TOOLBELT_DEFAULT_SETTINGS,
   Toolbelt,
@@ -1831,5 +2160,6 @@ export {
   type ToolbeltPosition,
   type ToolbeltSettings,
   type ToolbeltToolInfo,
+  type ToolbeltReadoutInfo,
   type ToolDisplay,
 }

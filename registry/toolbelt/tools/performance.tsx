@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   rate,
@@ -93,10 +94,12 @@ function Rated({
 /**
  * The bar's live readout: a status dot for how the page is running right now
  * (the worst of the frame rate, the last 10 s of blocking time and the commit
- * rate), then the frame rate, React commits per second, and the JS heap
+ * rate), then the frame rate. The rest is in the tool. It keeps one length
+ * along the text, room for three digits, so the bar doesn't shift as the
+ * number changes; a shorter number leaves that room on both sides, centred
  */
 function PerformanceReadout() {
-  const { fps, longTasks, heap, commits } = usePerfSnapshot()
+  const { fps, longTasks, commits } = usePerfSnapshot()
   const status =
     fps === null
       ? null
@@ -107,24 +110,19 @@ function PerformanceReadout() {
         )
 
   return (
-    <span className="flex items-center gap-3">
-      <span className="flex items-center gap-1.5">
-        {status && (
-          <span
-            className={cn("size-1.5 rounded-full", STATUS_DOT[status])}
-            title={status}
-          />
+    // The dot, its gap, three digits, a gap and "fps": 6ch and two gaps, at
+    // least, should the text take more room down a side bar
+    <span className="flex items-center justify-center gap-1.5 [min-inline-size:calc(6ch+0.75rem+0.375rem)]">
+      {/* There before the first reading too, so nothing moves when it comes */}
+      <span
+        className={cn(
+          "size-1.5 shrink-0 rounded-full",
+          status ? STATUS_DOT[status] : "bg-muted-foreground/40"
         )}
-        {fps ?? "–"} fps
-      </span>
-      {commits.available && (
-        <Rated rating={rate(commits.perSecond, THRESHOLDS.commitRate)}>
-          {commits.perSecond}/s
-        </Rated>
-      )}
-      {heap && (
-        <Rated rating={rateHeap(heap)}>{Math.round(heap.usedMb)} MB</Rated>
-      )}
+        title={status ?? undefined}
+      />
+      <span>{fps ?? "–"}</span>
+      fps
     </span>
   )
 }
@@ -200,9 +198,182 @@ function MetricGrid({ children }: { children: React.ReactNode }) {
   )
 }
 
+/**
+ * Chart units across and down, and the room kept above the top grid line; the
+ * SVG stretches, so its strokes don't scale
+ */
+const CHART = { width: 300, height: 56, headroom: 6 }
+
+/** Common display refresh rates, for the chart's top */
+const REFRESH_RATES = [60, 120, 144, 240]
+
+/**
+ * Frame rate over time as an area chart, in the manner of a browser's
+ * performance monitor: newest at the right, unlabelled grid lines at half and full
+ * display rate and every 10 samples, and the value under the pointer. `samples` are oldest first, one
+ * per `interval` ms; the chart has room for `capacity` of them. It draws in
+ * `currentColor`, the success green unless `className` sets another
+ */
+function FrameRateChart({
+  samples,
+  capacity = 60,
+  interval = 1000,
+  className,
+}: {
+  samples: number[]
+  capacity?: number
+  interval?: number
+  className?: string
+}) {
+  const fill = `fps-${React.useId().replace(/[^\w-]/g, "")}`
+  const [hovered, setHovered] = React.useState<number | null>(null)
+  const shown = samples.slice(-capacity)
+  // Up to the display rate the samples reach, so a 120 Hz screen fits
+  const peak = Math.max(0, ...shown)
+  const top = REFRESH_RATES.find((rate) => peak <= rate * 1.05) ?? peak
+  const step = CHART.width / (capacity - 1)
+  const offset = capacity - shown.length
+  const x = (index: number) => (offset + index) * step
+  const y = (value: number) =>
+    CHART.height -
+    (Math.min(value, top) / top) * (CHART.height - CHART.headroom)
+  const points = shown.map((value, index) => `${x(index)},${y(value)}`)
+  // Half and full rate: the line to stay above, and the one to reach
+  const levels = [Math.round(top / 2), top]
+  const columns = Array.from(
+    { length: Math.floor((capacity - 1) / 10) },
+    (_, index) => CHART.width - (index + 1) * 10 * step
+  )
+  const point = hovered === null ? null : shown[hovered]
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    const slot = Math.round(
+      ((event.clientX - box.left) / box.width) * (capacity - 1)
+    )
+    const index = slot - offset
+    setHovered(index >= 0 && index < shown.length ? index : null)
+  }
+
+  return (
+    <div
+      role="img"
+      aria-label={
+        shown.length
+          ? `Frame rate over the last ${Math.round((shown.length * interval) / 1000)} s, now ${shown.at(-1)} fps`
+          : "Frame rate, measuring"
+      }
+      className={cn(
+        "relative h-14 overflow-hidden rounded-md border bg-muted/30 text-[var(--success,oklch(0.72_0.19_150))]",
+        className
+      )}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setHovered(null)}
+    >
+      <svg
+        viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute inset-0 size-full"
+      >
+        <defs>
+          <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {columns.map((at) => (
+          <line
+            key={at}
+            x1={at}
+            x2={at}
+            y1={0}
+            y2={CHART.height}
+            stroke="var(--border)"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {levels.map((level) => (
+          <line
+            key={level}
+            x1={0}
+            x2={CHART.width}
+            y1={y(level)}
+            y2={y(level)}
+            stroke="var(--border)"
+            strokeDasharray="2 3"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {shown.length > 1 && (
+          <>
+            <path
+              d={`M${x(0)},${CHART.height}L${points.join("L")}L${x(shown.length - 1)},${CHART.height}Z`}
+              fill={`url(#${fill})`}
+            />
+            <polyline
+              points={points.join(" ")}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </>
+        )}
+      </svg>
+
+      {shown.length < 2 && (
+        <span className="absolute inset-0 flex items-center justify-center text-[0.625rem] text-muted-foreground">
+          Measuring…
+        </span>
+      )}
+
+      {point !== undefined && point !== null && hovered !== null && (
+        <>
+          <span
+            className="pointer-events-none absolute inset-y-0 w-px bg-foreground/30"
+            style={{ left: `${(x(hovered) / CHART.width) * 100}%` }}
+          />
+          <span
+            className="pointer-events-none absolute size-2 -translate-1/2 rounded-full bg-current ring-2 ring-background"
+            style={{
+              left: `${(x(hovered) / CHART.width) * 100}%`,
+              top: `${(y(point) / CHART.height) * 100}%`,
+            }}
+          />
+          <span
+            className={cn(
+              "pointer-events-none absolute top-1 rounded-sm bg-foreground px-1.5 py-0.5 font-mono text-[0.625rem] whitespace-nowrap text-background tabular-nums",
+              x(hovered) > CHART.width / 2 ? "-ml-2 -translate-x-full" : "ml-2"
+            )}
+            style={{ left: `${(x(hovered) / CHART.width) * 100}%` }}
+          >
+            {point} fps{" "}
+            <span className="opacity-60">
+              {hovered === shown.length - 1
+                ? "now"
+                : `${Math.round(((shown.length - 1 - hovered) * interval) / 1000)}s ago`}
+            </span>
+          </span>
+        </>
+      )}
+    </div>
+  )
+}
+
 function Overview() {
-  const { fps, minFps, longTasks, heap, domNodes, commits, vitals } =
-    usePerfSnapshot()
+  const {
+    fps,
+    minFps,
+    fpsHistory,
+    longTasks,
+    heap,
+    domNodes,
+    commits,
+    vitals,
+  } = usePerfSnapshot()
 
   return (
     <div className="flex flex-col gap-4">
@@ -210,6 +381,7 @@ function Overview() {
         title="Main thread"
         info={<p>Lowest, peak and ranges cover the last minute.</p>}
       >
+        <FrameRateChart samples={fpsHistory} />
         <MetricGrid>
           <Metric
             label="Frame rate"
@@ -434,12 +606,16 @@ function SlowEvents() {
   )
 }
 
-/** The measurements in two tabs, with a reset */
+/**
+ * The measurements in two tabs, with a reset. The tabs stay put and each
+ * tab's body scrolls on its own
+ */
 function PerformancePanel() {
   return (
-    <Tabs defaultValue="overview" className="gap-0">
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-        <TabsList className="h-7">
+    <Tabs defaultValue="overview" className="min-h-0 flex-1 gap-0">
+      {/* The list fills the header, so the active tab's line sits on its border */}
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
+        <TabsList variant="line" className="h-full!">
           <TabsTrigger value="overview" className="text-xs">
             Overview
           </TabsTrigger>
@@ -467,14 +643,20 @@ function PerformancePanel() {
           </ToolbeltTip>
         </div>
       </div>
-      <div className="p-3">
-        <TabsContent value="overview">
-          <Overview />
-        </TabsContent>
-        <TabsContent value="events">
-          <SlowEvents />
-        </TabsContent>
-      </div>
+      <TabsContent value="overview" className="flex min-h-0 flex-col">
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="p-3">
+            <Overview />
+          </div>
+        </ScrollArea>
+      </TabsContent>
+      <TabsContent value="events" className="flex min-h-0 flex-col">
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="p-3">
+            <SlowEvents />
+          </div>
+        </ScrollArea>
+      </TabsContent>
     </Tabs>
   )
 }
@@ -506,4 +688,4 @@ function PerformanceTool({
   )
 }
 
-export { PerformanceTool, PerformancePanel, PerformanceReadout }
+export { PerformanceTool, PerformancePanel, PerformanceReadout, FrameRateChart }
