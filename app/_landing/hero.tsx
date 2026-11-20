@@ -78,7 +78,7 @@ export function Hero() {
           All your devtools in one place
         </h1>
         <p className="mt-6 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-          The ones you already use, the built-in ones, and your own.
+          One bar, all your tools, one click away.
         </p>
 
         <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">

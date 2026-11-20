@@ -21,21 +21,18 @@ import {
   type ViewportFrame,
 } from "@/registry/toolbelt/tools/viewport"
 import {
-  AgentationLogo,
   ReactQueryLogo,
   ReactScanLogo,
-  TanStackLogo,
 } from "@/app/_landing/logos"
 
-import { DatabaseTool } from "../database"
-import { FeatureFlagsReadout, FeatureFlagsTool } from "../feature-flags"
+import { FeatureFlagsTool } from "../feature-flags"
 
 /**
  * The landing page's "with toolbelt" picture, run for real: the toolbelt
- * with the devtools the "without" picture scatters over the page, each a
- * ToolbeltTool. The built-in tools, the flags and the database are the real
- * ones (the database's numbers made up); the third-party devtools aren't
- * installed here, so each window says what it would hold
+ * with four of the devtools the "without" picture scatters over the page,
+ * each a ToolbeltTool. Performance and the flags are the real
+ * ones; the third-party devtools aren't installed here, so each window says
+ * what it would hold
  */
 
 const DEVTOOLS = [
@@ -45,20 +42,6 @@ const DEVTOOLS = [
     icon: <ReactQueryLogo />,
     panel: "<ReactQueryDevtoolsPanel />",
     from: "@tanstack/react-query-devtools",
-  },
-  {
-    id: "router",
-    label: "Router",
-    icon: <TanStackLogo />,
-    panel: "<TanStackRouterDevtoolsPanel />",
-    from: "@tanstack/react-router-devtools",
-  },
-  {
-    id: "annotate",
-    label: "Annotate",
-    icon: <AgentationLogo />,
-    panel: "<Agentation />",
-    from: "agentation",
   },
   {
     id: "scan",
@@ -86,10 +69,13 @@ export function CompareToolbelt({
   defaultFrame,
 }: {
   storageKey?: string
-  /** The size the Viewport tool frames the page at until one is picked */
+  /**
+   * Adds the Viewport tool, framing the page at this size until one is
+   * picked. Left out, the bar holds just its four devtools
+   */
   defaultFrame?: ViewportFrame | null
 }) {
-  const [query, router, annotate, scan] = DEVTOOLS
+  const [query, scan] = DEVTOOLS
   const tool = (devtool: (typeof DEVTOOLS)[number]) => (
     <ToolbeltTool
       key={devtool.id}
@@ -116,19 +102,13 @@ export function CompareToolbelt({
           <ToolbeltReadout tool="performance" label="Performance">
             <PerformanceReadout />
           </ToolbeltReadout>
-          <ToolbeltReadout tool="flags" label="Feature flags">
-            <FeatureFlagsReadout />
-          </ToolbeltReadout>
         </ToolbeltReadouts>
 
         <ToolbeltTools>
           {tool(query)}
-          {tool(router)}
           <FeatureFlagsTool />
-          <DatabaseTool />
-          {tool(annotate)}
           {tool(scan)}
-          <ViewportTool defaultFrame={defaultFrame} />
+          {defaultFrame && <ViewportTool defaultFrame={defaultFrame} />}
           <PerformanceTool />
           <ToolbeltSeparator />
           <ToolbeltSettings />

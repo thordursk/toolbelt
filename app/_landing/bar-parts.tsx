@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils"
 /** The parts a bar is composed from, in the order the diagram shows them */
 export const BAR_PARTS = [
   { name: "Grip", note: "Drag to any edge" },
-  { name: "Readouts", note: "Live values, click to open" },
-  { name: "Tools", note: "A button per tool" },
-  { name: "Settings", note: "Position, readouts, order" },
+  { name: "Readouts", note: "Live metrics at a glance" },
+  { name: "Tools", note: "Easy access to tools" },
+  { name: "Settings", note: "Configure anything" },
 ]
 
 /**
