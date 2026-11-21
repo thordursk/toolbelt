@@ -1250,13 +1250,30 @@ function TokensTab({
   )
 }
 
+type InspectProps = {
+  /**
+   * Whether the page is being inspected, when something outside the panel
+   * owns it, as the tool does, so inspecting goes on once its window closes.
+   * Without it, the panel inspects for as long as it's open
+   */
+  inspecting?: boolean
+  onInspectingChange?: (inspecting: boolean) => void
+}
+
 /**
  * The tokens, by kind, under a light and dark switch, and a way to inspect
  * an element on the page for the tokens it uses
  */
-function DesignTokensPanel(props: ModeProps) {
+function DesignTokensPanel({
+  inspecting: ownerInspecting,
+  onInspectingChange,
+  ...props
+}: ModeProps & InspectProps) {
   const [mode, setMode] = useMode(props)
-  const [inspecting, setInspecting] = React.useState(false)
+  const [ownInspecting, setOwnInspecting] = React.useState(false)
+  const owned = ownerInspecting === undefined
+  const inspecting = ownerInspecting ?? ownInspecting
+  const setInspecting = onInspectingChange ?? setOwnInspecting
   return (
     <Tabs defaultValue="colors" className="min-h-0 flex-1 gap-0">
       {/* The list fills the header, so the active tab's line sits on its border */}
@@ -1311,7 +1328,7 @@ function DesignTokensPanel(props: ModeProps) {
         </div>
       </div>
       {/* Keyed on the mode too, so the tokens are read again */}
-      {inspecting && (
+      {owned && inspecting && (
         <ElementInspector
           key={`inspect-${mode}`}
           onStop={() => setInspecting(false)}
@@ -1342,7 +1359,8 @@ function DesignTokensReadout(props: ModeProps) {
 /**
  * The Design tokens tool for the toolbelt's bar. Pass `mode` and
  * `onModeChange` if a theme library owns the mode, such as next-themes'
- * `resolvedTheme` and `setTheme`
+ * `resolvedTheme` and `setTheme`. Inspecting goes on once its window
+ * closes, with a dot on its button, until Escape or the toggle stops it
  */
 function DesignTokensTool({
   id = "tokens",
@@ -1357,17 +1375,31 @@ function DesignTokensTool({
   /** In a draggable window, or a popover off its button */
   display?: ToolDisplay
 }) {
+  const [mode] = useMode(modeProps)
+  const [inspecting, setInspecting] = React.useState(false)
   return (
-    <ToolbeltTool
-      id={id}
-      label={label}
-      icon={icon}
-      display={display}
-      width={440}
-      height={520}
-    >
-      <DesignTokensPanel {...modeProps} />
-    </ToolbeltTool>
+    <>
+      <ToolbeltTool
+        id={id}
+        label={label}
+        icon={icon}
+        display={display}
+        width={440}
+        height={520}
+        active={inspecting}
+      >
+        <DesignTokensPanel
+          {...modeProps}
+          inspecting={inspecting}
+          onInspectingChange={setInspecting}
+        />
+      </ToolbeltTool>
+      {/* Outside the window, so it goes on once the window closes; keyed on
+          the mode, so the tokens are read again */}
+      {inspecting && (
+        <ElementInspector key={mode} onStop={() => setInspecting(false)} />
+      )}
+    </>
   )
 }
 
