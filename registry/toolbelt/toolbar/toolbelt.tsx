@@ -1998,12 +1998,28 @@ function ToolbeltWindow({
   // While dragging, the live position; saved once the drag ends
   const [dragged, setDragged] = React.useState<Position | null>(null)
   const grab = React.useRef<Position | null>(null)
+  const windowRef = React.useRef<HTMLDivElement>(null)
+  // The window as resized from its corner, not as it opened, so it's kept
+  // in the page, and dragged right up to its edges, at the size it is
+  const [size, setSize] = React.useState<Size>({ width, height })
+  React.useLayoutEffect(() => {
+    const element = windowRef.current
+    if (!element) return
+    const observer = new ResizeObserver(() => {
+      const next = { width: element.offsetWidth, height: element.offsetHeight }
+      setSize((previous) =>
+        previous.width === next.width && previous.height === next.height
+          ? previous
+          : next
+      )
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   // Also re-renders on resize, so the position is clamped to the new size
   const space = useToolbeltSpace()
   const unclamped = dragged ?? saved ?? defaultPosition
-  const position = space
-    ? clamp(unclamped, { width, height }, space)
-    : unclamped
+  const position = space ? clamp(unclamped, size, space) : unclamped
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as Element).closest("button")) return
@@ -2013,15 +2029,10 @@ function ToolbeltWindow({
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!grab.current || !space) return
-    const windowElement = e.currentTarget.parentElement
     setDragged(
       clamp(
         { x: e.clientX - grab.current.x, y: e.clientY - grab.current.y },
-        // The window as resized from its corner, not as it opened
-        {
-          width: windowElement?.offsetWidth ?? width,
-          height: windowElement?.offsetHeight ?? height,
-        },
+        size,
         space
       )
     )
@@ -2036,6 +2047,7 @@ function ToolbeltWindow({
 
   return (
     <div
+      ref={windowRef}
       role="dialog"
       aria-label={title}
       data-slot="toolbelt-window"
