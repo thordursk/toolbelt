@@ -1,10 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { ActivityIcon, RotateCcwIcon } from "lucide-react"
+import { ActivityIcon, ChevronRightIcon, RotateCcwIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import {
   rate,
   rateFps,
@@ -321,11 +326,12 @@ const SLOW_EVENTS_SHOWN = 3
 
 /**
  * The slowest interactions, React commits and long tasks, in one list,
- * slowest first: what each was, and how long it took
+ * slowest first: what each was, and how long it took. Closed until opened,
+ * with how many there are beside its title
  */
 function SlowEvents() {
   const { slowInteractions, slowCommits, recentLongTasks } = usePerfSnapshot()
-  const events = [
+  const all = [
     ...slowInteractions.map((interaction) => ({
       key: `interaction-${interaction.id}`,
       what: interaction.name,
@@ -347,14 +353,21 @@ function SlowEvents() {
       duration: task.duration,
       rating: rateLongTask(task.duration),
     })),
-  ]
-    .sort((a, b) => b.duration - a.duration)
-    .slice(0, SLOW_EVENTS_SHOWN)
+  ].sort((a, b) => b.duration - a.duration)
+  const events = all.slice(0, SLOW_EVENTS_SHOWN)
 
   return (
-    <section className="flex flex-col">
+    <Collapsible className="flex flex-col">
       <h3 className="flex h-7 items-center gap-1.5 text-xs font-medium">
-        Slow events
+        <CollapsibleTrigger className="group/trigger -ml-0.5 flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
+          <ChevronRightIcon className="size-3.5 text-muted-foreground transition-transform group-data-panel-open/trigger:rotate-90 motion-reduce:transition-none" />
+          Slow events
+          {all.length > 0 && (
+            <span className="font-normal text-muted-foreground tabular-nums">
+              {all.length}
+            </span>
+          )}
+        </CollapsibleTrigger>
         <ToolbeltInfo>
           <p>
             Interactions and React commits over 16 ms, and tasks over 50 ms,
@@ -363,27 +376,31 @@ function SlowEvents() {
           </p>
         </ToolbeltInfo>
       </h3>
-      {events.length ? (
-        events.map((event) => (
-          <div
-            key={event.key}
-            className="flex h-7 min-w-0 items-center gap-3 text-xs"
-          >
-            <span className="shrink-0 text-muted-foreground">{event.what}</span>
-            <span className="min-w-0 truncate text-muted-foreground/70">
-              {event.detail}
-            </span>
-            <span className="ml-auto shrink-0 text-foreground">
-              <Rated rating={event.rating}>{ms(event.duration)}</Rated>
-            </span>
-          </div>
-        ))
-      ) : (
-        <p className="flex h-7 items-center text-xs text-muted-foreground/70">
-          None yet
-        </p>
-      )}
-    </section>
+      <CollapsibleContent>
+        {events.length ? (
+          events.map((event) => (
+            <div
+              key={event.key}
+              className="flex h-7 min-w-0 items-center gap-3 text-xs"
+            >
+              <span className="shrink-0 text-muted-foreground">
+                {event.what}
+              </span>
+              <span className="min-w-0 truncate text-muted-foreground/70">
+                {event.detail}
+              </span>
+              <span className="ml-auto shrink-0 text-foreground">
+                <Rated rating={event.rating}>{ms(event.duration)}</Rated>
+              </span>
+            </div>
+          ))
+        ) : (
+          <p className="flex h-7 items-center text-xs text-muted-foreground/70">
+            None yet
+          </p>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
@@ -519,7 +536,7 @@ function PerformanceTool({
       icon={icon}
       display={display}
       width={320}
-      height={488}
+      height={408}
     >
       <PerformancePanel />
     </ToolbeltTool>
