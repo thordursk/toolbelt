@@ -169,7 +169,7 @@ function Metric({
   tip?: string
 }) {
   return (
-    <div className="flex h-8 min-w-0 items-center gap-3 border-t text-xs">
+    <div className="flex h-7 min-w-0 items-center gap-3 text-xs">
       {tip ? (
         <ToolbeltTip content={tip} delay={400}>
           <span className="shrink-0 text-muted-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2">
