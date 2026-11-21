@@ -121,7 +121,7 @@
       "name": "performance",
       "type": "registry:component",
       "title": "Performance tool",
-      "description": "How the page is running, live: the frame rate and a chart of its last minute, blocking time, React commits, Web Vitals and the JS heap; with a readout for the bar.",
+      "description": "How the page is running, live: the frame rate and a chart of its last minute, blocking time, React commits, Web Vitals, memory and DOM size, and the slowest interactions, commits and long tasks; with a readout for the bar.",
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@toolbelt/toolbelt", "button"],
       "files": [

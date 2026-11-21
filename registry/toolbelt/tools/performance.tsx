@@ -22,8 +22,9 @@ import {
 
 /**
  * The Performance tool: how the page is running, live. The frame rate and a
- * chart of its last minute, then blocking time, React commits, Web Vitals
- * and the JS heap. Measured in your browser on your
+ * chart of its last minute, then blocking time, React commits, Web Vitals,
+ * the JS heap and DOM size, and the slowest interactions, commits and long
+ * tasks. Measured in your browser on your
  * machine, so compare changes against each other rather than reading the
  * numbers as your users' experience.
  */
@@ -54,6 +55,8 @@ const worst = (...ratings: Rating[]) =>
 
 const ms = (value: number) => `${Math.round(value)} ms`
 const seconds = (value: number) => `${(value / 1000).toFixed(2)} s`
+const ago = (at: number) =>
+  `${Math.max(0, Math.round((performance.now() - at) / 1000))}s ago`
 
 const rateHeap = ({ usedMb, limitMb }: { usedMb: number; limitMb: number }) =>
   rate(usedMb / limitMb, THRESHOLDS.heap)
@@ -309,13 +312,96 @@ function FrameRateChart({
   )
 }
 
+// Every long task is over 50 ms, so none is good; past 200 ms it's poor
+const rateLongTask = (duration: number): Rating =>
+  duration >= 200 ? "poor" : "needs-improvement"
+
+/** How many slow events the panel lists */
+const SLOW_EVENTS_SHOWN = 3
+
+/**
+ * The slowest interactions, React commits and long tasks, in one list,
+ * slowest first: what each was, and how long it took
+ */
+function SlowEvents() {
+  const { slowInteractions, slowCommits, recentLongTasks } = usePerfSnapshot()
+  const events = [
+    ...slowInteractions.map((interaction) => ({
+      key: `interaction-${interaction.id}`,
+      what: interaction.name,
+      detail: interaction.target,
+      duration: interaction.duration,
+      rating: rate(interaction.duration, THRESHOLDS.inp),
+    })),
+    ...slowCommits.map((commit) => ({
+      key: `commit-${commit.at}`,
+      what: "React commit",
+      detail: ago(commit.at),
+      duration: commit.duration,
+      rating: rate(commit.duration, THRESHOLDS.commit),
+    })),
+    ...recentLongTasks.map((task) => ({
+      key: `task-${task.at}`,
+      what: "Long task",
+      detail: ago(task.at),
+      duration: task.duration,
+      rating: rateLongTask(task.duration),
+    })),
+  ]
+    .sort((a, b) => b.duration - a.duration)
+    .slice(0, SLOW_EVENTS_SHOWN)
+
+  return (
+    <section className="flex flex-col">
+      <h3 className="flex h-7 items-center gap-1.5 text-xs font-medium">
+        Slow events
+        <ToolbeltInfo>
+          <p>
+            Interactions and React commits over 16 ms, and tasks over 50 ms,
+            slowest first. To see which components rendered in a commit, record
+            the same action in the React DevTools profiler.
+          </p>
+        </ToolbeltInfo>
+      </h3>
+      {events.length ? (
+        events.map((event) => (
+          <div
+            key={event.key}
+            className="flex h-7 min-w-0 items-center gap-3 text-xs"
+          >
+            <span className="shrink-0 text-muted-foreground">{event.what}</span>
+            <span className="min-w-0 truncate text-muted-foreground/70">
+              {event.detail}
+            </span>
+            <span className="ml-auto shrink-0 text-foreground">
+              <Rated rating={event.rating}>{ms(event.duration)}</Rated>
+            </span>
+          </div>
+        ))
+      ) : (
+        <p className="flex h-7 items-center text-xs text-muted-foreground/70">
+          None yet
+        </p>
+      )}
+    </section>
+  )
+}
+
 /**
  * How the page is running, on one screen: the frame rate now and over the
  * last minute, then the few measurements worth watching while you work
  */
 function PerformancePanel() {
-  const { fps, minFps, fpsHistory, longTasks, heap, commits, vitals } =
-    usePerfSnapshot()
+  const {
+    fps,
+    minFps,
+    fpsHistory,
+    longTasks,
+    heap,
+    domNodes,
+    commits,
+    vitals,
+  } = usePerfSnapshot()
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -400,7 +486,15 @@ function PerformancePanel() {
             tip="Memory the page's JavaScript is using. Chromium only"
           />
         )}
+        <Metric
+          label="DOM nodes"
+          value={domNodes.toLocaleString()}
+          rating={rate(domNodes, THRESHOLDS.domNodes)}
+          tip="Elements on the page, less the toolbelt's own"
+        />
       </div>
+
+      <SlowEvents />
     </div>
   )
 }
@@ -425,7 +519,7 @@ function PerformanceTool({
       icon={icon}
       display={display}
       width={320}
-      height={336}
+      height={488}
     >
       <PerformancePanel />
     </ToolbeltTool>
