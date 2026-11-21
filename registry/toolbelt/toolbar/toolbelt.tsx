@@ -107,6 +107,9 @@ const DOCK_SHAPE =
 /** Space between a window and the bar or the page's edge */
 const WINDOW_GAP = 8
 
+/** The corner of a window, in px, where a press is on its resize handle */
+const RESIZE_HANDLE = 16
+
 /** How long a control is hovered before the first tooltip shows */
 const TOOLTIP_DELAY_MS = 400
 
@@ -2002,6 +2005,26 @@ function ToolbeltWindow({
   // The window as resized from its corner, not as it opened, so it's kept
   // in the page, and dragged right up to its edges, at the size it is
   const [size, setSize] = React.useState<Size>({ width, height })
+  // Pressed on the resize handle, so the size shows until the press ends.
+  // The handle is the browser's, which says nothing of a resize starting or
+  // ending, so a press in its corner starts one; the release ends it, or the
+  // pointer moving with no button down, should the release go unreported
+  const [resizing, setResizing] = React.useState(false)
+  React.useEffect(() => {
+    if (!resizing) return
+    const end = (e: PointerEvent) => {
+      if (e.type === "pointermove" && e.buttons) return
+      setResizing(false)
+    }
+    window.addEventListener("pointerup", end, true)
+    window.addEventListener("pointercancel", end, true)
+    window.addEventListener("pointermove", end, true)
+    return () => {
+      window.removeEventListener("pointerup", end, true)
+      window.removeEventListener("pointercancel", end, true)
+      window.removeEventListener("pointermove", end, true)
+    }
+  }, [resizing])
   React.useLayoutEffect(() => {
     const element = windowRef.current
     if (!element) return
@@ -2063,7 +2086,16 @@ function ToolbeltWindow({
       }}
       // Capture, so a click anywhere inside raises the window even when the
       // content it landed on stops the event from bubbling
-      onPointerDownCapture={onFocus}
+      onPointerDownCapture={(e) => {
+        onFocus?.()
+        const box = e.currentTarget.getBoundingClientRect()
+        if (
+          e.button === 0 &&
+          e.clientX > box.right - RESIZE_HANDLE &&
+          e.clientY > box.bottom - RESIZE_HANDLE
+        )
+          setResizing(true)
+      }}
       onFocusCapture={onFocus}
     >
       <div
@@ -2096,6 +2128,16 @@ function ToolbeltWindow({
       >
         {children}
       </div>
+      {/* The size while it's resized, beside the handle */}
+      {resizing && (
+        <span
+          aria-hidden="true"
+          data-slot="toolbelt-window-size"
+          className="pointer-events-none absolute right-5 bottom-1 rounded-sm border bg-background/90 px-1 font-mono text-[0.625rem] text-muted-foreground tabular-nums shadow-sm"
+        >
+          {size.width} × {size.height}
+        </span>
+      )}
     </div>
   )
 }
