@@ -104,6 +104,7 @@
       "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@toolbelt/toolbelt",
+        "collapsible",
         "field",
         "select",
         "tabs",

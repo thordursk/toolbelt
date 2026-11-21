@@ -4,6 +4,7 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import {
   CheckIcon,
+  ChevronRightIcon,
   CrosshairIcon,
   MoonIcon,
   SunIcon,
@@ -11,6 +12,11 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import { Field, FieldLabel } from "@/components/ui/field"
 import {
   Select,
@@ -439,6 +445,11 @@ function Colors() {
     `${storageKey}:tokens-copy-format`,
     "name"
   )
+  // The sections closed, remembered; each is open until it's closed
+  const [closed, setClosed] = usePersistedState<string[]>(
+    `${storageKey}:tokens-closed-groups`,
+    []
+  )
   const groups = readColorTokens()
   if (groups.length === 0) {
     return (
@@ -480,9 +491,26 @@ function Colors() {
         </Select>
       </Field>
       {groups.map(([group, tokens]) => (
-        <section key={group} className="flex flex-col gap-1">
+        <Collapsible
+          key={group}
+          open={!closed.includes(group)}
+          onOpenChange={(open) =>
+            setClosed((previous) =>
+              open
+                ? previous.filter((name) => name !== group)
+                : [...previous, group]
+            )
+          }
+          className="flex flex-col gap-1"
+        >
           <h3 className="flex items-center gap-1.5 text-xs font-medium">
-            {group}
+            <CollapsibleTrigger className="group/trigger -ml-0.5 flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
+              <ChevronRightIcon className="size-3.5 text-muted-foreground transition-transform group-data-panel-open/trigger:rotate-90 motion-reduce:transition-none" />
+              {group}
+              <span className="font-normal text-muted-foreground tabular-nums">
+                {tokens.length}
+              </span>
+            </CollapsibleTrigger>
             {group === OTHER && (
               <ToolbeltInfo>
                 <p>
@@ -497,12 +525,12 @@ function Colors() {
               </ToolbeltInfo>
             )}
           </h3>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1">
+          <CollapsibleContent className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1">
             {tokens.map((token) => (
               <ColorRow key={token.name} token={token} format={format} />
             ))}
-          </div>
-        </section>
+          </CollapsibleContent>
+        </Collapsible>
       ))}
     </div>
   )
