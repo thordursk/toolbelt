@@ -6,16 +6,6 @@ import { ActivityIcon, RotateCcwIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
   rate,
   rateFps,
   resetPerfMonitor,
@@ -31,9 +21,9 @@ import {
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
 /**
- * The Performance tool: how the page is running, live. Frame rate, blocking
- * time, memory and DOM size; React commits; Web Vitals; and the slowest
- * interactions, commits and long tasks. Measured in your browser on your
+ * The Performance tool: how the page is running, live. The frame rate and a
+ * chart of its last minute, then blocking time, React commits, Web Vitals
+ * and the JS heap. Measured in your browser on your
  * machine, so compare changes against each other rather than reading the
  * numbers as your users' experience.
  */
@@ -64,8 +54,6 @@ const worst = (...ratings: Rating[]) =>
 
 const ms = (value: number) => `${Math.round(value)} ms`
 const seconds = (value: number) => `${(value / 1000).toFixed(2)} s`
-const ago = (at: number) =>
-  `${Math.max(0, Math.round((performance.now() - at) / 1000))}s ago`
 
 const rateHeap = ({ usedMb, limitMb }: { usedMb: number; limitMb: number }) =>
   rate(usedMb / limitMb, THRESHOLDS.heap)
@@ -127,76 +115,31 @@ function PerformanceReadout() {
   )
 }
 
-function Section({
-  title,
-  info,
-  children,
-}: {
-  title: string
-  info?: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h3 className="flex items-center gap-1.5 text-xs font-medium">
-        {title}
-        {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
-      </h3>
-      {children}
-    </section>
-  )
-}
-
-function NoneYet({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-muted-foreground">{children}</p>
-}
-
 /**
- * A measurement as a row: its label, then its context and its value at the
- * end, where the values line up. `tip` explains the label on hover
+ * A measurement as a row: its label, and its value at the end. `tip` says
+ * what the label means, on hover
  */
 function Metric({
   label,
   value,
   rating = null,
-  hint,
   tip,
 }: {
   label: string
   value: React.ReactNode
   rating?: Rating | null
-  hint?: React.ReactNode
-  tip?: string
+  tip: string
 }) {
   return (
-    <div className="flex h-7 min-w-0 items-center gap-3 text-xs">
-      {tip ? (
-        <ToolbeltTip content={tip} delay={400}>
-          <span className="shrink-0 text-muted-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2">
-            {label}
-          </span>
-        </ToolbeltTip>
-      ) : (
-        <span className="shrink-0 text-muted-foreground">{label}</span>
-      )}
-      <span className="ml-auto min-w-0 truncate text-right text-muted-foreground/70">
-        {hint}
-      </span>
+    <div className="flex h-7 items-center justify-between gap-3 text-xs">
+      <ToolbeltTip content={tip} delay={400}>
+        <span className="cursor-help truncate text-muted-foreground">
+          {label}
+        </span>
+      </ToolbeltTip>
       <span className="shrink-0 text-foreground">
         <Rated rating={rating}>{value}</Rated>
       </span>
-    </div>
-  )
-}
-
-/**
- * Rows in as many columns as fit, so a label stays near its value rather
- * than across a wide window from it
- */
-function MetricGrid({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] gap-x-6">
-      {children}
     </div>
   )
 }
@@ -366,267 +309,29 @@ function FrameRateChart({
   )
 }
 
-function Overview() {
-  const {
-    fps,
-    minFps,
-    fpsHistory,
-    longTasks,
-    heap,
-    domNodes,
-    commits,
-    vitals,
-  } = usePerfSnapshot()
-
-  return (
-    <div className="flex flex-col gap-4">
-      <Section
-        title="Main thread"
-        info={<p>Lowest, peak and ranges cover the last minute.</p>}
-      >
-        <FrameRateChart samples={fpsHistory} />
-        <MetricGrid>
-          <Metric
-            label="Frame rate"
-            value={fps === null ? "–" : `${fps} fps`}
-            rating={fps === null ? null : rateFps(fps)}
-            hint={minFps === null ? undefined : `lowest ${minFps} fps`}
-          />
-          <Metric
-            label="Blocking time, 10 s"
-            value={ms(longTasks.blockingTime)}
-            rating={rate(longTasks.blockingTime, THRESHOLDS.blockingTime)}
-            hint={`${longTasks.count} long ${longTasks.count === 1 ? "task" : "tasks"}`}
-            tip="Time long tasks kept the main thread from responding, past their first 50 ms each"
-          />
-          <Metric
-            label="JS heap"
-            value={heap ? `${Math.round(heap.usedMb)} MB` : "n/a"}
-            rating={heap ? rateHeap(heap) : null}
-            hint={
-              heap
-                ? `${Math.round(heap.minMb)} to ${Math.round(heap.maxMb)} MB`
-                : "Chromium only"
-            }
-          />
-          <Metric
-            label="DOM nodes"
-            value={domNodes.toLocaleString()}
-            rating={rate(domNodes, THRESHOLDS.domNodes)}
-            tip="Elements on the page, less the toolbelt's own"
-          />
-        </MetricGrid>
-      </Section>
-
-      <Section
-        title="React"
-        info={
-          <>
-            <p>
-              Commits are React applying a render to the page. While nothing
-              changes on screen they should drop to 0 a second.
-            </p>
-            <p>
-              The toolbelt renders in the same tree, so using it counts too.
-            </p>
-          </>
-        }
-      >
-        {commits.available ? (
-          <MetricGrid>
-            <Metric
-              label="Commits per second"
-              value={commits.perSecond}
-              rating={rate(commits.perSecond, THRESHOLDS.commitRate)}
-              hint={`peak ${commits.maxPerSecond}`}
-            />
-            <Metric
-              label="Slowest commit"
-              value={commits.slowest === null ? "–" : ms(commits.slowest)}
-              rating={
-                commits.slowest === null
-                  ? null
-                  : rate(commits.slowest, THRESHOLDS.commit)
-              }
-              hint={`${commits.total.toLocaleString()} in total`}
-            />
-          </MetricGrid>
-        ) : (
-          <NoneYet>
-            No React DevTools hook on this page. It&apos;s there in development,
-            or with the React DevTools extension.
-          </NoneYet>
-        )}
-      </Section>
-
-      <Section title="Web Vitals">
-        <MetricGrid>
-          <Metric
-            label="LCP"
-            value={vitals.lcp === null ? "–" : seconds(vitals.lcp)}
-            rating={
-              vitals.lcp === null ? null : rate(vitals.lcp, THRESHOLDS.lcp)
-            }
-            tip="Largest Contentful Paint: the largest paint on load"
-          />
-          <Metric
-            label="INP"
-            value={vitals.inp ? ms(vitals.inp.duration) : "–"}
-            rating={
-              vitals.inp ? rate(vitals.inp.duration, THRESHOLDS.inp) : null
-            }
-            hint={
-              vitals.inp
-                ? vitals.inp.target
-                : `${vitals.interactions} interactions`
-            }
-            tip="Interaction to Next Paint: the slowest response to input"
-          />
-          <Metric
-            label="CLS"
-            value={vitals.cls.toFixed(3)}
-            rating={rate(vitals.cls, THRESHOLDS.cls)}
-            tip="Cumulative Layout Shift: the worst burst of shifts"
-          />
-        </MetricGrid>
-      </Section>
-    </div>
-  )
-}
-
-/** A compact table: the first column reads as text, the rest as numbers */
-function EventTable({
-  head,
-  children,
-}: {
-  head: string[]
-  children: React.ReactNode
-}) {
-  return (
-    <Table className="text-xs">
-      <TableHeader>
-        <TableRow>
-          {head.map((cell, index) => (
-            <TableHead
-              key={cell}
-              className={cn("h-7 text-[0.625rem]", index > 0 && "text-right")}
-            >
-              {cell}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody className="font-mono tabular-nums">{children}</TableBody>
-    </Table>
-  )
-}
-
-function NumberCell({ children }: { children: React.ReactNode }) {
-  return <TableCell className="py-1 text-right">{children}</TableCell>
-}
-
-function SlowEvents() {
-  const { slowInteractions, slowCommits, recentLongTasks, commits } =
+/**
+ * How the page is running, on one screen: the frame rate now and over the
+ * last minute, then the few measurements worth watching while you work
+ */
+function PerformancePanel() {
+  const { fps, minFps, fpsHistory, longTasks, heap, commits, vitals } =
     usePerfSnapshot()
 
   return (
-    <div className="flex flex-col gap-4">
-      <Section title="Slowest interactions">
-        {slowInteractions.length ? (
-          <EventTable head={["Target", "Event", "Page", "Duration"]}>
-            {slowInteractions.map((interaction) => (
-              <TableRow key={interaction.id}>
-                <TableCell className="max-w-40 truncate py-1 font-sans">
-                  {interaction.target}
-                </TableCell>
-                <NumberCell>{interaction.name}</NumberCell>
-                <NumberCell>{interaction.page}</NumberCell>
-                <NumberCell>
-                  <Rated rating={rate(interaction.duration, THRESHOLDS.inp)}>
-                    {ms(interaction.duration)}
-                  </Rated>
-                </NumberCell>
-              </TableRow>
-            ))}
-          </EventTable>
-        ) : (
-          <NoneYet>None over 16 ms yet.</NoneYet>
+    <div className="flex flex-col gap-3 p-3">
+      <div className="flex items-center gap-2">
+        <span className="text-lg font-medium">
+          <Rated rating={fps === null ? null : rateFps(fps)}>
+            {fps ?? "–"}
+            <span className="text-xs font-normal text-muted-foreground">
+              fps
+            </span>
+          </Rated>
+        </span>
+        {minFps !== null && (
+          <span className="text-xs text-muted-foreground">lowest {minFps}</span>
         )}
-      </Section>
-
-      {commits.available && (
-        <Section
-          title="Slow React commits"
-          info={
-            <p>
-              To see which components rendered, record the same action in the
-              React DevTools profiler.
-            </p>
-          }
-        >
-          {slowCommits.length ? (
-            <EventTable head={["When", "Page", "Duration"]}>
-              {slowCommits.map((commit) => (
-                <TableRow key={commit.at}>
-                  <TableCell className="py-1">{ago(commit.at)}</TableCell>
-                  <NumberCell>{commit.page}</NumberCell>
-                  <NumberCell>
-                    <Rated rating={rate(commit.duration, THRESHOLDS.commit)}>
-                      {ms(commit.duration)}
-                    </Rated>
-                  </NumberCell>
-                </TableRow>
-              ))}
-            </EventTable>
-          ) : (
-            <NoneYet>None over 16 ms yet.</NoneYet>
-          )}
-        </Section>
-      )}
-
-      <Section title="Recent long tasks">
-        {recentLongTasks.length ? (
-          <EventTable head={["When", "Page", "Duration"]}>
-            {recentLongTasks.map((task) => (
-              <TableRow key={task.at}>
-                <TableCell className="py-1">{ago(task.at)}</TableCell>
-                <NumberCell>{task.page}</NumberCell>
-                <NumberCell>
-                  <Rated
-                    rating={task.duration >= 200 ? "poor" : "needs-improvement"}
-                  >
-                    {ms(task.duration)}
-                  </Rated>
-                </NumberCell>
-              </TableRow>
-            ))}
-          </EventTable>
-        ) : (
-          <NoneYet>None yet.</NoneYet>
-        )}
-      </Section>
-    </div>
-  )
-}
-
-/**
- * The measurements in two tabs, with a reset. The tabs stay put and each
- * tab's body scrolls on its own
- */
-function PerformancePanel() {
-  return (
-    <Tabs defaultValue="overview" className="min-h-0 flex-1 gap-0">
-      {/* The list fills the header, so the active tab's line sits on its border */}
-      <div className="@container/header flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
-        <TabsList variant="line" className="h-full!">
-          <TabsTrigger value="overview" className="text-xs">
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="events" className="text-xs">
-            Slow events
-          </TabsTrigger>
-        </TabsList>
-        <div className="flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1">
           <ToolbeltInfo>
             <p>
               Measured in this browser on this machine, which is likely faster
@@ -634,40 +339,69 @@ function PerformancePanel() {
               other here.
             </p>
             <p>
-              The page around the Viewport tool&apos;s frame is measured, not
-              the framed page.
+              The chart and the lowest frame rate cover the last minute. The
+              page around the Viewport tool&apos;s frame is measured, not the
+              framed page.
             </p>
           </ToolbeltInfo>
           <ToolbeltTip content="Clear everything measured so far">
-            {/* Just the icon in the narrowest window, where the label
-                would push past its edge */}
             <Button
               variant="ghost"
-              size="xs"
+              size="icon-xs"
+              aria-label="Reset"
               onClick={resetPerfMonitor}
-              className="@max-[16rem]/header:px-1.5"
             >
-              <RotateCcwIcon data-icon="inline-start" />
-              <span className="@max-[16rem]/header:sr-only">Reset</span>
+              <RotateCcwIcon />
             </Button>
           </ToolbeltTip>
         </div>
       </div>
-      <TabsContent value="overview" className="flex min-h-0 flex-col">
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="p-3">
-            <Overview />
-          </div>
-        </ScrollArea>
-      </TabsContent>
-      <TabsContent value="events" className="flex min-h-0 flex-col">
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="p-3">
-            <SlowEvents />
-          </div>
-        </ScrollArea>
-      </TabsContent>
-    </Tabs>
+
+      <FrameRateChart samples={fpsHistory} />
+
+      <div className="flex flex-col">
+        <Metric
+          label="Blocking time"
+          value={ms(longTasks.blockingTime)}
+          rating={rate(longTasks.blockingTime, THRESHOLDS.blockingTime)}
+          tip="How long tasks kept the main thread from responding in the last 10 s, past their first 50 ms each"
+        />
+        {commits.available && (
+          <Metric
+            label="React commits"
+            value={`${commits.perSecond}/s`}
+            rating={rate(commits.perSecond, THRESHOLDS.commitRate)}
+            tip="React applying a render to the page. While nothing changes on screen it should drop to 0. Using the toolbelt counts too"
+          />
+        )}
+        <Metric
+          label="INP"
+          value={vitals.inp ? ms(vitals.inp.duration) : "–"}
+          rating={vitals.inp ? rate(vitals.inp.duration, THRESHOLDS.inp) : null}
+          tip="Interaction to Next Paint: the slowest response to input"
+        />
+        <Metric
+          label="LCP"
+          value={vitals.lcp === null ? "–" : seconds(vitals.lcp)}
+          rating={vitals.lcp === null ? null : rate(vitals.lcp, THRESHOLDS.lcp)}
+          tip="Largest Contentful Paint: the largest paint on load"
+        />
+        <Metric
+          label="CLS"
+          value={vitals.cls.toFixed(3)}
+          rating={rate(vitals.cls, THRESHOLDS.cls)}
+          tip="Cumulative Layout Shift: the worst burst of shifts"
+        />
+        {heap && (
+          <Metric
+            label="JS heap"
+            value={`${Math.round(heap.usedMb)} MB`}
+            rating={rateHeap(heap)}
+            tip="Memory the page's JavaScript is using. Chromium only"
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -690,8 +424,8 @@ function PerformanceTool({
       label={label}
       icon={icon}
       display={display}
-      width={520}
-      height={480}
+      width={320}
+      height={336}
     >
       <PerformancePanel />
     </ToolbeltTool>
