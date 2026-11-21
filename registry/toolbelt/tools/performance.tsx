@@ -189,10 +189,13 @@ function Metric({
   )
 }
 
-/** Rows, in two columns where the window is wide enough for them */
+/**
+ * Rows in as many columns as fit, so a label stays near its value rather
+ * than across a wide window from it
+ */
 function MetricGrid({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-x-6">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] gap-x-6">
       {children}
     </div>
   )
@@ -435,7 +438,7 @@ function Overview() {
               label="Commits per second"
               value={commits.perSecond}
               rating={rate(commits.perSecond, THRESHOLDS.commitRate)}
-              hint={`peak ${commits.maxPerSecond} per second`}
+              hint={`peak ${commits.maxPerSecond}`}
             />
             <Metric
               label="Slowest commit"
@@ -445,7 +448,7 @@ function Overview() {
                   ? null
                   : rate(commits.slowest, THRESHOLDS.commit)
               }
-              hint={`${commits.total.toLocaleString()} commits in total`}
+              hint={`${commits.total.toLocaleString()} in total`}
             />
           </MetricGrid>
         ) : (
@@ -614,7 +617,7 @@ function PerformancePanel() {
   return (
     <Tabs defaultValue="overview" className="min-h-0 flex-1 gap-0">
       {/* The list fills the header, so the active tab's line sits on its border */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
+      <div className="@container/header flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
         <TabsList variant="line" className="h-full!">
           <TabsTrigger value="overview" className="text-xs">
             Overview
@@ -636,9 +639,16 @@ function PerformancePanel() {
             </p>
           </ToolbeltInfo>
           <ToolbeltTip content="Clear everything measured so far">
-            <Button variant="ghost" size="xs" onClick={resetPerfMonitor}>
+            {/* Just the icon in the narrowest window, where the label
+                would push past its edge */}
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={resetPerfMonitor}
+              className="@max-[16rem]/header:px-1.5"
+            >
               <RotateCcwIcon data-icon="inline-start" />
-              Reset
+              <span className="@max-[16rem]/header:sr-only">Reset</span>
             </Button>
           </ToolbeltTip>
         </div>
