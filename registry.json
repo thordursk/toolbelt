@@ -22,15 +22,18 @@
       "files": [
         {
           "path": "registry/toolbelt/toolbar/toolbelt.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/toolbelt/toolbelt.tsx"
         },
         {
           "path": "registry/toolbelt/hooks/use-persisted-state.ts",
-          "type": "registry:hook"
+          "type": "registry:hook",
+          "target": "@components/toolbelt/hooks/use-persisted-state.ts"
         },
         {
           "path": "registry/toolbelt/hooks/use-window-size.ts",
-          "type": "registry:hook"
+          "type": "registry:hook",
+          "target": "@components/toolbelt/hooks/use-window-size.ts"
         }
       ]
     },
@@ -52,7 +55,8 @@
       "files": [
         {
           "path": "registry/toolbelt/toolbar/toolbelt-settings.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/toolbelt/toolbelt-settings.tsx"
         }
       ]
     },
@@ -151,7 +155,8 @@
       "files": [
         {
           "path": "registry/toolbelt/tools/viewport.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/toolbelt/tools/viewport.tsx"
         }
       ]
     },
@@ -170,7 +175,8 @@
       "files": [
         {
           "path": "registry/toolbelt/tools/screenshot.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/toolbelt/tools/screenshot.tsx"
         }
       ]
     },
@@ -192,7 +198,8 @@
       "files": [
         {
           "path": "registry/toolbelt/tools/design-tokens.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/toolbelt/tools/design-tokens.tsx"
         }
       ]
     },
@@ -205,11 +212,13 @@
       "files": [
         {
           "path": "registry/toolbelt/tools/performance.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/toolbelt/tools/performance.tsx"
         },
         {
           "path": "registry/toolbelt/lib/perf-monitor.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@components/toolbelt/lib/perf-monitor.ts"
         }
       ]
     }

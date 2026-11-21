@@ -40,7 +40,7 @@ const YOUR_TOOL = `"use client"
 
 import { FlagIcon } from "lucide-react"
 
-import { ToolbeltTool } from "@/components/toolbelt"
+import { ToolbeltTool } from "@/components/toolbelt/toolbelt"
 
 export function FeatureFlagsTool() {
   return (

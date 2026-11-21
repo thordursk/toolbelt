@@ -18,8 +18,8 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
    - Which devtools you found to move into the bar, each with where it's rendered, or that you found none
    - Theme: the app's (default), or the toolbelt's own (shadcn's default, light and dark)
 4. Add to components.json: "registries": { "@toolbelt": "${REGISTRY_URL}" }
-5. With the project's package manager, run shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings and the tools I picked: @toolbelt/performance @toolbelt/viewport @toolbelt/screenshot @toolbelt/design-tokens. For its own theme, add @toolbelt/toolbelt-theme too.
-6. Create a client component, DevToolbelt, beside the installed toolbelt.tsx, taking exports and import paths from the installed files. Leave out the tools I didn't pick and their readouts:
+5. With the project's package manager, run shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings and the tools I picked: @toolbelt/performance @toolbelt/viewport @toolbelt/screenshot @toolbelt/design-tokens. For its own theme, add @toolbelt/toolbelt-theme too. Keep the project's shadcn components: answer no to every overwrite prompt (e.g. pipe \`yes n |\` into the command), never pass --overwrite. It all lands in toolbelt/ in the components folder.
+6. Create a client component, DevToolbelt, in that toolbelt/ folder, taking exports and import paths from the installed files. Leave out the tools I didn't pick and their readouts:
 <Toolbelt><ToolbeltBar>
   <ToolbeltReadouts>
     <ToolbeltReadout tool="performance" label="Performance"><PerformanceReadout /></ToolbeltReadout>
@@ -32,11 +32,11 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
 </ToolbeltBar></Toolbelt>
    With next-themes, give DesignTokensTool mode={resolvedTheme} onModeChange={setTheme}.
 7. Render it last in the root layout's <body>, in development only: {process.env.NODE_ENV === "development" && <DevToolbelt />}
-8. For each devtool I picked, render its embeddable panel in a tool and remove its floating version, e.g. <ToolbeltTool id="query" label="Query" icon={<DatabaseIcon />}><ReactQueryDevtoolsPanel /></ToolbeltTool>. Leave the others.
+8. For each devtool I picked, render its embeddable panel in a tool in toolbelt/tools/ and remove its floating version, e.g. <ToolbeltTool id="query" label="Query" icon={<DatabaseIcon />}><ReactQueryDevtoolsPanel /></ToolbeltTool>. Leave the others.
 9. Suggest a few tools for this app, a line each: feature flags, the user or their role, mock data, the API it talks to, locale… Build none until I pick.
 10. Run the typecheck and lint, then tell me what you installed, moved and suggest.
 
-Building a tool: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. Use text-xs, shadcn components, the project's icon library (iconLibrary in components.json) and its theme tokens, never fixed colours, radii or fonts.`
+Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. Use text-xs, shadcn components, the project's icon library (iconLibrary in components.json) and its theme tokens, never fixed colours, radii or fonts.`
 
 /** The prompt's first line, to show where there's room for only one */
 export const SETUP_PROMPT_TITLE = SETUP_PROMPT.split("\n")[0].split(":")[0]

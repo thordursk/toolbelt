@@ -32,7 +32,11 @@ pnpm dlx shadcn@latest add @toolbelt/toolbelt-theme
 
 It adds shadcn's tokens to your CSS, set on the toolbelt's UI only (`[data-toolbelt-ui]`), so your app's styles are untouched. Remove that block to go back to your theme, or change it to give the toolbelt a look of its own. Components you've restyled in `components/ui` stay restyled either way, since the toolbelt is built from them.
 
-The toolbar lands in `components/toolbelt.tsx`, each tool beside it, and their hooks in `hooks/`. Render it in development only, in your root layout:
+Everything lands in a folder of its own, `toolbelt/` in your components folder (`components/toolbelt/` or `src/components/toolbelt/`, as your `components` alias says): the bar and its settings, `tools/`, and the hooks and helpers they use in `hooks/` and `lib/`. Your own tools belong in `tools/` too.
+
+The toolbelt is built from your shadcn components, and uses the ones you have. When `shadcn add` asks to overwrite one of them, answer no (the default): it adds only the components you're missing.
+
+Render it in development only, in your root layout:
 
 ```tsx
 <body>
@@ -83,8 +87,8 @@ Here's a fuller one: the app's feature flags, overridden from the toolbelt. It's
 import { FlagIcon } from "lucide-react"
 
 import { Switch } from "@/components/ui/switch"
-import { ToolbeltTool } from "@/components/toolbelt"
-import { usePersistedState } from "@/hooks/use-persisted-state"
+import { ToolbeltTool } from "@/components/toolbelt/toolbelt"
+import { usePersistedState } from "@/components/toolbelt/hooks/use-persisted-state"
 
 const FLAGS = [
   { id: "announcement", label: "Announcement bar", default: false },

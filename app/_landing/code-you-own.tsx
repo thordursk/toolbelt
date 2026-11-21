@@ -1,19 +1,35 @@
 import { FileCodeIcon, FolderIcon } from "lucide-react"
 
 /**
- * The files an install leaves in a project, as a tree whose rows light up
- * under the pointer. Two of them are the app's own tools, next to the ones it
- * added
+ * The files an install leaves in a project, in a folder of their own, as a
+ * tree whose rows light up under the pointer. Two of them are the app's own
+ * tools, next to the one it added
  */
 
 type Origin = "added" | "yours"
 
 const FILES: { folder: string; name: string; origin: Origin }[] = [
-  { folder: "components", name: "toolbelt.tsx", origin: "added" },
-  { folder: "components", name: "toolbelt-settings.tsx", origin: "added" },
-  { folder: "components", name: "feature-flags.tsx", origin: "yours" },
-  { folder: "components", name: "role-switcher.tsx", origin: "yours" },
-  { folder: "hooks", name: "use-persisted-state.ts", origin: "added" },
+  { folder: "components/toolbelt", name: "toolbelt.tsx", origin: "added" },
+  {
+    folder: "components/toolbelt",
+    name: "toolbelt-settings.tsx",
+    origin: "added",
+  },
+  {
+    folder: "components/toolbelt/tools",
+    name: "viewport.tsx",
+    origin: "added",
+  },
+  {
+    folder: "components/toolbelt/tools",
+    name: "feature-flags.tsx",
+    origin: "yours",
+  },
+  {
+    folder: "components/toolbelt/tools",
+    name: "role-switcher.tsx",
+    origin: "yours",
+  },
 ]
 
 const FOLDERS = [...new Set(FILES.map((file) => file.folder))]
