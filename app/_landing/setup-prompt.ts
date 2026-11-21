@@ -14,19 +14,21 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a developer toolba
 
 2. Look through the project for devtools it already renders: TanStack Query or Router devtools, React Scan, Redux DevTools, a framework's own dev overlay, and the like. Note where each is rendered.
 
-3. Before installing anything, ask me two things in one message, and wait for my answers:
+3. Before installing anything, ask me three things in one message, and wait for my answers:
    - Which built-in tools to include, all four unless I say otherwise:
      Performance: frame rate, React commits and Web Vitals, live
      Viewport: the app at any device size, with real media queries
      Screenshot: a PNG of the screen or the full page
      Design tokens: every colour token, copied in any format
    - Which of the devtools you found to move into the bar, listing each with where it's rendered. If you found none, say so.
+   - Whether the toolbelt should take the app's theme (its colours, radius and fonts), or keep its own: shadcn's default theme, light and dark, whatever the app looks like. The app's, unless I say otherwise.
 
 4. Add the registry to components.json:
    "registries": { "@toolbelt": "${REGISTRY_URL}" }
 
 5. Install the bar, its settings and the built-in tools I picked, with the project's package manager. The bar and settings are @toolbelt/toolbelt and @toolbelt/toolbelt-settings; the tools are @toolbelt/performance, @toolbelt/viewport, @toolbelt/screenshot and @toolbelt/design-tokens. With all four:
    shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings @toolbelt/performance @toolbelt/viewport @toolbelt/screenshot @toolbelt/design-tokens
+   If I want the toolbelt in its own theme, add @toolbelt/toolbelt-theme too. It adds shadcn's default tokens to the project's CSS, scoped to the toolbelt's UI, so the app's own styles are untouched.
 
 6. Create a client component, DevToolbelt, next to the installed toolbelt.tsx. Read the installed files for their exports and import paths, and compose it as below, leaving out the tools I didn't pick and their readouts:
    <Toolbelt>

@@ -536,3 +536,16 @@ export function themeCss({
   }
   return `html:root { ${declarations(root)} } html.dark { ${declarations(theme.dark)} } ${theme.components ?? ""}`
 }
+
+type CssRules = { [selector: string]: string | CssRules }
+
+/** A registry item's `css`, as the stylesheet the shadcn CLI writes from it */
+export function cssFromRules(rules: CssRules): string {
+  return Object.entries(rules)
+    .map(([key, value]) =>
+      typeof value === "string"
+        ? `${key}: ${value};`
+        : `${key} { ${cssFromRules(value)} }`
+    )
+    .join(" ")
+}

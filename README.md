@@ -24,6 +24,14 @@ Then add the toolbar and the settings, and any built-in tools you want:
 pnpm dlx shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings @toolbelt/viewport
 ```
 
+The toolbelt takes your app's theme. To keep it in shadcn's default theme instead, light and dark, whatever your app looks like, add `@toolbelt/toolbelt-theme` too:
+
+```bash
+pnpm dlx shadcn@latest add @toolbelt/toolbelt-theme
+```
+
+It adds shadcn's tokens to your CSS, set on the toolbelt's UI only (`[data-toolbelt-ui]`), so your app's styles are untouched. Remove that block to go back to your theme, or change it to give the toolbelt a look of its own. Components you've restyled in `components/ui` stay restyled either way, since the toolbelt is built from them.
+
 The toolbar lands in `components/toolbelt.tsx`, each tool beside it, and their hooks in `hooks/`. Render it in development only, in your root layout:
 
 ```tsx
@@ -51,7 +59,7 @@ The toolbelt is drawn in your project's own icons and theme, and the code you ge
 
 When you add an item, the shadcn CLI swaps each for the library your `components.json` names in `iconLibrary` (Lucide, Tabler, HugeIcons, Phosphor or Remix Icon), as it does for shadcn's own components: what lands in your project is `import { IconX } from "@tabler/icons-react"` and `<IconX />`. No placeholder or extra package is left behind. With another icon library, swap those imports for yours; every icon is an ordinary import.
 
-**Theme.** Every colour, corner and font is one of your design tokens: `background`, `popover`, `muted`, `border`, `ring`, `primary` and the rest; corners from `--radius`, the dock's included; type in `font-sans` and `font-mono`. Change your theme and the bar, its windows and the built-in tools follow. The Performance tool's good and warning dots read `--success` and `--warning` if your theme has them, with a green and an amber otherwise, since shadcn themes don't.
+**Theme.** Unless you add `@toolbelt/toolbelt-theme` (see [Install](#install)), every colour, corner and font is one of your design tokens: `background`, `popover`, `muted`, `border`, `ring`, `primary` and the rest; corners from `--radius`, the dock's included; type in `font-sans` and `font-mono`. Change your theme and the bar, its windows and the built-in tools follow. The Performance tool's good and warning dots read `--success` and `--warning` if your theme has them, with a green and an amber otherwise, since shadcn themes don't.
 
 [`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers. Its restyled themes (Brutal, Bubblegum, Terminal) also rework shadcn's components, as a project with a look of its own edits its `components/ui`: the toolbelt's controls are those components, so they follow, and its bar and windows take the tokens.
 

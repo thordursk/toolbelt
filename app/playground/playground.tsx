@@ -47,7 +47,10 @@ import {
 import { AnnouncementBar, FeatureFlagsTool } from "../demo/feature-flags"
 import { Landing } from "../demo/landing"
 import { Logo } from "../_landing/site"
+import registry from "@/registry.json"
+
 import {
+  cssFromRules,
   FONTS,
   RADII,
   RESTYLED_THEMES,
@@ -71,7 +74,14 @@ type Options = {
   radius: string
   font: string
   display: ToolDisplay
+  /** The app's theme, or its own: shadcn's default, from toolbelt-theme */
+  toolbeltTheme: "app" | "own"
 }
+
+/** The CSS the toolbelt-theme item adds to a project, from the registry */
+const TOOLBELT_THEME_CSS = cssFromRules(
+  registry.items.find((item) => item.name === "toolbelt-theme")!.css!
+)
 
 const DEFAULTS: Options = {
   icons: "lucide",
@@ -79,6 +89,7 @@ const DEFAULTS: Options = {
   radius: "0.625rem",
   font: "Inter",
   display: "window",
+  toolbeltTheme: "app",
 }
 
 function usePlaygroundOptions() {
@@ -334,6 +345,23 @@ function Controls({
         />
       </Control>
 
+      <Control label="Toolbelt theme">
+        <Choice
+          label="Toolbelt theme"
+          value={options.toolbeltTheme}
+          options={[
+            { value: "app", label: "The app's" },
+            { value: "own", label: "Its own" },
+          ]}
+          onChange={(next) => set("toolbeltTheme", next)}
+        />
+        <p className="text-[0.625rem] text-pretty text-muted-foreground">
+          {options.toolbeltTheme === "own"
+            ? "shadcn's default theme, light and dark, from the toolbelt-theme item. Components the app restyled stay restyled."
+            : "The app's tokens, as the toolbelt installs by default."}
+        </p>
+      </Control>
+
       <Control label="Tools open in">
         <Choice
           label="Tools open in"
@@ -411,7 +439,8 @@ export function Playground() {
   return (
     <>
       <style>
-        {themeCss({ theme, radius: options.radius, font: font.value })}
+        {themeCss({ theme, radius: options.radius, font: font.value }) +
+          (options.toolbeltTheme === "own" ? ` ${TOOLBELT_THEME_CSS}` : "")}
       </style>
       <aside className="z-30 flex flex-col gap-6 border-b bg-sidebar p-5 text-sidebar-foreground md:fixed md:inset-y-0 md:left-0 md:w-72 md:overflow-y-auto md:border-r md:border-b-0 md:border-sidebar-border">
         <div className="flex flex-col gap-1">
