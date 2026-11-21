@@ -91,7 +91,7 @@ function FeatureFlagsPanel() {
         <IconPlaceholder
           lucide="RotateCcwIcon"
           tabler="IconRotate"
-          hugeicons="RotateLeft01Icon"
+          hugeicons="ReloadIcon"
           phosphor="ArrowCounterClockwiseIcon"
           remixicon="RiResetLeftLine"
           data-icon="inline-start"

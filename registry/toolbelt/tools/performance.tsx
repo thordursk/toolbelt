@@ -464,7 +464,7 @@ function PerformancePanel() {
               <IconPlaceholder
                 lucide="RotateCcwIcon"
                 tabler="IconRotate"
-                hugeicons="RotateLeft01Icon"
+                hugeicons="ReloadIcon"
                 phosphor="ArrowCounterClockwiseIcon"
                 remixicon="RiResetLeftLine"
               />

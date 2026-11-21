@@ -12,6 +12,15 @@ export type PlaygroundTheme = {
   swatch: string
   light: Tokens
   dark: Tokens
+  /**
+   * How it restyles shadcn's components, as a project that has edited its
+   * components/ui would: CSS on their `data-slot`s, ahead of Tailwind's
+   * layers, so it wins over their classes
+   */
+  components?: string
+  /** The radius and font it's made for, picked along with it */
+  radius?: string
+  font?: string
 }
 
 /** An accent from a Tailwind hue: the primary, ring, charts and sidebar's */
@@ -197,6 +206,297 @@ export const THEMES: PlaygroundTheme[] = [
   },
 ]
 
+/** Everything drawn as a control: the parts a restyle starts with */
+const CONTROLS = `[data-slot="button"], [data-slot="toggle"], [data-slot="toggle-group-item"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="input"], [data-slot="textarea"]`
+
+/** Everything that floats over the page */
+const FLOATING = `[data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="hover-card-content"], [data-slot="tooltip-content"]`
+
+/**
+ * Themes that go past tokens: each restyles shadcn's components heavily, as
+ * a project with a strong look of its own does. The toolbelt's controls are
+ * those components, so they follow; its bar and windows are its own, so
+ * they take the tokens
+ */
+export const RESTYLED_THEMES: PlaygroundTheme[] = [
+  {
+    name: "Brutal",
+    swatch: "oklch(0.88 0.17 95)",
+    radius: "0",
+    font: "System",
+    light: {
+      "--background": "oklch(0.97 0.03 95)",
+      "--foreground": "oklch(0.15 0 0)",
+      "--card": "oklch(1 0 0)",
+      "--card-foreground": "oklch(0.15 0 0)",
+      "--popover": "oklch(1 0 0)",
+      "--popover-foreground": "oklch(0.15 0 0)",
+      "--primary": "oklch(0.88 0.17 95)",
+      "--primary-foreground": "oklch(0.15 0 0)",
+      "--secondary": "oklch(0.82 0.1 230)",
+      "--secondary-foreground": "oklch(0.15 0 0)",
+      "--muted": "oklch(0.92 0.04 95)",
+      "--muted-foreground": "oklch(0.35 0 0)",
+      "--accent": "oklch(0.84 0.13 350)",
+      "--accent-foreground": "oklch(0.15 0 0)",
+      "--border": "oklch(0.15 0 0)",
+      "--input": "oklch(0.15 0 0)",
+      "--ring": "oklch(0.15 0 0)",
+      "--chart-1": "oklch(0.88 0.17 95)",
+      "--chart-2": "oklch(0.72 0.17 350)",
+      "--chart-3": "oklch(0.7 0.14 230)",
+      "--chart-4": "oklch(0.75 0.18 145)",
+      "--chart-5": "oklch(0.65 0.2 30)",
+      "--sidebar": "oklch(0.93 0.06 95)",
+      "--sidebar-foreground": "oklch(0.15 0 0)",
+      "--sidebar-primary": "oklch(0.15 0 0)",
+      "--sidebar-primary-foreground": "oklch(0.97 0.03 95)",
+      "--sidebar-accent": "oklch(0.88 0.17 95)",
+      "--sidebar-accent-foreground": "oklch(0.15 0 0)",
+      "--sidebar-border": "oklch(0.15 0 0)",
+      "--sidebar-ring": "oklch(0.15 0 0)",
+    },
+    dark: {
+      "--background": "oklch(0.18 0.01 95)",
+      "--foreground": "oklch(0.97 0.03 95)",
+      "--card": "oklch(0.23 0.01 95)",
+      "--card-foreground": "oklch(0.97 0.03 95)",
+      "--popover": "oklch(0.23 0.01 95)",
+      "--popover-foreground": "oklch(0.97 0.03 95)",
+      "--primary": "oklch(0.88 0.17 95)",
+      "--primary-foreground": "oklch(0.15 0 0)",
+      "--secondary": "oklch(0.45 0.1 230)",
+      "--secondary-foreground": "oklch(0.97 0.03 95)",
+      "--muted": "oklch(0.27 0.01 95)",
+      "--muted-foreground": "oklch(0.78 0.03 95)",
+      "--accent": "oklch(0.55 0.15 350)",
+      "--accent-foreground": "oklch(0.97 0.03 95)",
+      "--border": "oklch(0.97 0.03 95)",
+      "--input": "oklch(0.97 0.03 95)",
+      "--ring": "oklch(0.97 0.03 95)",
+      "--sidebar": "oklch(0.22 0.01 95)",
+      "--sidebar-foreground": "oklch(0.97 0.03 95)",
+      "--sidebar-primary": "oklch(0.88 0.17 95)",
+      "--sidebar-primary-foreground": "oklch(0.15 0 0)",
+      "--sidebar-accent": "oklch(0.3 0.03 95)",
+      "--sidebar-accent-foreground": "oklch(0.97 0.03 95)",
+      "--sidebar-border": "oklch(0.97 0.03 95)",
+      "--sidebar-ring": "oklch(0.97 0.03 95)",
+    },
+    components: `
+      ${CONTROLS} {
+        border: 2px solid var(--foreground);
+        box-shadow: 3px 3px 0 var(--foreground);
+        font-weight: 700;
+        transition: translate 80ms, box-shadow 80ms;
+      }
+      [data-slot="button"] { text-transform: uppercase; letter-spacing: 0.04em; }
+      :is(${CONTROLS}):hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--foreground); }
+      :is(${CONTROLS}):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--foreground); }
+      :is([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"] {
+        background: var(--primary); color: var(--primary-foreground);
+      }
+      [data-slot="toggle-group"] { gap: 0.5rem; }
+      [data-slot="tabs-trigger"][data-active] { background: var(--primary); color: var(--primary-foreground); }
+      [data-slot="tabs-trigger"]::after { display: none; }
+      [data-slot="switch"] { border: 2px solid var(--foreground); border-radius: 0; height: 1.25rem; }
+      [data-slot="switch-thumb"] { border-radius: 0; background: var(--foreground); }
+      [data-slot="switch"][data-checked] [data-slot="switch-thumb"] { background: var(--primary-foreground); }
+      [data-slot="kbd"] { border: 2px solid currentColor; font-weight: 700; }
+      ${FLOATING}, [data-slot="card"] {
+        border: 2px solid var(--foreground); box-shadow: 5px 5px 0 var(--foreground);
+      }
+      [data-slot="card"] { box-shadow: 8px 8px 0 var(--foreground); }
+      [data-slot="badge"] { border: 2px solid var(--foreground); font-weight: 700; text-transform: uppercase; }
+    `,
+  },
+  {
+    name: "Bubblegum",
+    swatch: "oklch(0.72 0.18 350)",
+    radius: "1rem",
+    font: "Rounded",
+    light: {
+      "--background": "oklch(0.985 0.012 340)",
+      "--foreground": "oklch(0.32 0.08 320)",
+      "--card": "oklch(1 0 0)",
+      "--card-foreground": "oklch(0.32 0.08 320)",
+      "--popover": "oklch(1 0 0)",
+      "--popover-foreground": "oklch(0.32 0.08 320)",
+      "--primary": "oklch(0.62 0.21 350)",
+      "--primary-foreground": "oklch(0.99 0.01 340)",
+      "--secondary": "oklch(0.94 0.04 300)",
+      "--secondary-foreground": "oklch(0.4 0.12 300)",
+      "--muted": "oklch(0.95 0.025 330)",
+      "--muted-foreground": "oklch(0.55 0.08 320)",
+      "--accent": "oklch(0.93 0.05 200)",
+      "--accent-foreground": "oklch(0.38 0.08 220)",
+      "--border": "oklch(0.9 0.04 330)",
+      "--input": "oklch(0.9 0.04 330)",
+      "--ring": "oklch(0.75 0.15 350)",
+      "--chart-1": "oklch(0.8 0.12 350)",
+      "--chart-2": "oklch(0.78 0.12 300)",
+      "--chart-3": "oklch(0.82 0.1 200)",
+      "--chart-4": "oklch(0.86 0.12 95)",
+      "--chart-5": "oklch(0.8 0.13 150)",
+      "--sidebar": "oklch(0.97 0.02 330)",
+      "--sidebar-foreground": "oklch(0.32 0.08 320)",
+      "--sidebar-primary": "oklch(0.62 0.21 350)",
+      "--sidebar-primary-foreground": "oklch(0.99 0.01 340)",
+      "--sidebar-accent": "oklch(0.93 0.05 330)",
+      "--sidebar-accent-foreground": "oklch(0.32 0.08 320)",
+      "--sidebar-border": "oklch(0.9 0.04 330)",
+      "--sidebar-ring": "oklch(0.75 0.15 350)",
+    },
+    dark: {
+      "--background": "oklch(0.2 0.04 310)",
+      "--foreground": "oklch(0.95 0.03 330)",
+      "--card": "oklch(0.25 0.05 310)",
+      "--card-foreground": "oklch(0.95 0.03 330)",
+      "--popover": "oklch(0.25 0.05 310)",
+      "--popover-foreground": "oklch(0.95 0.03 330)",
+      "--primary": "oklch(0.72 0.18 350)",
+      "--primary-foreground": "oklch(0.2 0.05 330)",
+      "--secondary": "oklch(0.32 0.07 300)",
+      "--secondary-foreground": "oklch(0.95 0.03 330)",
+      "--muted": "oklch(0.3 0.05 310)",
+      "--muted-foreground": "oklch(0.78 0.06 330)",
+      "--accent": "oklch(0.35 0.07 220)",
+      "--accent-foreground": "oklch(0.95 0.03 330)",
+      "--border": "oklch(0.38 0.07 320)",
+      "--input": "oklch(0.38 0.07 320)",
+      "--ring": "oklch(0.72 0.18 350)",
+      "--chart-1": "oklch(0.72 0.18 350)",
+      "--chart-2": "oklch(0.7 0.15 300)",
+      "--chart-3": "oklch(0.75 0.12 200)",
+      "--chart-4": "oklch(0.82 0.13 95)",
+      "--chart-5": "oklch(0.74 0.15 150)",
+      "--sidebar": "oklch(0.23 0.05 310)",
+      "--sidebar-foreground": "oklch(0.95 0.03 330)",
+      "--sidebar-primary": "oklch(0.72 0.18 350)",
+      "--sidebar-primary-foreground": "oklch(0.2 0.05 330)",
+      "--sidebar-accent": "oklch(0.32 0.07 310)",
+      "--sidebar-accent-foreground": "oklch(0.95 0.03 330)",
+      "--sidebar-border": "oklch(0.38 0.07 320)",
+      "--sidebar-ring": "oklch(0.72 0.18 350)",
+    },
+    components: `
+      ${CONTROLS}, [data-slot="tabs-list"], [data-slot="tabs-trigger"], [data-slot="kbd"], [data-slot="badge"] {
+        border-radius: 9999px;
+      }
+      [data-slot="button"][class~="bg-primary"] {
+        background-image: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary), oklch(0.7 0.2 300) 60%));
+        box-shadow: 0 4px 0 color-mix(in oklch, var(--primary) 55%, black), 0 8px 18px -6px var(--primary);
+      }
+      :is([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"] {
+        background: var(--primary); color: var(--primary-foreground);
+        box-shadow: 0 3px 0 color-mix(in oklch, var(--primary) 55%, black);
+      }
+      [data-slot="toggle-group"] { gap: 0.25rem; }
+      [data-slot="tabs-list"] { background: var(--muted); padding: 0.25rem; height: auto; }
+      [data-slot="tabs-trigger"][data-active] {
+        background: var(--background); color: var(--primary);
+        box-shadow: 0 2px 8px -2px color-mix(in oklch, var(--primary) 50%, transparent);
+      }
+      [data-slot="tabs-trigger"]::after { display: none; }
+      [data-slot="switch"][data-checked] { background-image: linear-gradient(90deg, var(--primary), oklch(0.7 0.2 300)); }
+      ${FLOATING}, [data-slot="card"] {
+        border-radius: 1.5rem; border: 2px solid var(--border);
+        box-shadow: 0 18px 40px -16px color-mix(in oklch, var(--primary) 55%, transparent);
+      }
+      [data-slot="tooltip-content"] { border-radius: 9999px; }
+    `,
+  },
+  {
+    name: "Terminal",
+    swatch: "oklch(0.8 0.2 145)",
+    radius: "0",
+    font: "Mono",
+    light: {
+      "--background": "oklch(0.97 0.015 110)",
+      "--foreground": "oklch(0.35 0.1 145)",
+      "--card": "oklch(0.95 0.02 110)",
+      "--card-foreground": "oklch(0.35 0.1 145)",
+      "--popover": "oklch(0.95 0.02 110)",
+      "--popover-foreground": "oklch(0.35 0.1 145)",
+      "--primary": "oklch(0.45 0.13 145)",
+      "--primary-foreground": "oklch(0.97 0.015 110)",
+      "--secondary": "oklch(0.9 0.04 145)",
+      "--secondary-foreground": "oklch(0.35 0.1 145)",
+      "--muted": "oklch(0.92 0.03 120)",
+      "--muted-foreground": "oklch(0.5 0.08 145)",
+      "--accent": "oklch(0.9 0.05 145)",
+      "--accent-foreground": "oklch(0.3 0.1 145)",
+      "--border": "oklch(0.6 0.1 145)",
+      "--input": "oklch(0.6 0.1 145)",
+      "--ring": "oklch(0.45 0.13 145)",
+      "--chart-1": "oklch(0.45 0.13 145)",
+      "--chart-2": "oklch(0.6 0.15 145)",
+      "--chart-3": "oklch(0.7 0.15 145)",
+      "--chart-4": "oklch(0.55 0.12 95)",
+      "--chart-5": "oklch(0.4 0.08 145)",
+      "--sidebar": "oklch(0.94 0.02 110)",
+      "--sidebar-foreground": "oklch(0.35 0.1 145)",
+      "--sidebar-primary": "oklch(0.45 0.13 145)",
+      "--sidebar-primary-foreground": "oklch(0.97 0.015 110)",
+      "--sidebar-accent": "oklch(0.9 0.05 145)",
+      "--sidebar-accent-foreground": "oklch(0.3 0.1 145)",
+      "--sidebar-border": "oklch(0.6 0.1 145)",
+      "--sidebar-ring": "oklch(0.45 0.13 145)",
+    },
+    dark: {
+      "--background": "oklch(0.13 0.01 150)",
+      "--foreground": "oklch(0.86 0.19 145)",
+      "--card": "oklch(0.16 0.015 150)",
+      "--card-foreground": "oklch(0.86 0.19 145)",
+      "--popover": "oklch(0.16 0.015 150)",
+      "--popover-foreground": "oklch(0.86 0.19 145)",
+      "--primary": "oklch(0.86 0.19 145)",
+      "--primary-foreground": "oklch(0.13 0.01 150)",
+      "--secondary": "oklch(0.22 0.03 150)",
+      "--secondary-foreground": "oklch(0.86 0.19 145)",
+      "--muted": "oklch(0.2 0.02 150)",
+      "--muted-foreground": "oklch(0.65 0.13 145)",
+      "--accent": "oklch(0.25 0.05 150)",
+      "--accent-foreground": "oklch(0.9 0.19 145)",
+      "--border": "oklch(0.5 0.13 145 / 60%)",
+      "--input": "oklch(0.5 0.13 145 / 60%)",
+      "--ring": "oklch(0.86 0.19 145)",
+      "--chart-1": "oklch(0.86 0.19 145)",
+      "--chart-2": "oklch(0.6 0.15 145)",
+      "--chart-3": "oklch(0.75 0.17 145)",
+      "--chart-4": "oklch(0.8 0.15 95)",
+      "--chart-5": "oklch(0.45 0.1 145)",
+      "--sidebar": "oklch(0.15 0.015 150)",
+      "--sidebar-foreground": "oklch(0.86 0.19 145)",
+      "--sidebar-primary": "oklch(0.86 0.19 145)",
+      "--sidebar-primary-foreground": "oklch(0.13 0.01 150)",
+      "--sidebar-accent": "oklch(0.22 0.04 150)",
+      "--sidebar-accent-foreground": "oklch(0.9 0.19 145)",
+      "--sidebar-border": "oklch(0.5 0.13 145 / 60%)",
+      "--sidebar-ring": "oklch(0.86 0.19 145)",
+    },
+    components: `
+      ${CONTROLS}, [data-slot="kbd"], [data-slot="badge"] {
+        border: 1px dashed currentColor; box-shadow: none; text-transform: lowercase;
+      }
+      [data-slot="button"][class~="bg-primary"]::before { content: "["; }
+      [data-slot="button"][class~="bg-primary"]::after { content: "]"; }
+      :is([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"] {
+        background: var(--primary); color: var(--primary-foreground); border-style: solid;
+      }
+      [data-slot="toggle-group"] { gap: 0.375rem; }
+      [data-slot="tabs-trigger"] { text-transform: lowercase; }
+      [data-slot="tabs-trigger"][data-active]::before { content: "> "; white-space: pre; }
+      [data-slot="tabs-trigger"]::after { display: none; }
+      [data-slot="switch"], [data-slot="switch-thumb"] { border-radius: 0; }
+      ${FLOATING}, [data-slot="card"] {
+        border: 1px solid var(--border); box-shadow: 0 0 0 1px var(--background), 0 0 24px -8px color-mix(in oklch, var(--primary) 50%, transparent);
+      }
+      ::selection { background: var(--primary); color: var(--primary-foreground); }
+    `,
+  },
+]
+
 export const RADII = ["0", "0.3rem", "0.5rem", "0.625rem", "0.75rem", "1rem"]
 
 export const FONTS = [
@@ -204,6 +504,10 @@ export const FONTS = [
   { name: "Inter", value: null },
   { name: "System", value: "ui-sans-serif, system-ui, sans-serif" },
   { name: "Serif", value: "ui-serif, Georgia, Cambria, serif" },
+  {
+    name: "Rounded",
+    value: "ui-rounded, 'SF Pro Rounded', system-ui, sans-serif",
+  },
   { name: "Mono", value: "var(--font-mono)" },
 ]
 
@@ -230,5 +534,5 @@ export function themeCss({
     "--radius": radius,
     ...(font ? { "--font-sans": font } : {}),
   }
-  return `html:root { ${declarations(root)} } html.dark { ${declarations(theme.dark)} }`
+  return `html:root { ${declarations(root)} } html.dark { ${declarations(theme.dark)} } ${theme.components ?? ""}`
 }

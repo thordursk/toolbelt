@@ -47,7 +47,14 @@ import {
 import { AnnouncementBar, FeatureFlagsTool } from "../demo/feature-flags"
 import { Landing } from "../demo/landing"
 import { Logo } from "../_landing/site"
-import { FONTS, RADII, THEMES, themeCss } from "./themes"
+import {
+  FONTS,
+  RADII,
+  RESTYLED_THEMES,
+  THEMES,
+  themeCss,
+  type PlaygroundTheme,
+} from "./themes"
 
 /**
  * The toolbelt in the kinds of projects it's installed into: each icon
@@ -201,6 +208,45 @@ function Choice<T extends string>({
   )
 }
 
+function ThemeGrid({
+  themes,
+  options,
+  set,
+}: {
+  themes: PlaygroundTheme[]
+  options: Options
+  set: ReturnType<typeof usePlaygroundOptions>[1]
+}) {
+  return (
+    <div className="grid grid-cols-4 gap-1.5">
+      {themes.map((theme) => (
+        <button
+          key={theme.name}
+          type="button"
+          aria-pressed={options.theme === theme.name}
+          onClick={() => {
+            set("theme", theme.name)
+            // The radius and font it's made for, still changeable below
+            if (theme.radius) set("radius", theme.radius)
+            if (theme.font) set("font", theme.font)
+          }}
+          className={cn(
+            "flex flex-col items-center gap-1 rounded-md border p-1.5 text-[0.625rem] outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+            options.theme === theme.name &&
+              "border-sidebar-primary bg-sidebar-accent"
+          )}
+        >
+          <span
+            className="size-4 rounded-full ring-1 ring-foreground/15"
+            style={{ background: theme.swatch }}
+          />
+          {theme.name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Controls({
   options,
   set,
@@ -241,27 +287,15 @@ function Controls({
       </Control>
 
       <Control label="Theme">
-        <div className="grid grid-cols-4 gap-1.5">
-          {THEMES.map((theme) => (
-            <button
-              key={theme.name}
-              type="button"
-              aria-pressed={options.theme === theme.name}
-              onClick={() => set("theme", theme.name)}
-              className={cn(
-                "flex flex-col items-center gap-1 rounded-md border p-1.5 text-[0.625rem] outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50",
-                options.theme === theme.name &&
-                  "border-sidebar-primary bg-sidebar-accent"
-              )}
-            >
-              <span
-                className="size-4 rounded-full ring-1 ring-foreground/15"
-                style={{ background: theme.swatch }}
-              />
-              {theme.name}
-            </button>
-          ))}
-        </div>
+        <ThemeGrid themes={THEMES} options={options} set={set} />
+      </Control>
+
+      <Control label="Restyled components">
+        <p className="-mt-1 text-[0.625rem] text-pretty text-muted-foreground">
+          Themes that also rework shadcn&apos;s components, as a project with a
+          look of its own edits its components/ui.
+        </p>
+        <ThemeGrid themes={RESTYLED_THEMES} options={options} set={set} />
       </Control>
 
       <Control label="Mode">
@@ -363,7 +397,9 @@ function PlaygroundToolbelt({ display }: { display: ToolDisplay }) {
 
 export function Playground() {
   const [options, set] = usePlaygroundOptions()
-  const theme = THEMES.find((t) => t.name === options.theme) ?? THEMES[0]
+  const theme =
+    [...THEMES, ...RESTYLED_THEMES].find((t) => t.name === options.theme) ??
+    THEMES[0]
   const font = FONTS.find((f) => f.name === options.font) ?? FONTS[0]
 
   // The icon library for the whole page, back to Lucide on the way out

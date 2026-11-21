@@ -53,7 +53,7 @@ When you add an item, the shadcn CLI swaps each for the library your `components
 
 **Theme.** Every colour, corner and font is one of your design tokens: `background`, `popover`, `muted`, `border`, `ring`, `primary` and the rest; corners from `--radius`, the dock's included; type in `font-sans` and `font-mono`. Change your theme and the bar, its windows and the built-in tools follow. The Performance tool's good and warning dots read `--success` and `--warning` if your theme has them, with a green and an amber otherwise, since shadcn themes don't.
 
-[`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers.
+[`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers. Its restyled themes (Brutal, Bubblegum, Terminal) also rework shadcn's components, as a project with a look of its own edits its `components/ui`: the toolbelt's controls are those components, so they follow, and its bar and windows take the tokens.
 
 ## Build your own tool
 
