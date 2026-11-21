@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
-import { MonitorSmartphoneIcon, RotateCcwSquareIcon } from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
@@ -338,7 +338,13 @@ function ViewportPanel({
             }
             aria-label="Rotate"
           >
-            <RotateCcwSquareIcon />
+            <IconPlaceholder
+              lucide="RotateCcwSquareIcon"
+              tabler="IconRotate2"
+              hugeicons="RotateLeft01Icon"
+              phosphor="DeviceRotateIcon"
+              remixicon="RiAnticlockwise2Line"
+            />
           </Button>
         </ToolbeltTip>
       </div>
@@ -611,7 +617,15 @@ function ViewportStage({
 function ViewportTool({
   id = "viewport",
   label = "Viewport",
-  icon = <MonitorSmartphoneIcon />,
+  icon = (
+    <IconPlaceholder
+      lucide="MonitorSmartphoneIcon"
+      tabler="IconDevices"
+      hugeicons="ComputerPhoneSyncIcon"
+      phosphor="DevicesIcon"
+      remixicon="RiDeviceLine"
+    />
+  ),
   display = "window",
   devices = VIEWPORT_DEVICES,
   breakpoints = VIEWPORT_BREAKPOINTS,

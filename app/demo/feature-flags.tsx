@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { FlagIcon, MegaphoneIcon, RotateCcwIcon } from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -88,7 +88,14 @@ function FeatureFlagsPanel() {
         disabled={Object.keys(overrides).length === 0}
         onClick={() => setOverrides({})}
       >
-        <RotateCcwIcon data-icon="inline-start" />
+        <IconPlaceholder
+          lucide="RotateCcwIcon"
+          tabler="IconRotate"
+          hugeicons="RotateLeft01Icon"
+          phosphor="ArrowCounterClockwiseIcon"
+          remixicon="RiResetLeftLine"
+          data-icon="inline-start"
+        />
         Reset
       </Button>
     </div>
@@ -102,7 +109,15 @@ function FeatureFlagsTool() {
     <ToolbeltTool
       id="flags"
       label="Flags"
-      icon={<FlagIcon />}
+      icon={
+        <IconPlaceholder
+          lucide="FlagIcon"
+          tabler="IconFlag"
+          hugeicons="Flag02Icon"
+          phosphor="FlagIcon"
+          remixicon="RiFlagLine"
+        />
+      }
       display="popover"
       width={280}
       active={Object.keys(overrides).length > 0}
@@ -118,7 +133,14 @@ function FeatureFlagsReadout() {
   const on = FLAGS.filter((flag) => overrides[flag.id] ?? flag.default).length
   return (
     <>
-      <FlagIcon className="size-3" />
+      <IconPlaceholder
+        lucide="FlagIcon"
+        tabler="IconFlag"
+        hugeicons="Flag02Icon"
+        phosphor="FlagIcon"
+        remixicon="RiFlagLine"
+        className="size-3"
+      />
       {on}/{FLAGS.length}
     </>
   )
@@ -130,7 +152,14 @@ function AnnouncementBar() {
   if (!shown) return null
   return (
     <div className="flex items-center justify-center gap-2 bg-primary px-4 py-2 text-sm text-primary-foreground">
-      <MegaphoneIcon className="size-4" />
+      <IconPlaceholder
+        lucide="MegaphoneIcon"
+        tabler="IconSpeakerphone"
+        hugeicons="Megaphone01Icon"
+        phosphor="MegaphoneIcon"
+        remixicon="RiMegaphoneLine"
+        className="size-4"
+      />
       Smart alerts are here: get told the moment a metric moves.
     </div>
   )

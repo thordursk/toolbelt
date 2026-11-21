@@ -33,6 +33,28 @@ The toolbar lands in `components/toolbelt.tsx`, each tool beside it, and their h
 </body>
 ```
 
+## Your icons and your theme
+
+The toolbelt is drawn in your project's own icons and theme, and the code you get is plain code you can change.
+
+**Icons.** The registry writes every icon as an `<IconPlaceholder>` with a name for each icon library shadcn offers:
+
+```tsx
+<IconPlaceholder
+  lucide="XIcon"
+  tabler="IconX"
+  hugeicons="Cancel01Icon"
+  phosphor="XIcon"
+  remixicon="RiCloseLine"
+/>
+```
+
+When you add an item, the shadcn CLI swaps each for the library your `components.json` names in `iconLibrary` (Lucide, Tabler, HugeIcons, Phosphor or Remix Icon), as it does for shadcn's own components: what lands in your project is `import { IconX } from "@tabler/icons-react"` and `<IconX />`. No placeholder or extra package is left behind. With another icon library, swap those imports for yours; every icon is an ordinary import.
+
+**Theme.** Every colour, corner and font is one of your design tokens: `background`, `popover`, `muted`, `border`, `ring`, `primary` and the rest; corners from `--radius`, the dock's included; type in `font-sans` and `font-mono`. Change your theme and the bar, its windows and the built-in tools follow. The Performance tool's good and warning dots read `--success` and `--warning` if your theme has them, with a green and an amber otherwise, since shadcn themes don't.
+
+[`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers.
+
 ## Build your own tool
 
 A tool is a `ToolbeltTool`: an id, a label, an icon, and your content.
@@ -216,8 +238,9 @@ app/demo/                 The public demo: the toolbelt over a made-up SaaS land
 ## Development
 
 ```bash
-pnpm dev                  # site at http://localhost:3000, demo at /demo
+pnpm dev                  # site at http://localhost:3000, demo at /demo, playground at /playground
 pnpm registry:build       # build registry items into public/r
+pnpm icons                # after adding an <IconPlaceholder>: the icons the site draws it with
 pnpm typecheck
 pnpm lint
 ```
@@ -230,4 +253,4 @@ pnpm dlx shadcn@latest add http://localhost:3000/r/<name>.json
 
 ## Stack
 
-Next.js 16 (App Router), Tailwind CSS 4 and shadcn/ui on Base UI (`base-nova`, preset `b0`), with lucide icons.
+Next.js 16 (App Router), Tailwind CSS 4 and shadcn/ui on Base UI (`base-nova`, preset `b0`). Icons are `IconPlaceholder`s, which the site draws from [`components/icon-placeholder`](components/icon-placeholder) in any of shadcn's icon libraries, Lucide by default.

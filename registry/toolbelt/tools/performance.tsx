@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ActivityIcon, ChevronRightIcon, RotateCcwIcon } from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -360,7 +360,14 @@ function SlowEvents() {
     <Collapsible className="flex flex-col">
       <h3 className="flex h-7 items-center gap-1.5 text-xs font-medium">
         <CollapsibleTrigger className="group/trigger -ml-0.5 flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
-          <ChevronRightIcon className="size-3.5 text-muted-foreground transition-transform group-data-panel-open/trigger:rotate-90 motion-reduce:transition-none" />
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            tabler="IconChevronRight"
+            hugeicons="ArrowRight01Icon"
+            phosphor="CaretRightIcon"
+            remixicon="RiArrowRightSLine"
+            className="size-3.5 text-muted-foreground transition-transform group-data-panel-open/trigger:rotate-90 motion-reduce:transition-none"
+          />
           Slow events
           {all.length > 0 && (
             <span className="font-normal text-muted-foreground tabular-nums">
@@ -454,7 +461,13 @@ function PerformancePanel() {
               aria-label="Reset"
               onClick={resetPerfMonitor}
             >
-              <RotateCcwIcon />
+              <IconPlaceholder
+                lucide="RotateCcwIcon"
+                tabler="IconRotate"
+                hugeicons="RotateLeft01Icon"
+                phosphor="ArrowCounterClockwiseIcon"
+                remixicon="RiResetLeftLine"
+              />
             </Button>
           </ToolbeltTip>
         </div>
@@ -520,7 +533,15 @@ function PerformancePanel() {
 function PerformanceTool({
   id = "performance",
   label = "Performance",
-  icon = <ActivityIcon />,
+  icon = (
+    <IconPlaceholder
+      lucide="ActivityIcon"
+      tabler="IconActivity"
+      hugeicons="Activity01Icon"
+      phosphor="PulseIcon"
+      remixicon="RiPulseLine"
+    />
+  ),
   display = "window",
 }: {
   id?: string

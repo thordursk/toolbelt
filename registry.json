@@ -8,7 +8,7 @@
       "type": "registry:component",
       "title": "Toolbelt",
       "description": "A developer toolbar along the bottom of the page: live readouts, and a button per tool that opens a draggable window. Compose it from its parts and add your own tools.",
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "button",
         "dropdown-menu",
@@ -39,7 +39,6 @@
       "type": "registry:component",
       "title": "Toolbelt settings",
       "description": "A settings popover for the toolbelt's bar: its position (bottom, top, left or right), tool labels, readouts and whether the page makes room for it. Compose your own rows alongside the built-in ones.",
-      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@toolbelt/toolbelt",
         "button",
@@ -62,7 +61,6 @@
       "type": "registry:component",
       "title": "Viewport tool",
       "description": "Shows the app at a device's size in a scaled iframe, so media queries match the device, with grips to drag it to any size.",
-      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@toolbelt/toolbelt",
         "badge",
@@ -82,7 +80,7 @@
       "type": "registry:component",
       "title": "Screenshot tool",
       "description": "Copies or downloads a PNG of the screen or the full page, without the toolbelt on it; of the framed app while the Viewport tool frames it.",
-      "dependencies": ["lucide-react", "modern-screenshot"],
+      "dependencies": ["modern-screenshot"],
       "registryDependencies": [
         "@toolbelt/toolbelt",
         "button",
@@ -101,7 +99,6 @@
       "type": "registry:component",
       "title": "Design tokens tool",
       "description": "The theme's colour tokens as the current mode resolves them, copied as the token, var(), OKLCH, Hex, RGB or HSL, with contrast for -foreground pairs; the radius and type scales; an inspector that shows the tokens any element on the page uses; and a light and dark switch.",
-      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@toolbelt/toolbelt",
         "collapsible",
@@ -124,7 +121,6 @@
       "type": "registry:component",
       "title": "Performance tool",
       "description": "How the page is running, live: the frame rate and a chart of its last minute, blocking time, React commits, Web Vitals, memory and DOM size, and the slowest interactions, commits and long tasks; with a readout for the bar.",
-      "dependencies": ["lucide-react"],
       "registryDependencies": ["@toolbelt/toolbelt", "button", "collapsible"],
       "files": [
         {

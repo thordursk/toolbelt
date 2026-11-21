@@ -6,6 +6,7 @@ import { Container, Logo } from "./site"
 const LINKS = [
   { label: "Docs", href: "/docs" },
   { label: "Live demo", href: "/demo" },
+  { label: "Playground", href: "/playground" },
 ]
 
 export function Footer() {

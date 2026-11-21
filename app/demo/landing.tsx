@@ -1,15 +1,4 @@
-import {
-  ArrowRightIcon,
-  BarChart3Icon,
-  BellIcon,
-  CheckIcon,
-  GaugeIcon,
-  LockIcon,
-  MenuIcon,
-  PlugIcon,
-  SparklesIcon,
-  UsersIcon,
-} from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import {
   Accordion,
@@ -54,32 +43,80 @@ const LOGOS = [
 
 const FEATURES = [
   {
-    icon: <BarChart3Icon />,
+    icon: (
+      <IconPlaceholder
+        lucide="BarChart3Icon"
+        tabler="IconChartBar"
+        hugeicons="ChartBarLineIcon"
+        phosphor="ChartBarIcon"
+        remixicon="RiBarChartLine"
+      />
+    ),
     title: "Live dashboards",
     description: "Every metric that matters, updated the second it changes.",
   },
   {
-    icon: <BellIcon />,
+    icon: (
+      <IconPlaceholder
+        lucide="BellIcon"
+        tabler="IconBell"
+        hugeicons="Notification03Icon"
+        phosphor="BellIcon"
+        remixicon="RiNotificationLine"
+      />
+    ),
     title: "Smart alerts",
     description: "Get told when something drifts, not every time it twitches.",
   },
   {
-    icon: <UsersIcon />,
+    icon: (
+      <IconPlaceholder
+        lucide="UsersIcon"
+        tabler="IconUsers"
+        hugeicons="UserGroupIcon"
+        phosphor="UsersIcon"
+        remixicon="RiTeamLine"
+      />
+    ),
     title: "Built for teams",
     description: "Share views, leave notes and hand off without a meeting.",
   },
   {
-    icon: <PlugIcon />,
+    icon: (
+      <IconPlaceholder
+        lucide="PlugIcon"
+        tabler="IconPlug"
+        hugeicons="Plug01Icon"
+        phosphor="PlugIcon"
+        remixicon="RiPlugLine"
+      />
+    ),
     title: "Fifty integrations",
     description: "Connect your warehouse, CRM and billing in a few clicks.",
   },
   {
-    icon: <LockIcon />,
+    icon: (
+      <IconPlaceholder
+        lucide="LockIcon"
+        tabler="IconLock"
+        hugeicons="SquareLock02Icon"
+        phosphor="LockIcon"
+        remixicon="RiLockLine"
+      />
+    ),
     title: "Secure by default",
     description: "SSO, audit logs and fine-grained roles on every plan.",
   },
   {
-    icon: <GaugeIcon />,
+    icon: (
+      <IconPlaceholder
+        lucide="GaugeIcon"
+        tabler="IconGauge"
+        hugeicons="DashboardSpeed01Icon"
+        phosphor="GaugeIcon"
+        remixicon="RiDashboard3Line"
+      />
+    ),
     title: "Fast at any size",
     description:
       "Queries that stay quick from your first event to your billionth.",
@@ -173,7 +210,14 @@ function Logo() {
   return (
     <a href="#" className="flex items-center gap-2 font-semibold">
       <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-        <SparklesIcon className="size-4" />
+        <IconPlaceholder
+          lucide="SparklesIcon"
+          tabler="IconSparkles"
+          hugeicons="SparklesIcon"
+          phosphor="SparkleIcon"
+          remixicon="RiSparklingLine"
+          className="size-4"
+        />
       </span>
       Acme
     </a>
@@ -208,7 +252,13 @@ function Header() {
                 />
               }
             >
-              <MenuIcon />
+              <IconPlaceholder
+                lucide="MenuIcon"
+                tabler="IconMenu2"
+                hugeicons="Menu01Icon"
+                phosphor="ListIcon"
+                remixicon="RiMenuLine"
+              />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
@@ -266,7 +316,15 @@ function Hero() {
   return (
     <section className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 pt-16 pb-12 text-center md:pt-24">
       <Badge variant="secondary">
-        New: smart alerts <ArrowRightIcon data-icon="inline-end" />
+        New: smart alerts{" "}
+        <IconPlaceholder
+          lucide="ArrowRightIcon"
+          tabler="IconArrowRight"
+          hugeicons="ArrowRight02Icon"
+          phosphor="ArrowRightIcon"
+          remixicon="RiArrowRightLine"
+          data-icon="inline-end"
+        />
       </Badge>
       <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
         Know what your product is doing, as it happens
@@ -277,7 +335,15 @@ function Hero() {
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button size="lg">
-          Start for free <ArrowRightIcon data-icon="inline-end" />
+          Start for free{" "}
+          <IconPlaceholder
+            lucide="ArrowRightIcon"
+            tabler="IconArrowRight"
+            hugeicons="ArrowRight02Icon"
+            phosphor="ArrowRightIcon"
+            remixicon="RiArrowRightLine"
+            data-icon="inline-end"
+          />
         </Button>
         <Button size="lg" variant="outline">
           Book a demo
@@ -383,7 +449,14 @@ function Pricing() {
                 <ul className="flex flex-col gap-2 text-sm">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-center gap-2">
-                      <CheckIcon className="size-4 text-primary" />
+                      <IconPlaceholder
+                        lucide="CheckIcon"
+                        tabler="IconCheck"
+                        hugeicons="Tick02Icon"
+                        phosphor="CheckIcon"
+                        remixicon="RiCheckLine"
+                        className="size-4 text-primary"
+                      />
                       {feature}
                     </li>
                   ))}
@@ -470,7 +543,15 @@ function CallToAction() {
           Set up in an afternoon. Free until your team outgrows it.
         </p>
         <Button size="lg" variant="secondary">
-          Get started <ArrowRightIcon data-icon="inline-end" />
+          Get started{" "}
+          <IconPlaceholder
+            lucide="ArrowRightIcon"
+            tabler="IconArrowRight"
+            hugeicons="ArrowRight02Icon"
+            phosphor="ArrowRightIcon"
+            remixicon="RiArrowRightLine"
+            data-icon="inline-end"
+          />
         </Button>
       </div>
     </section>

@@ -2,18 +2,7 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  EllipsisIcon,
-  EllipsisVerticalIcon,
-  EyeOffIcon,
-  GripVerticalIcon,
-  PanelBottomIcon,
-  PanelLeftIcon,
-  PanelRightIcon,
-  PanelTopIcon,
-} from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -96,7 +85,23 @@ function ToolbeltSettings({
             />
           }
         >
-          {vertical ? <EllipsisIcon /> : <EllipsisVerticalIcon />}
+          {vertical ? (
+            <IconPlaceholder
+              lucide="EllipsisIcon"
+              tabler="IconDots"
+              hugeicons="MoreHorizontalIcon"
+              phosphor="DotsThreeIcon"
+              remixicon="RiMoreLine"
+            />
+          ) : (
+            <IconPlaceholder
+              lucide="EllipsisVerticalIcon"
+              tabler="IconDotsVertical"
+              hugeicons="MoreVerticalIcon"
+              phosphor="DotsThreeVerticalIcon"
+              remixicon="RiMore2Line"
+            />
+          )}
         </PopoverTrigger>
       </ToolbeltTip>
       <ToolbeltPopoverContent
@@ -257,7 +262,13 @@ function ToolbeltSettingsPage({
         {label}
         <span className="flex items-center gap-1 text-muted-foreground">
           {summary}
-          <ChevronRightIcon />
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            tabler="IconChevronRight"
+            hugeicons="ArrowRight01Icon"
+            phosphor="CaretRightIcon"
+            remixicon="RiArrowRightSLine"
+          />
         </span>
       </Button>
       {showing &&
@@ -276,7 +287,14 @@ function ToolbeltSettingsPage({
                 // The rows' hover, which a ghost button halves in dark mode
                 className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium dark:hover:bg-muted"
               >
-                <ChevronLeftIcon data-icon="inline-start" />
+                <IconPlaceholder
+                  lucide="ChevronLeftIcon"
+                  tabler="IconChevronLeft"
+                  hugeicons="ArrowLeft01Icon"
+                  phosphor="CaretLeftIcon"
+                  remixicon="RiArrowLeftSLine"
+                  data-icon="inline-start"
+                />
                 {label}
               </Button>
               {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
@@ -298,10 +316,58 @@ const POSITIONS: {
   label: string
   icon: React.ReactNode
 }[] = [
-  { value: "bottom", label: "Bottom", icon: <PanelBottomIcon /> },
-  { value: "top", label: "Top", icon: <PanelTopIcon /> },
-  { value: "left", label: "Left", icon: <PanelLeftIcon /> },
-  { value: "right", label: "Right", icon: <PanelRightIcon /> },
+  {
+    value: "bottom",
+    label: "Bottom",
+    icon: (
+      <IconPlaceholder
+        lucide="PanelBottomIcon"
+        tabler="IconLayoutBottombar"
+        hugeicons="LayoutBottomIcon"
+        phosphor="AlignBottomIcon"
+        remixicon="RiLayoutBottomLine"
+      />
+    ),
+  },
+  {
+    value: "top",
+    label: "Top",
+    icon: (
+      <IconPlaceholder
+        lucide="PanelTopIcon"
+        tabler="IconLayoutNavbar"
+        hugeicons="LayoutTopIcon"
+        phosphor="AlignTopIcon"
+        remixicon="RiLayoutTopLine"
+      />
+    ),
+  },
+  {
+    value: "left",
+    label: "Left",
+    icon: (
+      <IconPlaceholder
+        lucide="PanelLeftIcon"
+        tabler="IconLayoutSidebar"
+        hugeicons="LayoutLeftIcon"
+        phosphor="AlignLeftIcon"
+        remixicon="RiLayoutLeftLine"
+      />
+    ),
+  },
+  {
+    value: "right",
+    label: "Right",
+    icon: (
+      <IconPlaceholder
+        lucide="PanelRightIcon"
+        tabler="IconLayoutSidebarRight"
+        hugeicons="LayoutRightIcon"
+        phosphor="AlignRightIcon"
+        remixicon="RiLayoutRightLine"
+      />
+    ),
+  },
 ]
 
 /** The edge of the page the dock floats at, picked from a dropdown */
@@ -478,7 +544,14 @@ function SortableList({
               }}
               className="flex cursor-grab rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
             >
-              <GripVerticalIcon className="size-3.5" />
+              <IconPlaceholder
+                lucide="GripVerticalIcon"
+                tabler="IconGripVertical"
+                hugeicons="DragDropVerticalIcon"
+                phosphor="DotsSixVerticalIcon"
+                remixicon="RiDraggable"
+                className="size-3.5"
+              />
             </button>
             {item.icon && (
               <span className="flex text-muted-foreground [&_svg]:size-3.5">
@@ -622,7 +695,13 @@ function ToolbeltSettingsHide() {
         aria-label="Hide dev tools"
         onClick={hide}
       >
-        <EyeOffIcon />
+        <IconPlaceholder
+          lucide="EyeOffIcon"
+          tabler="IconEyeOff"
+          hugeicons="ViewOffIcon"
+          phosphor="EyeSlashIcon"
+          remixicon="RiEyeOffLine"
+        />
       </Button>
     </ToolbeltTip>
   )

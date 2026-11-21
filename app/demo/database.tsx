@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { DatabaseIcon } from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { ToolbeltTool } from "@/registry/toolbelt/toolbar/toolbelt"
 
@@ -77,7 +77,15 @@ function DatabaseTool() {
     <ToolbeltTool
       id="database"
       label="Database"
-      icon={<DatabaseIcon />}
+      icon={
+        <IconPlaceholder
+          lucide="DatabaseIcon"
+          tabler="IconDatabase"
+          hugeicons="Database01Icon"
+          phosphor="DatabaseIcon"
+          remixicon="RiDatabase2Line"
+        />
+      }
       display="popover"
       width={280}
     >

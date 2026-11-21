@@ -60,7 +60,7 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a developer toolba
 
 10. Run the typecheck and lint, then tell me what you installed, what you moved into the bar, and the tools you suggest.
 
-About tools, for when you build one: a tool is <ToolbeltTool id label icon>{content}</ToolbeltTool>. It gets a button, a draggable window that remembers where it was (display="popover" for quick ones), a place in the settings, and the More menu when the bar is full. width and height size it; active puts a dot on its button while it changes the page. Keep state that should survive a reload in usePersistedState(key, fallback). A ToolbeltReadout puts a live value in the bar, and clicking it opens its tool. Panels use text-xs and shadcn components, so they match the built-in tools.`
+About tools, for when you build one: a tool is <ToolbeltTool id label icon>{content}</ToolbeltTool>. It gets a button, a draggable window that remembers where it was (display="popover" for quick ones), a place in the settings, and the More menu when the bar is full. width and height size it; active puts a dot on its button while it changes the page. Keep state that should survive a reload in usePersistedState(key, fallback). A ToolbeltReadout puts a live value in the bar, and clicking it opens its tool. Panels use text-xs and shadcn components, so they match the built-in tools: icons from the project's icon library (iconLibrary in components.json), and colours, corners and fonts from its theme tokens, never fixed values.`
 
 /** The prompt's first line, to show where there's room for only one */
 export const SETUP_PROMPT_TITLE = SETUP_PROMPT.split("\n")[0].split(":")[0]

@@ -14,6 +14,7 @@ import { ThemeToggle } from "./theme-toggle"
 const NAV = [
   { label: "Docs", href: "/docs" },
   { label: "Live demo", href: "/demo" },
+  { label: "Playground", href: "/playground" },
 ]
 
 export function SiteHeader() {

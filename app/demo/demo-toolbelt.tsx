@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ChevronLeftIcon } from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 import { useTheme } from "next-themes"
 
 import { cn } from "@/lib/utils"
@@ -76,7 +76,14 @@ function BackToSite() {
         "fixed top-3 left-3 z-[60] h-10 rounded-full bg-background/80 pr-4 pl-2.5 text-sm shadow-lg backdrop-blur-md"
       )}
     >
-      <ChevronLeftIcon data-icon="inline-start" />
+      <IconPlaceholder
+        lucide="ChevronLeftIcon"
+        tabler="IconChevronLeft"
+        hugeicons="ArrowLeft01Icon"
+        phosphor="CaretLeftIcon"
+        remixicon="RiArrowLeftSLine"
+        data-icon="inline-start"
+      />
       Back
     </Link>
   )

@@ -1,14 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  CameraIcon,
-  CheckIcon,
-  CopyIcon,
-  DownloadIcon,
-  LoaderCircleIcon,
-  TriangleAlertIcon,
-} from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 import { domToCanvas } from "modern-screenshot"
 
 import { Button } from "@/components/ui/button"
@@ -203,9 +196,37 @@ function StatusIcon({
   status: Status
   idle: React.ReactNode
 }) {
-  if (status === "busy") return <LoaderCircleIcon className="animate-spin" />
-  if (status === "done") return <CheckIcon />
-  if (status === "failed") return <TriangleAlertIcon />
+  if (status === "busy")
+    return (
+      <IconPlaceholder
+        lucide="LoaderCircleIcon"
+        tabler="IconLoader2"
+        hugeicons="Loading03Icon"
+        phosphor="SpinnerGapIcon"
+        remixicon="RiLoader4Line"
+        className="animate-spin"
+      />
+    )
+  if (status === "done")
+    return (
+      <IconPlaceholder
+        lucide="CheckIcon"
+        tabler="IconCheck"
+        hugeicons="Tick02Icon"
+        phosphor="CheckIcon"
+        remixicon="RiCheckLine"
+      />
+    )
+  if (status === "failed")
+    return (
+      <IconPlaceholder
+        lucide="TriangleAlertIcon"
+        tabler="IconAlertTriangle"
+        hugeicons="Alert02Icon"
+        phosphor="WarningIcon"
+        remixicon="RiAlertLine"
+      />
+    )
   return idle
 }
 
@@ -304,7 +325,18 @@ function ScreenshotPanel() {
           disabled={copyStatus === "busy"}
           onClick={copy}
         >
-          <StatusIcon status={copyStatus} idle={<CopyIcon />} />
+          <StatusIcon
+            status={copyStatus}
+            idle={
+              <IconPlaceholder
+                lucide="CopyIcon"
+                tabler="IconCopy"
+                hugeicons="Copy01Icon"
+                phosphor="CopyIcon"
+                remixicon="RiFileCopyLine"
+              />
+            }
+          />
           {copyStatus === "failed" ? "Failed" : "Copy"}
         </Button>
         <Button
@@ -313,7 +345,18 @@ function ScreenshotPanel() {
           disabled={downloadStatus === "busy"}
           onClick={save}
         >
-          <StatusIcon status={downloadStatus} idle={<DownloadIcon />} />
+          <StatusIcon
+            status={downloadStatus}
+            idle={
+              <IconPlaceholder
+                lucide="DownloadIcon"
+                tabler="IconDownload"
+                hugeicons="Download01Icon"
+                phosphor="DownloadSimpleIcon"
+                remixicon="RiDownloadLine"
+              />
+            }
+          />
           {downloadStatus === "failed" ? "Failed" : "Download"}
         </Button>
       </div>
@@ -328,7 +371,15 @@ function ScreenshotPanel() {
 function ScreenshotTool({
   id = "screenshot",
   label = "Screenshot",
-  icon = <CameraIcon />,
+  icon = (
+    <IconPlaceholder
+      lucide="CameraIcon"
+      tabler="IconCamera"
+      hugeicons="Camera01Icon"
+      phosphor="CameraIcon"
+      remixicon="RiCameraLine"
+    />
+  ),
   display = "popover",
 }: {
   id?: string

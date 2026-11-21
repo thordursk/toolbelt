@@ -3,16 +3,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import {
-  CheckIcon,
-  EllipsisIcon,
-  EllipsisVerticalIcon,
-  EyeOffIcon,
-  GripHorizontalIcon,
-  GripVerticalIcon,
-  InfoIcon,
-  XIcon,
-} from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -91,18 +82,20 @@ const isToolbeltUi = (node: Node) =>
   node instanceof Element && node.closest(`[${UI_ATTRIBUTE}]`) !== null
 
 /**
- * The corners of the dock's triggers: where the browser draws corner shapes,
- * a squircle as round as a 32px button goes, half its height, like an app
- * icon; a rounded square elsewhere. In px, so a wide readout's ends match a
- * square button's. Each is the dock's corner less its padding, so the
- * buttons at the ends follow the dock's curve
+ * The corners of the dock's triggers, from the theme's `--radius`: 12px at
+ * shadcn's 0.625rem, square at 0. Where the browser draws corner shapes, a
+ * squircle, like an app icon; a rounded square elsewhere. A length, not a
+ * percentage, so a wide readout's ends match a square button's
  */
 const TRIGGER_SHAPE =
-  "rounded-[12px] supports-[corner-shape:squircle]:rounded-[16px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
+  "rounded-[calc(var(--radius,0.625rem)*1.2)] supports-[corner-shape:squircle]:rounded-[calc(var(--radius,0.625rem)*1.6)] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
-/** The dock's corners: its triggers' plus its `p-1.5` padding */
+/**
+ * The dock's corners: at shadcn's radius, its triggers' plus its `p-1.5`
+ * padding, so the buttons at its ends follow its curve
+ */
 const DOCK_SHAPE =
-  "rounded-[18px] supports-[corner-shape:squircle]:rounded-[22px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
+  "rounded-[calc(var(--radius,0.625rem)*1.8)] supports-[corner-shape:squircle]:rounded-[calc(var(--radius,0.625rem)*2.2)] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
 /** Space between a window and the bar or the page's edge */
 const WINDOW_GAP = 8
@@ -479,7 +472,14 @@ function ToolbeltInfo({
           />
         }
       >
-        <InfoIcon className="size-3" />
+        <IconPlaceholder
+          lucide="InfoIcon"
+          tabler="IconInfoCircle"
+          hugeicons="InformationCircleIcon"
+          phosphor="InfoIcon"
+          remixicon="RiInformationLine"
+          className="size-3"
+        />
       </HoverCardTrigger>
       <HoverCardContent
         {...ui}
@@ -1034,7 +1034,23 @@ function ToolbeltBar({
               vertical ? "h-4 w-8" : "h-8 w-4"
             )}
           >
-            {vertical ? <GripHorizontalIcon /> : <GripVerticalIcon />}
+            {vertical ? (
+              <IconPlaceholder
+                lucide="GripHorizontalIcon"
+                tabler="IconGripHorizontal"
+                hugeicons="DragDropHorizontalIcon"
+                phosphor="DotsSixIcon"
+                remixicon="RiMoreLine"
+              />
+            ) : (
+              <IconPlaceholder
+                lucide="GripVerticalIcon"
+                tabler="IconGripVertical"
+                hugeicons="DragDropVerticalIcon"
+                phosphor="DotsSixVerticalIcon"
+                remixicon="RiDraggable"
+              />
+            )}
           </button>
         </ToolbeltTip>
         {/* The grip moves the dock; what follows is the dock's content */}
@@ -1626,7 +1642,23 @@ function ToolbeltTools({
                   />
                 }
               >
-                {vertical ? <EllipsisVerticalIcon /> : <EllipsisIcon />}
+                {vertical ? (
+                  <IconPlaceholder
+                    lucide="EllipsisVerticalIcon"
+                    tabler="IconDotsVertical"
+                    hugeicons="MoreVerticalIcon"
+                    phosphor="DotsThreeVerticalIcon"
+                    remixicon="RiMore2Line"
+                  />
+                ) : (
+                  <IconPlaceholder
+                    lucide="EllipsisIcon"
+                    tabler="IconDots"
+                    hugeicons="MoreHorizontalIcon"
+                    phosphor="DotsThreeIcon"
+                    remixicon="RiMoreLine"
+                  />
+                )}
                 {overflowed.some((tool) => tool.active) && <ActiveDot />}
               </DropdownMenuTrigger>
             </ToolbeltTip>
@@ -1652,7 +1684,15 @@ function ToolbeltTools({
                     {tool.active && (
                       <span className="size-1.5 rounded-full bg-primary" />
                     )}
-                    {isOpen(tool.id) && <CheckIcon />}
+                    {isOpen(tool.id) && (
+                      <IconPlaceholder
+                        lucide="CheckIcon"
+                        tabler="IconCheck"
+                        hugeicons="Tick02Icon"
+                        phosphor="CheckIcon"
+                        remixicon="RiCheckLine"
+                      />
+                    )}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
@@ -2107,7 +2147,13 @@ function ToolbeltWindow({
         onPointerCancel={onPointerUp}
       >
         <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
-          <GripVerticalIcon />
+          <IconPlaceholder
+            lucide="GripVerticalIcon"
+            tabler="IconGripVertical"
+            hugeicons="DragDropVerticalIcon"
+            phosphor="DotsSixVerticalIcon"
+            remixicon="RiDraggable"
+          />
           {icon}
           <span className="truncate font-medium text-foreground">{title}</span>
         </div>
@@ -2117,7 +2163,13 @@ function ToolbeltWindow({
           onClick={onClose}
           aria-label={`Close ${title}`}
         >
-          <XIcon />
+          <IconPlaceholder
+            lucide="XIcon"
+            tabler="IconX"
+            hugeicons="Cancel01Icon"
+            phosphor="XIcon"
+            remixicon="RiCloseLine"
+          />
         </Button>
       </div>
       {/* A column, so content that scrolls parts of itself, such as a tool
@@ -2178,7 +2230,13 @@ function ToolbeltHide(
       onClick={hide}
       {...props}
     >
-      <EyeOffIcon />
+      <IconPlaceholder
+        lucide="EyeOffIcon"
+        tabler="IconEyeOff"
+        hugeicons="ViewOffIcon"
+        phosphor="EyeSlashIcon"
+        remixicon="RiEyeOffLine"
+      />
     </ToolbeltAction>
   )
 }

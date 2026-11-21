@@ -2,14 +2,7 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
-import {
-  CheckIcon,
-  ChevronRightIcon,
-  CrosshairIcon,
-  MoonIcon,
-  SunIcon,
-  SwatchBookIcon,
-} from "lucide-react"
+import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
 import {
@@ -419,7 +412,14 @@ function ColorRow({
             role="status"
             className="flex shrink-0 items-center gap-1 text-[0.625rem] text-foreground"
           >
-            <CheckIcon className="size-3" />
+            <IconPlaceholder
+              lucide="CheckIcon"
+              tabler="IconCheck"
+              hugeicons="Tick02Icon"
+              phosphor="CheckIcon"
+              remixicon="RiCheckLine"
+              className="size-3"
+            />
             Copied
           </span>
         ) : (
@@ -505,7 +505,14 @@ function Colors() {
         >
           <h3 className="flex items-center gap-1.5 text-xs font-medium">
             <CollapsibleTrigger className="group/trigger -ml-0.5 flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
-              <ChevronRightIcon className="size-3.5 text-muted-foreground transition-transform group-data-panel-open/trigger:rotate-90 motion-reduce:transition-none" />
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                tabler="IconChevronRight"
+                hugeicons="ArrowRight01Icon"
+                phosphor="CaretRightIcon"
+                remixicon="RiArrowRightSLine"
+                className="size-3.5 text-muted-foreground transition-transform group-data-panel-open/trigger:rotate-90 motion-reduce:transition-none"
+              />
               {group}
               <span className="font-normal text-muted-foreground tabular-nums">
                 {tokens.length}
@@ -939,8 +946,7 @@ type InspectedRow = {
   contrast?: number | null
 }
 
-const SWATCH =
-  "size-4 shrink-0 rounded-[3px] ring-1 ring-foreground/15 ring-inset"
+const SWATCH = "size-4 shrink-0 rounded-sm ring-1 ring-foreground/15 ring-inset"
 
 function colorRow(
   label: string,
@@ -1164,10 +1170,7 @@ function ElementInspector({ onStop }: { onStop: () => void }) {
     >
       {target && rows && rect && (
         <>
-          <div
-            ref={box}
-            className="fixed rounded-[2px] bg-sky-500/15 outline-1 outline-sky-500"
-          />
+          <div ref={box} className="fixed bg-ring/15 outline-1 outline-ring" />
           <div
             ref={card}
             className="fixed top-0 left-0 flex w-72 flex-col gap-1.5 rounded-lg border bg-popover p-2.5 text-popover-foreground shadow-lg"
@@ -1299,7 +1302,13 @@ function DesignTokensPanel({
               onPressedChange={setInspecting}
               className="h-6 min-w-6 px-1.5"
             >
-              <CrosshairIcon />
+              <IconPlaceholder
+                lucide="CrosshairIcon"
+                tabler="IconCrosshair"
+                hugeicons="CrosshairIcon"
+                phosphor="CrosshairIcon"
+                remixicon="RiCrosshair2Line"
+              />
             </Toggle>
           </ToolbeltTip>
           <ToggleGroup
@@ -1315,14 +1324,26 @@ function DesignTokensPanel({
               aria-label="Light"
               className="h-6 min-w-6 px-1.5"
             >
-              <SunIcon />
+              <IconPlaceholder
+                lucide="SunIcon"
+                tabler="IconSun"
+                hugeicons="Sun03Icon"
+                phosphor="SunIcon"
+                remixicon="RiSunLine"
+              />
             </ToggleGroupItem>
             <ToggleGroupItem
               value="dark"
               aria-label="Dark"
               className="h-6 min-w-6 px-1.5"
             >
-              <MoonIcon />
+              <IconPlaceholder
+                lucide="MoonIcon"
+                tabler="IconMoon"
+                hugeicons="Moon02Icon"
+                phosphor="MoonIcon"
+                remixicon="RiMoonLine"
+              />
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
@@ -1365,7 +1386,15 @@ function DesignTokensReadout(props: ModeProps) {
 function DesignTokensTool({
   id = "tokens",
   label = "Tokens",
-  icon = <SwatchBookIcon />,
+  icon = (
+    <IconPlaceholder
+      lucide="SwatchBookIcon"
+      tabler="IconPalette"
+      hugeicons="SwatchIcon"
+      phosphor="SwatchesIcon"
+      remixicon="RiPaletteLine"
+    />
+  ),
   display = "window",
   ...modeProps
 }: ModeProps & {
