@@ -13,6 +13,7 @@ import {
 import { SiteHeader } from "../_landing/hero"
 import { DocsNav } from "./docs-nav"
 import { PromptCard } from "../_landing/prompt-card"
+import { ShortcutShowcase } from "../_landing/shortcut-showcase"
 import { SETUP_PROMPT } from "../_landing/setup-prompt"
 import {
   BuiltInToolList,
@@ -160,6 +161,7 @@ export default function DocsPage() {
 
           <Section id="parts">
             <BarParts />
+            <ShortcutShowcase />
           </Section>
 
           <Section id="built-in">

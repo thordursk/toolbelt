@@ -22,9 +22,9 @@ export const BAR_PARTS = [
  * larger: 40px buttons in an 8px padding, a squircle where the browser draws
  * corner shapes
  */
-const DOCK_SHAPE =
+export const DOCK_SHAPE =
   "rounded-[22px] supports-[corner-shape:squircle]:rounded-[28px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
-const BUTTON_SHAPE =
+export const BUTTON_SHAPE =
   "rounded-[14px] supports-[corner-shape:squircle]:rounded-[20px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
 const Divider = () => <span className="h-5 w-px shrink-0 bg-border" />
