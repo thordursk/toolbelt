@@ -94,6 +94,9 @@ const GRIP_GAP = 4
 const GRIP_HIT = 16
 const GRIP = { thickness: 5, length: 40 }
 
+/** How far inside the frame its size shows, from the side being dragged */
+const SIZE_LABEL_INSET = 8
+
 const clampSize = (size: number) =>
   Math.round(Math.min(FRAME_SIZE.max, Math.max(FRAME_SIZE.min, size)))
 
@@ -486,6 +489,31 @@ function ViewportStage({
     },
   }
 
+  // Where the size shows while a side is dragged: inside the frame, beside
+  // that side's grip
+  const sizeLabel: Record<Side, React.CSSProperties> = {
+    left: {
+      left: x + SIZE_LABEL_INSET,
+      top: y + height / 2,
+      translate: "0 -50%",
+    },
+    right: {
+      left: x + width - SIZE_LABEL_INSET,
+      top: y + height / 2,
+      translate: "-100% -50%",
+    },
+    top: {
+      left: x + width / 2,
+      top: y + SIZE_LABEL_INSET,
+      translate: "-50% 0",
+    },
+    bottom: {
+      left: x + width / 2,
+      top: y + height - SIZE_LABEL_INSET,
+      translate: "-50% -100%",
+    },
+  }
+
   return createPortal(
     <div
       data-slot="viewport-stage"
@@ -546,6 +574,17 @@ function ViewportStage({
           </div>
         )
       })}
+      {/* The frame's size while a grip is dragged, inside the frame by it */}
+      {dragging && (
+        <span
+          aria-hidden="true"
+          data-slot="viewport-size"
+          className="pointer-events-none absolute z-10 rounded-sm border bg-background/90 px-1 font-mono text-[0.625rem] text-muted-foreground tabular-nums shadow-sm"
+          style={sizeLabel[dragging]}
+        >
+          {size.width} × {size.height}
+        </span>
+      )}
       {/* Holds the resize cursor, and keeps the iframe from taking the
           pointer, while a grip is dragged */}
       {dragging && (
