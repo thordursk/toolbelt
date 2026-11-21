@@ -30,7 +30,7 @@ const TOOL_TAGLINES: Record<string, string> = {
   performance: "FPS, React commits and Web Vitals, live",
   viewport: "Any device size, with real media queries",
   screenshot: "A PNG of the screen or the full page",
-  "design-tokens": "Every colour token, copied in any format",
+  "design-tokens": "Every colour token, and the ones any element uses",
 }
 
 /** The built-in tools, from the registry, in the order the bar shows them */
