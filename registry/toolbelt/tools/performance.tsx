@@ -151,7 +151,10 @@ function NoneYet({ children }: { children: React.ReactNode }) {
   return <p className="text-xs text-muted-foreground">{children}</p>
 }
 
-/** A measurement in a tile; `tip` explains the label on hover */
+/**
+ * A measurement as a row: its label, then its context and its value at the
+ * end, where the values line up. `tip` explains the label on hover
+ */
 function Metric({
   label,
   value,
@@ -166,33 +169,30 @@ function Metric({
   tip?: string
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-md border p-2">
+    <div className="flex h-8 min-w-0 items-center gap-3 border-t text-xs">
       {tip ? (
         <ToolbeltTip content={tip} delay={400}>
-          <span className="w-fit truncate text-[0.625rem] text-muted-foreground underline decoration-dotted underline-offset-2">
+          <span className="shrink-0 text-muted-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2">
             {label}
           </span>
         </ToolbeltTip>
       ) : (
-        <span className="truncate text-[0.625rem] text-muted-foreground">
-          {label}
-        </span>
+        <span className="shrink-0 text-muted-foreground">{label}</span>
       )}
-      <span className="text-sm">
+      <span className="ml-auto min-w-0 truncate text-right text-muted-foreground/70">
+        {hint}
+      </span>
+      <span className="shrink-0 text-foreground">
         <Rated rating={rating}>{value}</Rated>
       </span>
-      {hint && (
-        <span className="truncate text-[0.625rem] text-muted-foreground">
-          {hint}
-        </span>
-      )}
     </div>
   )
 }
 
+/** Rows, in two columns where the window is wide enough for them */
 function MetricGrid({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-x-6">
       {children}
     </div>
   )
