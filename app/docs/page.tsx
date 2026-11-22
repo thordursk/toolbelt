@@ -119,7 +119,7 @@ const LEDES: Record<string, string> = {
   parts:
     "A grip to move the bar to any edge of the page, live readouts, a button per tool, and settings at the end.",
   "built-in":
-    "Four tools for the jobs every app has. Copy a tool's prompt to add it to your toolbelt.",
+    "Tools for the jobs every app has, so you don't build them yourself. Pick the ones you want when you set up; copy a tool's prompt to add one later.",
   "your-own":
     "The tools worth having are the ones only your app needs. A tool is an id, a label, an icon and your content. It gets a button, a window that remembers where it was, and a place in the settings.",
   existing:

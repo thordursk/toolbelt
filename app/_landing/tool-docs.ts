@@ -2,8 +2,8 @@ import { REGISTRY_URL } from "./site"
 
 /**
  * The built-in tools' details, for the docs and the landing page's sheets:
- * what each is for, what's in it, the props it takes beyond every tool's,
- * and a prompt that adds it to a project whose toolbelt doesn't have it yet
+ * what each is for, what's in it, and a prompt that adds it to a project
+ * whose toolbelt doesn't have it yet
  */
 
 export type ToolDoc = {
@@ -11,8 +11,6 @@ export type ToolDoc = {
   overview: string
   /** What's in it, a short row each */
   parts: { title: string; description: string }[]
-  /** The props it takes beyond every tool's */
-  props?: string[]
   /** The tool as the bar renders it */
   element: string
   /** What its prompt adds once the tool is in the bar */
@@ -49,7 +47,6 @@ export const TOOL_DOCS: Record<string, ToolDoc> = {
       { title: "Any size", description: "Type it, or drag the frame's grips" },
       { title: "Breakpoints", description: "Which one the width reaches" },
     ],
-    props: ["devices", "breakpoints", "defaultFrame"],
     element: "<ViewportTool />",
     setup: readoutSetup("viewport", "Viewport", "ViewportReadout"),
   },
@@ -77,7 +74,6 @@ export const TOOL_DOCS: Record<string, ToolDoc> = {
       },
       { title: "Mode", description: "Switch light and dark" },
     ],
-    props: ["mode", "onModeChange"],
     element: "<DesignTokensTool />",
     setup:
       "If the project uses next-themes, give it mode={resolvedTheme} onModeChange={setTheme}, so its light and dark switch goes through the theme library.",
