@@ -1,5 +1,7 @@
 import Image, { type StaticImageData } from "next/image"
 
+import { cn } from "@/lib/utils"
+
 import { BUILT_IN_TOOLS, QuietLink } from "../_landing/site"
 import designTokensDark from "./images/design-tokens-dark.png"
 import designTokensLight from "./images/design-tokens-light.png"
@@ -28,6 +30,9 @@ const IMAGES: Record<
 // Captured at 2x; shown at one scale, so every tool's text is the same size
 const SCALE = 0.7 / 2
 
+/** How much of a tall tool shows, in px: the top, fading out (`max-h-56`) */
+const SHOWN_HEIGHT = 224
+
 export function BuiltInToolDetails() {
   return (
     <>
@@ -37,8 +42,14 @@ export function BuiltInToolDetails() {
           return (
             <article key={tool.name} className="flex flex-col gap-3">
               {images && (
-                // The top of the tool, fading out where a tall one runs on
-                <div className="flex h-56 justify-center overflow-hidden rounded-xl border bg-muted/40 [mask-image:linear-gradient(to_bottom,black_80%,transparent)] px-4 pt-6">
+                // The tool as it is, or the top of a tall one, fading out
+                <div
+                  className={cn(
+                    "flex max-h-56 overflow-hidden",
+                    images.light.height * SCALE > SHOWN_HEIGHT &&
+                      "[mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
+                  )}
+                >
                   {(["light", "dark"] as const).map((mode) => (
                     <Image
                       key={mode}
