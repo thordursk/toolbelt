@@ -1,36 +1,71 @@
+import Image, { type StaticImageData } from "next/image"
+
 import { BUILT_IN_TOOLS, QuietLink } from "../_landing/site"
+import designTokensDark from "./images/design-tokens-dark.png"
+import designTokensLight from "./images/design-tokens-light.png"
+import performanceDark from "./images/performance-dark.png"
+import performanceLight from "./images/performance-light.png"
+import screenshotDark from "./images/screenshot-dark.png"
+import screenshotLight from "./images/screenshot-light.png"
+import viewportDark from "./images/viewport-dark.png"
+import viewportLight from "./images/viewport-light.png"
 
 /**
- * The built-in tools for the docs, a few sentences each on what they do. The
- * names and icons come from the registry, as the landing page's do
+ * The built-in tools for the docs: each one's window or popover, captured
+ * from the demo in light and dark, with its name and line from the registry
  */
 
-const DETAILS: Record<string, string> = {
-  performance:
-    "Shows how the page is running while you use it: the frame rate and a chart of its last minute, blocking time, React commits, Web Vitals, memory and DOM size, with a dot on any value that needs attention. It also lists the slowest interactions, commits and long tasks, and its readout keeps the frame rate in the bar.",
-  viewport:
-    "Shows your app at any device's size, or one you drag the frame to, in a frame of that width, so media queries and responsive classes behave as they would on that device. It shows the breakpoint you're in, and the other tools, from Screenshot to Design tokens, work on the framed page.",
-  screenshot:
-    "Copies or downloads a PNG of the screen, the whole page, or an element you pick on it, with the toolbelt left out. While Viewport frames the app, it captures the framed page at the frame's size.",
-  "design-tokens":
-    "Lists your theme's colour tokens as the current mode resolves them, with the contrast of each foreground pair, and copies any of them in the format you pick. It also shows your radius and type scales, switches between light and dark, and inspects any element on the page for the tokens it uses.",
+const IMAGES: Record<
+  string,
+  { light: StaticImageData; dark: StaticImageData }
+> = {
+  performance: { light: performanceLight, dark: performanceDark },
+  viewport: { light: viewportLight, dark: viewportDark },
+  screenshot: { light: screenshotLight, dark: screenshotDark },
+  "design-tokens": { light: designTokensLight, dark: designTokensDark },
 }
+
+// Captured at 2x; shown at one scale, so every tool's text is the same size
+const SCALE = 0.7 / 2
 
 export function BuiltInToolDetails() {
   return (
     <>
-      <div className="flex flex-col gap-6">
-        {BUILT_IN_TOOLS.map((tool) => (
-          <article key={tool.name} className="flex flex-col gap-1.5">
-            <h3 className="flex items-center gap-2 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">
-              {tool.icon}
-              {tool.title}
-            </h3>
-            <p className="text-sm text-pretty text-muted-foreground">
-              {DETAILS[tool.name] ?? tool.description}
-            </p>
-          </article>
-        ))}
+      <div className="grid gap-6 sm:grid-cols-2">
+        {BUILT_IN_TOOLS.map((tool) => {
+          const images = IMAGES[tool.name]
+          return (
+            <article key={tool.name} className="flex flex-col gap-3">
+              {images && (
+                // The top of the tool, fading out where a tall one runs on
+                <div className="flex h-56 justify-center overflow-hidden rounded-xl border bg-muted/40 [mask-image:linear-gradient(to_bottom,black_80%,transparent)] px-4 pt-6">
+                  {(["light", "dark"] as const).map((mode) => (
+                    <Image
+                      key={mode}
+                      src={images[mode]}
+                      alt={`The ${tool.title} tool`}
+                      style={{ width: images[mode].width * SCALE }}
+                      className={
+                        mode === "light"
+                          ? "h-auto max-w-full self-start dark:hidden"
+                          : "hidden h-auto max-w-full self-start dark:block"
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-col gap-0.5">
+                <h3 className="flex items-center gap-2 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">
+                  {tool.icon}
+                  {tool.title}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {tool.description}
+                </p>
+              </div>
+            </article>
+          )
+        })}
       </div>
       <QuietLink href="/demo">Try them in the demo</QuietLink>
     </>

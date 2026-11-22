@@ -118,8 +118,7 @@ const LEDES: Record<string, string> = {
     "Paste this into your coding agent. It asks which tools you want, sets up the bar, and suggests tools for your app. Then press ⌘. to hide and show it.",
   parts:
     "A grip to move the bar to any edge of the page, live readouts, a button per tool, and settings at the end.",
-  "built-in":
-    "Four tools for the jobs every app has. Each is a tool like yours, in your project to read and change.",
+  "built-in": "Four tools for the jobs every app has.",
   "your-own":
     "The tools worth having are the ones only your app needs. A tool is an id, a label, an icon and your content. It gets a button, a window that remembers where it was, and a place in the settings.",
   existing:
