@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <style>
+    :root { color: #0a0a0a; }
+    @media (prefers-color-scheme: dark) { :root { color: #fafafa; } }
+  </style>
+  <mask id="dots">
+    <rect width="24" height="24" fill="#fff" />
+    <circle cx="6.5" cy="17.75" r="1" fill="#000" />
+    <circle cx="9.5" cy="17.75" r="1" fill="#000" />
+  </mask>
+  <rect x="2.75" y="3.75" width="18.5" height="16.5" rx="4" stroke="currentColor" stroke-width="1.5" />
+  <rect x="2" y="14.5" width="20" height="6.5" rx="3" fill="currentColor" mask="url(#dots)" />
+</svg>
