@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
+import { OverflowFade } from "./overflow-fade"
 import { CopyPromptButton } from "./prompt-card"
 import { BUILT_IN_TOOLS, ItemList, QuietLink } from "./site"
 import { TOOL_DOCS, toolPrompt } from "./tool-docs"
@@ -38,23 +39,6 @@ const IMAGES: Record<
 
 const DENSITY = 2
 
-const ROOM = { width: 420, height: 280 }
-const PHONE_ROOM = { width: 240, height: 280 }
-
-const FADE_DOWN = "linear-gradient(to bottom, black 75%, transparent)"
-const FADE_RIGHT = "linear-gradient(to right, black 80%, transparent)"
-
-const fadesFor = (
-  size: { width: number; height: number },
-  room: { width: number; height: number }
-) =>
-  [
-    size.height > room.height && FADE_DOWN,
-    size.width > room.width && FADE_RIGHT,
-  ]
-    .filter(Boolean)
-    .join(", ") || "none"
-
 function ToolFigure({
   images,
   alt,
@@ -64,25 +48,11 @@ function ToolFigure({
 }) {
   const width = images.light.width / DENSITY
   const height = images.light.height / DENSITY
-  const size = { width, height }
   return (
-    <div
-      className="h-80 shrink-0 overflow-hidden rounded-xl border bg-background [--dot:color-mix(in_oklch,var(--foreground)_18%,transparent)] dark:[--dot:var(--border)]"
-      style={{
-        backgroundImage:
-          "radial-gradient(circle, var(--dot) 1px, transparent 1.5px)",
-        backgroundSize: "20px 20px",
-        backgroundPosition: "center",
-      }}
-    >
-      <div
-        className="flex size-full items-center-safe justify-center-safe [mask-image:var(--fade)] [mask-composite:intersect] p-5 max-sm:[mask-image:var(--fade-phone)]"
-        style={
-          {
-            "--fade": fadesFor(size, ROOM),
-            "--fade-phone": fadesFor(size, PHONE_ROOM),
-          } as React.CSSProperties
-        }
+    <div className="h-80 shrink-0 overflow-hidden rounded-xl border bg-background dot-grid">
+      <OverflowFade
+        size={{ width, height }}
+        className="flex size-full items-center-safe justify-center-safe p-5"
       >
         {(["light", "dark"] as const).map((mode) => (
           <Image
@@ -98,7 +68,7 @@ function ToolFigure({
             )}
           />
         ))}
-      </div>
+      </OverflowFade>
     </div>
   )
 }

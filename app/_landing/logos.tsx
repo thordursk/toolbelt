@@ -114,15 +114,36 @@ export function NextLogo({ className }: LogoProps) {
   )
 }
 
-const DISKS = [18, 27.5, 37]
-const DISK_HEIGHT = 7
+const TILE = 64
+const DISK_COUNT = 3
+export const DISK_HEIGHT = 7
+export const DISK_GAP = 2.5
+export const DISK_RY = 5
+export const DISK_SHADOW_DROP = 2.5
+
+export const DISK_STACK_HEIGHT =
+  DISK_RY +
+  (DISK_COUNT - 1) * (DISK_HEIGHT + DISK_GAP) +
+  DISK_HEIGHT +
+  DISK_RY +
+  DISK_SHADOW_DROP
+
+export const DISKS = Array.from(
+  { length: DISK_COUNT },
+  (_, index) =>
+    (TILE - DISK_STACK_HEIGHT) / 2 + DISK_RY + index * (DISK_HEIGHT + DISK_GAP)
+)
 
 const diskSide = (top: number) =>
-  `M17 ${top}v${DISK_HEIGHT}a15 5 0 0 0 30 0v-${DISK_HEIGHT}Z`
+  `M17 ${top}v${DISK_HEIGHT}a15 ${DISK_RY} 0 0 0 30 0v-${DISK_HEIGHT}Z`
 
 export function DatabaseLogo({ className }: LogoProps) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+    <svg
+      viewBox={`0 0 ${TILE} ${TILE}`}
+      aria-hidden="true"
+      className={className}
+    >
       <defs>
         <linearGradient
           id="database-disk"
@@ -135,16 +156,20 @@ export function DatabaseLogo({ className }: LogoProps) {
           <stop offset="1" stopColor="#27272a" />
         </linearGradient>
       </defs>
-      <g transform="translate(0 2.5)" fill="#000" fillOpacity=".35">
+      <g
+        transform={`translate(0 ${DISK_SHADOW_DROP})`}
+        fill="#000"
+        fillOpacity=".35"
+      >
         {DISKS.map((top) => (
           <path key={top} d={diskSide(top)} />
         ))}
-        <ellipse cx="32" cy={DISKS[0]} rx="15" ry="5" />
+        <ellipse cx="32" cy={DISKS[0]} rx="15" ry={DISK_RY} />
       </g>
       {[...DISKS].reverse().map((top) => (
         <g key={top}>
           <path d={diskSide(top)} fill="url(#database-disk)" />
-          <ellipse cx="32" cy={top} rx="15" ry="5" fill="#18181b" />
+          <ellipse cx="32" cy={top} rx="15" ry={DISK_RY} fill="#18181b" />
           <circle
             cx="40"
             cy={top + 8}
@@ -159,7 +184,7 @@ export function DatabaseLogo({ className }: LogoProps) {
         cx="32"
         cy={DISKS[0]}
         rx="15"
-        ry="5"
+        ry={DISK_RY}
         fill="#71717a"
         stroke="#a1a1aa"
         strokeOpacity=".6"
