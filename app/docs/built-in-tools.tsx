@@ -26,23 +26,23 @@ const IN_THE_BAR = `<ToolbeltBar>
   </ToolbeltTools>
 </ToolbeltBar>`
 
-/** The idea, a short paragraph a point */
+/** The idea, a line a point */
 const IDEAS = [
   {
     title: "Yours to change",
-    body: "They're installed into your project like the rest of the toolbelt, a file each in toolbelt/tools/. Change what they show, cut what you don't use, or start your own tool from one.",
+    body: "A file each in toolbelt/tools/, to edit or copy.",
   },
   {
-    title: "Built like your tools",
-    body: "Each is a ToolbeltTool, the same as the ones you write: a button, a window that remembers where it was, and a place in the settings. Their panels are exported too, such as PerformancePanel, to use inside a tool of your own.",
+    title: "Built like yours",
+    body: "Each is a ToolbeltTool, with its panel exported.",
   },
   {
-    title: "In your app's style",
-    body: "They use your theme's tokens and your icon library, so they look like the rest of your app, light and dark.",
+    title: "In your style",
+    body: "Your theme's tokens and your icon library.",
   },
   {
     title: "Better together",
-    body: "While the Viewport tool frames the app, Screenshot captures the framed page and the Design tokens inspector picks elements in it.",
+    body: "Screenshot and the inspector work in Viewport's frame.",
   },
 ]
 
@@ -81,15 +81,9 @@ export function BuiltInToolDocs() {
       </div>
 
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium">Using them</h3>
-          <p className="text-sm text-pretty text-muted-foreground">
-            Put them in the bar beside your own, in the order you want. A
-            readout shows a live value in the bar, and a click on it opens its
-            tool. Anyone can hide a tool or a readout from the bar&apos;s
-            settings.
-          </p>
-        </div>
+        <h3 className="text-sm font-medium">
+          Put them in the bar beside your own
+        </h3>
         <CodeBlock
           code={IN_THE_BAR}
           language="tsx"
