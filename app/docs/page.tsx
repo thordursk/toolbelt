@@ -11,16 +11,12 @@ import {
   TanStackLogo,
 } from "../_landing/logos"
 import { SiteHeader } from "../_landing/hero"
+import { BuiltInToolDetails } from "./built-in-tools"
 import { DocsNav } from "./docs-nav"
 import { PromptCard } from "../_landing/prompt-card"
 import { ShortcutShowcase } from "../_landing/shortcut-showcase"
 import { SETUP_PROMPT } from "../_landing/setup-prompt"
-import {
-  BuiltInToolList,
-  Container,
-  ItemList,
-  PageSection,
-} from "../_landing/site"
+import { Container, ItemList, PageSection } from "../_landing/site"
 
 export const metadata: Metadata = {
   title: "Docs · toolbelt",
@@ -122,7 +118,8 @@ const LEDES: Record<string, string> = {
     "Paste this into your coding agent. It asks which tools you want, sets up the bar, and suggests tools for your app. Then press ⌘. to hide and show it.",
   parts:
     "A grip to move the bar to any edge of the page, live readouts, a button per tool, and settings at the end.",
-  "built-in": "Four tools for the jobs every app has.",
+  "built-in":
+    "Four tools for the jobs every app has. Each is a tool like yours, in your project to read and change.",
   "your-own":
     "The tools worth having are the ones only your app needs. A tool is an id, a label, an icon and your content. It gets a button, a window that remembers where it was, and a place in the settings.",
   existing:
@@ -165,7 +162,7 @@ export default function DocsPage() {
           </Section>
 
           <Section id="built-in">
-            <BuiltInToolList />
+            <BuiltInToolDetails />
           </Section>
 
           <Section id="your-own">

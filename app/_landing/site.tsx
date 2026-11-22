@@ -223,21 +223,3 @@ export function QuietLink({
     </Link>
   )
 }
-
-/** The built-in tools as a list, and a way to try them */
-export function BuiltInToolList() {
-  return (
-    <>
-      <ItemList
-        titleClassName="sm:w-32"
-        items={BUILT_IN_TOOLS.map((tool) => ({
-          key: tool.name,
-          icon: tool.icon,
-          title: tool.title,
-          description: tool.description,
-        }))}
-      />
-      <QuietLink href="/demo">Try them in the live demo</QuietLink>
-    </>
-  )
-}
