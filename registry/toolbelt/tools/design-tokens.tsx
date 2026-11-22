@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { createPortal } from "react-dom"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
@@ -40,6 +39,10 @@ import {
   useToolbelt,
   type ToolDisplay,
 } from "@/registry/toolbelt/toolbar/toolbelt"
+import {
+  ToolbeltPicker,
+  describeElement,
+} from "@/registry/toolbelt/toolbar/toolbelt-picker"
 
 /**
  * The Design tokens tool: the theme's tokens as the current mode resolves
@@ -817,46 +820,6 @@ function Type() {
   )
 }
 
-/** The Viewport tool's framed page, which has a document of its own */
-const framedPage = () =>
-  document.querySelector<HTMLIFrameElement>(
-    `iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`
-  )
-
-/**
- * Whether a node can be inspected: an element on the page, not the
- * toolbelt's own UI, nor the frame the Viewport tool shows the page in,
- * whose page is inspected instead. Duck-typed, since an element in the
- * frame isn't an instance of this window's `Element`
- */
-const isInspectable = (node: EventTarget | null): node is Element =>
-  node !== null &&
-  typeof (node as Element).closest === "function" &&
-  (node as Element).closest(`[${TOOLBELT_UI_ATTRIBUTE}]`) === null &&
-  !(node as Element).matches(`iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`)
-
-/**
- * Where an element is on this page. One in the framed page is offset by
- * the frame and scaled as the frame is
- */
-function pageRect(element: Element) {
-  const rect = element.getBoundingClientRect()
-  const view = element.ownerDocument.defaultView
-  const frame =
-    view && view !== window
-      ? (view.frameElement as HTMLIFrameElement | null)
-      : null
-  if (!frame) return rect
-  const box = frame.getBoundingClientRect()
-  const scale = box.width / frame.offsetWidth || 1
-  return new DOMRect(
-    box.left + rect.left * scale,
-    box.top + rect.top * scale,
-    rect.width * scale,
-    rect.height * scale
-  )
-}
-
 type InspectToken = ColorToken & { rgb: number[] | null }
 
 /** Every colour token in `doc`, flat, with its sRGB to match colours against */
@@ -938,20 +901,6 @@ function backgroundBehind(element: Element) {
     if (rgb && rgb[3] > 0) return color
   }
   return view.getComputedStyle(element.ownerDocument.body).backgroundColor
-}
-
-/** The element as the browser's inspector names it */
-function describeElement(element: Element) {
-  const classes = Array.from(element.classList)
-  return (
-    element.tagName.toLowerCase() +
-    (element.id ? `#${element.id}` : "") +
-    classes
-      .slice(0, 3)
-      .map((name) => `.${name}`)
-      .join("") +
-    (classes.length > 3 ? "…" : "")
-  )
 }
 
 type InspectedRow = {
@@ -1064,202 +1013,121 @@ function inspectElement(
   return rows
 }
 
-/** Room kept between the card and the element or the page's edge */
-const INSPECT_GAP = 8
+/** An element's colours, corners and type, each with the token behind it */
+function InspectCard({
+  element,
+  held,
+  tokensOf,
+  scales,
+}: {
+  element: Element
+  held: boolean
+  tokensOf: (doc: Document) => InspectToken[]
+  scales: ScaleTokens
+}) {
+  const rows = React.useMemo(
+    () => inspectElement(element, tokensOf(element.ownerDocument), scales),
+    [element, tokensOf, scales]
+  )
+  // Its own size, not as the frame shows it
+  const rect = element.getBoundingClientRect()
+  return (
+    <div className="flex w-72 flex-col gap-1.5 p-2.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="truncate font-mono text-[0.625rem] text-foreground">
+          {describeElement(element)}
+        </span>
+        <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+          {Math.round(rect.width)} × {Math.round(rect.height)}
+        </span>
+      </div>
+      <div className="flex flex-col">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="flex min-w-0 items-center gap-2 py-1 text-xs"
+          >
+            <span className="w-16 shrink-0 text-muted-foreground">
+              {row.label}
+            </span>
+            {row.preview}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span
+                className={cn(
+                  "truncate font-mono text-[0.625rem]",
+                  row.token ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {row.token
+                  ? row.token.slice(2).replace(" · --", " · ")
+                  : "no token"}
+              </span>
+              <span className="truncate font-mono text-[0.625rem] text-muted-foreground">
+                {row.value}
+              </span>
+            </span>
+            {row.contrast != null && (
+              <span
+                className={cn(
+                  "shrink-0 font-mono text-[0.625rem] tabular-nums",
+                  row.contrast < 4.5
+                    ? "text-destructive"
+                    : "text-muted-foreground"
+                )}
+              >
+                {row.contrast.toFixed(1)}:1
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      <span className="text-[0.625rem] text-muted-foreground/70">
+        {held
+          ? "Click another element, or Esc to stop"
+          : "Click to keep this one, Esc to stop"}
+      </span>
+    </div>
+  )
+}
 
 /**
- * Picks an element on the page, or in the Viewport tool's frame, as the
- * browser's inspector does: the one under the pointer is outlined, with a
- * card of its colours, corners and type and the token behind each. A click
- * keeps that element until another is clicked; Escape stops. Clicks on the
- * page don't reach it while inspecting
+ * Inspects elements on the page, or in the Viewport tool's frame: the one
+ * under the pointer is outlined, with a card of its colours, corners and
+ * type and the token behind each. A click keeps that element until another
+ * is clicked; Escape stops
  */
 function ElementInspector({ onStop }: { onStop: () => void }) {
-  const [target, setTarget] = React.useState<Element | null>(null)
-  const [pinned, setPinned] = React.useState(false)
-  const pinnedRef = React.useRef(false)
-  const box = React.useRef<HTMLDivElement>(null)
-  const card = React.useRef<HTMLDivElement>(null)
+  const [held, setHeld] = React.useState<Element | null>(null)
   // Read once a mode for each document an element is inspected in: the
   // panel keys the inspector on the mode, and a framed page can be in
   // another mode than this one
   const [tokensByDocument] = React.useState(
     () => new Map<Document, InspectToken[]>()
   )
+  const tokensOf = React.useCallback(
+    (doc: Document) => {
+      let tokens = tokensByDocument.get(doc)
+      if (!tokens) {
+        tokens = readInspectTokens(doc)
+        tokensByDocument.set(doc, tokens)
+      }
+      return tokens
+    },
+    [tokensByDocument]
+  )
   const [scales] = React.useState(readScaleTokens)
-  const stop = React.useEffectEvent(onStop)
 
-  React.useEffect(() => {
-    const docs = [document, framedPage()?.contentDocument].filter(
-      (doc): doc is Document => !!doc
-    )
-    const onMove = (e: PointerEvent) => {
-      if (!pinnedRef.current && isInspectable(e.target)) setTarget(e.target)
-    }
-    // The page's own handlers never hear a press while inspecting
-    const onPress = (e: Event) => {
-      if (!isInspectable(e.target)) return
-      e.preventDefault()
-      e.stopPropagation()
-      if (e.type !== "click") return
-      pinnedRef.current = true
-      setPinned(true)
-      setTarget(e.target)
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") stop()
-    }
-    const presses = [
-      "pointerdown",
-      "mousedown",
-      "pointerup",
-      "mouseup",
-      "click",
-    ]
-    const cursors = docs.map((doc) => {
-      const style = doc.createElement("style")
-      style.textContent = `*:not([${TOOLBELT_UI_ATTRIBUTE}], [${TOOLBELT_UI_ATTRIBUTE}] *) { cursor: crosshair !important }`
-      doc.head.append(style)
-      return style
-    })
-    for (const doc of docs) {
-      doc.addEventListener("pointermove", onMove, true)
-      doc.addEventListener("keydown", onKeyDown, true)
-      for (const type of presses) doc.addEventListener(type, onPress, true)
-    }
-    return () => {
-      for (const style of cursors) style.remove()
-      for (const doc of docs) {
-        doc.removeEventListener("pointermove", onMove, true)
-        doc.removeEventListener("keydown", onKeyDown, true)
-        for (const type of presses) {
-          doc.removeEventListener(type, onPress, true)
-        }
-      }
-    }
-  }, [])
-
-  // Follows the element every frame, as it scrolls, moves or resizes
-  React.useEffect(() => {
-    if (!target) return
-    let frame = 0
-    const place = () => {
-      const outline = box.current
-      const details = card.current
-      if (outline && details && target.isConnected) {
-        const rect = pageRect(target)
-        Object.assign(outline.style, {
-          left: `${rect.left}px`,
-          top: `${rect.top}px`,
-          width: `${rect.width}px`,
-          height: `${rect.height}px`,
-        })
-        // Under the element, or over it where there's no room, or inside
-        const { offsetWidth: width, offsetHeight: height } = details
-        let top = rect.bottom + INSPECT_GAP
-        if (top + height > innerHeight - INSPECT_GAP) {
-          top = rect.top - INSPECT_GAP - height
-        }
-        if (top < INSPECT_GAP) {
-          top = Math.min(
-            innerHeight - height - INSPECT_GAP,
-            Math.max(INSPECT_GAP, rect.top + INSPECT_GAP)
-          )
-        }
-        const left = Math.min(
-          Math.max(INSPECT_GAP, rect.left),
-          innerWidth - width - INSPECT_GAP
-        )
-        details.style.translate = `${left}px ${top}px`
-      }
-      frame = requestAnimationFrame(place)
-    }
-    place()
-    return () => cancelAnimationFrame(frame)
-  }, [target])
-
-  const rows = React.useMemo(() => {
-    if (!target) return null
-    const doc = target.ownerDocument
-    let tokens = tokensByDocument.get(doc)
-    if (!tokens) {
-      tokens = readInspectTokens(doc)
-      tokensByDocument.set(doc, tokens)
-    }
-    return inspectElement(target, tokens, scales)
-  }, [target, tokensByDocument, scales])
-  const rect = target?.getBoundingClientRect()
-
-  return createPortal(
-    <div
-      {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
-      className="pointer-events-none fixed inset-0 z-[2147483646]"
-    >
-      {target && rows && rect && (
-        <>
-          <div ref={box} className="fixed bg-ring/15 outline-1 outline-ring" />
-          <div
-            ref={card}
-            className="fixed top-0 left-0 flex w-72 flex-col gap-1.5 rounded-lg border bg-popover p-2.5 text-popover-foreground shadow-lg"
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="truncate font-mono text-[0.625rem] text-foreground">
-                {describeElement(target)}
-              </span>
-              <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
-                {Math.round(rect.width)} × {Math.round(rect.height)}
-              </span>
-            </div>
-            <div className="flex flex-col">
-              {rows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex min-w-0 items-center gap-2 py-1 text-xs"
-                >
-                  <span className="w-16 shrink-0 text-muted-foreground">
-                    {row.label}
-                  </span>
-                  {row.preview}
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span
-                      className={cn(
-                        "truncate font-mono text-[0.625rem]",
-                        row.token ? "text-foreground" : "text-muted-foreground"
-                      )}
-                    >
-                      {row.token
-                        ? row.token.slice(2).replace(" · --", " · ")
-                        : "no token"}
-                    </span>
-                    <span className="truncate font-mono text-[0.625rem] text-muted-foreground">
-                      {row.value}
-                    </span>
-                  </span>
-                  {row.contrast != null && (
-                    <span
-                      className={cn(
-                        "shrink-0 font-mono text-[0.625rem] tabular-nums",
-                        row.contrast < 4.5
-                          ? "text-destructive"
-                          : "text-muted-foreground"
-                      )}
-                    >
-                      {row.contrast.toFixed(1)}:1
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-            <span className="text-[0.625rem] text-muted-foreground/70">
-              {pinned
-                ? "Click another element, or Esc to stop"
-                : "Click to keep this one, Esc to stop"}
-            </span>
-          </div>
-        </>
+  return (
+    <ToolbeltPicker held={held} onPick={setHeld} onCancel={onStop}>
+      {(element) => (
+        <InspectCard
+          element={element}
+          held={held !== null}
+          tokensOf={tokensOf}
+          scales={scales}
+        />
       )}
-    </div>,
-    document.body
+    </ToolbeltPicker>
   )
 }
 

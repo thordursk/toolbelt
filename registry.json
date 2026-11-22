@@ -16,6 +16,11 @@
           "target": "@components/toolbelt/toolbelt.tsx"
         },
         {
+          "path": "registry/toolbelt/toolbar/toolbelt-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/toolbelt-picker.tsx"
+        },
+        {
           "path": "registry/toolbelt/state/use-persisted-state.ts",
           "type": "registry:hook",
           "target": "@components/toolbelt/hooks/use-persisted-state.ts"
@@ -219,7 +224,7 @@
       "name": "screenshot",
       "type": "registry:component",
       "title": "Screenshot tool",
-      "description": "Copies or downloads a PNG of the screen or the full page, without the toolbelt on it; of the framed app while the Viewport tool frames it.",
+      "description": "Copies or downloads a PNG of the screen, the full page, or an element picked on it, without the toolbelt on it; of the framed app while the Viewport tool frames it.",
       "dependencies": ["modern-screenshot"],
       "registryDependencies": ["@toolbelt/toolbelt"],
       "files": [

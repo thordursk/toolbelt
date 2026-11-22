@@ -29,7 +29,7 @@ const TOOL_ICONS: Record<string, React.ReactNode> = {
 const TOOL_TAGLINES: Record<string, string> = {
   performance: "FPS, React commits and Web Vitals, live",
   viewport: "Any device size, with real media queries",
-  screenshot: "A PNG of the screen or the full page",
+  screenshot: "A PNG of the screen, the page or one element",
   "design-tokens": "Every colour token, and the ones any element uses",
 }
 

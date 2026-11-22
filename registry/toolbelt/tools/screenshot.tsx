@@ -20,23 +20,29 @@ import {
   type ToolbeltSettings,
   type ToolDisplay,
 } from "@/registry/toolbelt/toolbar/toolbelt"
+import {
+  ToolbeltPicker,
+  describeElement,
+} from "@/registry/toolbelt/toolbar/toolbelt-picker"
 
 /**
  * The Screenshot tool: captures the page as a PNG to copy or download,
- * without the toolbelt on it. While the Viewport tool frames the app, it
- * captures the framed page instead, at the frame's size.
+ * without the toolbelt on it: what's on screen, the whole page, or an
+ * element picked on it. While the Viewport tool frames the app, it captures
+ * the framed page instead, at the frame's size.
  *
  * modern-screenshot redraws the DOM into an image rather than reading pixels
  * off the screen, so there's no permission prompt, but details such as
  * scrollbars can differ from the screen.
  */
 
-/** What's on screen, or the whole page */
-type ScreenshotArea = "screen" | "page"
+/** What's on screen, the whole page, or one element picked on it */
+type ScreenshotArea = "screen" | "page" | "element"
 
 const AREAS: { value: ScreenshotArea; label: string }[] = [
   { value: "screen", label: "Screen" },
   { value: "page", label: "Full page" },
+  { value: "element", label: "Element" },
 ]
 
 /** How long a button shows how its capture went */
@@ -92,7 +98,7 @@ function reservedInsets(settings: ToolbeltSettings) {
  * top of the page, since the page is redrawn unscrolled.
  */
 async function capture(
-  area: ScreenshotArea,
+  area: Exclude<ScreenshotArea, "element">,
   settings: ToolbeltSettings
 ): Promise<Shot> {
   const frame = findFrame()
@@ -152,15 +158,8 @@ async function capture(
       cropped.height
     )
 
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    cropped.toBlob(
-      (result) =>
-        result ? resolve(result) : reject(new Error("The canvas was empty")),
-      "image/png"
-    )
-  )
   return {
-    blob,
+    blob: await toPng(cropped),
     name: fileName(
       view.location,
       Math.round(rect.width),
@@ -168,6 +167,37 @@ async function capture(
     ),
   }
 }
+
+/** An element at its own size, on the page's background */
+async function captureElement(element: Element): Promise<Shot> {
+  const doc = element.ownerDocument
+  const view = doc.defaultView ?? window
+  const rect = element.getBoundingClientRect()
+  const canvas = await domToCanvas(element, {
+    width: Math.ceil(rect.width),
+    height: Math.ceil(rect.height),
+    scale: window.devicePixelRatio,
+    backgroundColor: backgroundOf(doc),
+    filter: (node) => !isToolbeltUi(node),
+  })
+  return {
+    blob: await toPng(canvas),
+    name: fileName(
+      view.location,
+      Math.round(rect.width),
+      Math.round(rect.height)
+    ),
+  }
+}
+
+const toPng = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (result) =>
+        result ? resolve(result) : reject(new Error("The canvas was empty")),
+      "image/png"
+    )
+  )
 
 function download({ blob, name }: Shot) {
   const url = URL.createObjectURL(blob)
@@ -232,13 +262,32 @@ function StatusIcon({
   return idle
 }
 
-/** Picks the area and copies or downloads it */
-function ScreenshotPanel() {
+/**
+ * Picks the area and copies or downloads it. Element is offered when
+ * `onPickElement` is given, to pick one on the page; `element` is the one
+ * picked, kept by whatever renders the panel, since picking closes it
+ */
+function ScreenshotPanel({
+  element = null,
+  onPickElement,
+}: {
+  element?: Element | null
+  onPickElement?: () => void
+}) {
   const { storageKey, settings } = useToolbelt()
-  const [area, setArea] = usePersistedState<ScreenshotArea>(
+  const [storedArea, setArea] = usePersistedState<ScreenshotArea>(
     `${storageKey}:screenshot-area`,
     "screen"
   )
+  const areas = onPickElement
+    ? AREAS
+    : AREAS.filter((option) => option.value !== "element")
+  const area =
+    storedArea === "element" && !onPickElement ? "screen" : storedArea
+  // An element is captured once picked, and while it's still on the page
+  const ready = area !== "element" || (element?.isConnected ?? false)
+  const shoot = () =>
+    area === "element" ? captureElement(element!) : capture(area, settings)
   // Read as the panel opens, which is when it matters
   const [framed] = React.useState(() => findFrame() !== null)
   const [copyStatus, setCopyStatus] = useStatus()
@@ -251,7 +300,7 @@ function ScreenshotPanel() {
     setCopyStatus("busy")
     // The capture's promise goes to the clipboard as is: Safari only writes
     // within the click, before the capture has finished
-    const shot = capture(area, settings)
+    const shot = shoot()
     navigator.clipboard
       .write([
         new ClipboardItem({ "image/png": shot.then(({ blob }) => blob) }),
@@ -267,7 +316,7 @@ function ScreenshotPanel() {
 
   const save = () => {
     setDownloadStatus("busy")
-    capture(area, settings).then(
+    shoot().then(
       (shot) => {
         download(shot)
         setDownloadStatus("done")
@@ -289,6 +338,7 @@ function ScreenshotPanel() {
           <ToolbeltInfo>
             <p>
               Screen is what&apos;s scrolled into view; full page is all of it.
+              {onPickElement && " Element is one you pick on the page."}
             </p>
             <p>
               The page is redrawn rather than read off the screen, so fixed and
@@ -310,7 +360,7 @@ function ScreenshotPanel() {
             if (option) setArea(option.value)
           }}
         >
-          {AREAS.map((option) => (
+          {areas.map((option) => (
             <ToggleGroupItem
               key={option.value}
               value={option.value}
@@ -321,12 +371,42 @@ function ScreenshotPanel() {
           ))}
         </ToggleGroup>
       </div>
+      {area === "element" && onPickElement && (
+        <div className="flex min-h-8 items-center gap-2 rounded-md border py-1 pr-1 pl-2">
+          {element ? (
+            <>
+              <span className="min-w-0 flex-1 truncate font-mono text-[0.625rem] text-foreground">
+                {describeElement(element)}
+              </span>
+              <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+                {Math.round(element.getBoundingClientRect().width)} ×{" "}
+                {Math.round(element.getBoundingClientRect().height)}
+              </span>
+            </>
+          ) : (
+            <span className="flex-1 text-xs text-muted-foreground">
+              No element picked
+            </span>
+          )}
+          <Button size="xs" variant="ghost" onClick={onPickElement}>
+            <IconPlaceholder
+              lucide="CrosshairIcon"
+              tabler="IconCrosshair"
+              hugeicons="CrosshairIcon"
+              phosphor="CrosshairIcon"
+              remixicon="RiCrosshair2Line"
+              data-icon="inline-start"
+            />
+            {element ? "Pick again" : "Pick"}
+          </Button>
+        </div>
+      )}
       <div className="flex gap-2">
         <Button
           size="sm"
           variant="outline"
           className="flex-1"
-          disabled={copyStatus === "busy"}
+          disabled={!ready || copyStatus === "busy"}
           onClick={copy}
         >
           <StatusIcon
@@ -346,7 +426,7 @@ function ScreenshotPanel() {
         <Button
           size="sm"
           className="flex-1"
-          disabled={downloadStatus === "busy"}
+          disabled={!ready || downloadStatus === "busy"}
           onClick={save}
         >
           <StatusIcon
@@ -392,18 +472,43 @@ function ScreenshotTool({
   /** In a popover off its button, or a draggable window */
   display?: ToolDisplay
 }) {
+  const { open, close } = useToolbelt()
+  // Picking happens on the page with the panel closed, so the tool keeps
+  // the element picked, and the panel comes back once one is
+  const [picking, setPicking] = React.useState(false)
+  const [element, setElement] = React.useState<Element | null>(null)
+  const done = (picked: Element | null) => {
+    if (picked) setElement(picked)
+    setPicking(false)
+    open(id)
+  }
   return (
-    <ToolbeltTool
-      id={id}
-      label={label}
-      icon={icon}
-      display={display}
-      width={260}
-      // A window's height includes its title bar; a popover fits its content
-      height={display === "window" ? 136 : undefined}
-    >
-      <ScreenshotPanel />
-    </ToolbeltTool>
+    <>
+      <ToolbeltTool
+        id={id}
+        label={label}
+        icon={icon}
+        display={display}
+        width={260}
+        // A window's height includes its title bar; a popover fits its content
+        height={display === "window" ? 176 : undefined}
+      >
+        <ScreenshotPanel
+          element={element}
+          onPickElement={() => {
+            setPicking(true)
+            close(id)
+          }}
+        />
+      </ToolbeltTool>
+      {picking && (
+        <ToolbeltPicker
+          hint="Click to pick it, Esc to cancel"
+          onPick={done}
+          onCancel={() => done(null)}
+        />
+      )}
+    </>
   )
 }
 
