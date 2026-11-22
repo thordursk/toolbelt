@@ -552,11 +552,15 @@ function Toolbelt(props: ToolbeltProps) {
 }
 
 const FRAME_HIDDEN_INDICATORS = [
-  {
-    host: "nextjs-portal",
-    css: "#devtools-indicator { display: none !important; }",
-  },
+  { host: "nextjs-portal", selector: "#devtools-indicator" },
 ]
+
+const FRAME_INDICATOR_CHECK_MS = 5000
+
+const warnIndicatorMissing = (host: string, selector: string) =>
+  console.warn(
+    `toolbelt: found <${host}> in a toolbelt frame but no ${selector} in it, so the framed page may show a second dev indicator. The framework's overlay markup may have changed; update FRAME_HIDDEN_INDICATORS in toolbelt.tsx.`
+  )
 
 function InFrame() {
   React.useEffect(() => {
@@ -579,22 +583,40 @@ function InFrame() {
 
   React.useEffect(() => {
     const styled = new WeakSet<ShadowRoot>()
+    const warned = new Set<string>()
+    const checks: ReturnType<typeof setTimeout>[] = []
+    const check = (root: ShadowRoot, host: string, selector: string) => {
+      if (warned.has(host) || root.querySelector(selector)) return
+      warned.add(host)
+      warnIndicatorMissing(host, selector)
+    }
     const hide = () => {
-      for (const { host, css } of FRAME_HIDDEN_INDICATORS) {
+      for (const { host, selector } of FRAME_HIDDEN_INDICATORS) {
         for (const element of document.querySelectorAll(host)) {
           const root = element.shadowRoot
           if (!root || styled.has(root)) continue
           const sheet = new CSSStyleSheet()
-          sheet.replaceSync(css)
+          sheet.replaceSync(`${selector} { display: none !important; }`)
           root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
           styled.add(root)
+          if (process.env.NODE_ENV !== "production") {
+            checks.push(
+              setTimeout(
+                () => check(root, host, selector),
+                FRAME_INDICATOR_CHECK_MS
+              )
+            )
+          }
         }
       }
     }
     hide()
     const observer = new MutationObserver(hide)
     observer.observe(document.body, { childList: true })
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      checks.forEach(clearTimeout)
+    }
   }, [])
 
   return null
