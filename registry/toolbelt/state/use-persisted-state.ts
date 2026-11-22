@@ -5,11 +5,16 @@ import * as React from "react"
 const cache = new Map<string, { raw: string | null; value: unknown }>()
 const listeners = new Set<() => void>()
 
-function read<T>(key: string, fallback: T): T {
-  let raw: string | null = null
+function storedString(key: string) {
   try {
-    raw = localStorage.getItem(key)
-  } catch {}
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function read<T>(key: string, fallback: T): T {
+  const raw = storedString(key)
   const hit = cache.get(key)
   if (hit && hit.raw === raw) return hit.value as T
   let value = fallback
@@ -67,7 +72,7 @@ export function usePersistedState<T>(key: string, fallback: T) {
       try {
         localStorage.setItem(key, JSON.stringify(resolved))
       } catch {
-        cache.set(key, { raw: null, value: resolved })
+        cache.set(key, { raw: storedString(key), value: resolved })
       }
       listeners.forEach((listener) => listener())
     },
