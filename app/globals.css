@@ -201,7 +201,7 @@
 }
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: var(--font-outfit);
     --font-sans: var(--font-sans);
     --font-wordmark: var(--font-outfit);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -322,5 +322,9 @@
     }
   html {
     @apply font-sans;
+    }
+  /* The display font for the page's headings; smaller ones stay in the sans */
+  h1, h2 {
+    @apply font-heading;
     }
 }

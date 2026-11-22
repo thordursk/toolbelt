@@ -74,7 +74,7 @@ export function Hero() {
 
       {/* The heading, its line and the buttons, then the bar under them */}
       <Container className="flex flex-col items-center pt-20 pb-16 text-center sm:pt-32 sm:pb-24">
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tighter text-balance sm:text-6xl">
+        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
           All your devtools in one place
         </h1>
         <p className="mt-6 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
