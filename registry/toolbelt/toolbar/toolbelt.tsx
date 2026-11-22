@@ -1200,14 +1200,22 @@ function ToolbeltReadouts({
   const [fitting, setFitting] = React.useState({ count: -1, fit: Infinity })
   const fit = fitting.count === items.length ? fitting.fit : items.length
   const enabled = items.length > 0
+  const latestItems = React.useRef(items)
+  React.useLayoutEffect(() => {
+    latestItems.current = items
+  })
+  const itemsKey = items
+    .map((item) => (React.isValidElement(item) ? String(item.key) : ""))
+    .join("|")
 
   React.useLayoutEffect(() => {
     const element = list.current
     const bar = element?.closest<HTMLElement>("[data-slot=toolbelt-bar]")
     if (!enabled || !element || !bar) return
-    const count = items.length
 
     const measure = () => {
+      const items = latestItems.current
+      const count = items.length
       const wrappers = [...element.children].filter((child) =>
         child.matches("[data-slot=toolbelt-readouts-item]")
       )
@@ -1267,8 +1275,7 @@ function ToolbeltReadouts({
       observer.disconnect()
       window.removeEventListener("resize", measure)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, vertical, items.length, fit])
+  }, [enabled, vertical, itemsKey, fit])
 
   if (!enabled) return null
   const hidden = items.slice(fit).filter((item) => !isSeparator(item))
@@ -1340,25 +1347,25 @@ function ToolbeltReadouts({
   )
 }
 
-function useSteadyLength(vertical: boolean, element: unknown) {
-  const ref = React.useRef<HTMLElement>(null)
-  React.useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const property = vertical ? "minHeight" : "minWidth"
-    element.style.minWidth = ""
-    element.style.minHeight = ""
-    let longest = 0
-    const observer = new ResizeObserver(() => {
-      const length = vertical ? element.offsetHeight : element.offsetWidth
-      if (length <= longest) return
-      longest = length
-      element.style[property] = `${length}px`
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [vertical, element])
-  return ref
+function useSteadyLength(vertical: boolean) {
+  return React.useCallback(
+    (element: HTMLElement | null) => {
+      if (!element) return
+      const property = vertical ? "minHeight" : "minWidth"
+      element.style.minWidth = ""
+      element.style.minHeight = ""
+      let longest = 0
+      const observer = new ResizeObserver(() => {
+        const length = vertical ? element.offsetHeight : element.offsetWidth
+        if (length <= longest) return
+        longest = length
+        element.style[property] = `${length}px`
+      })
+      observer.observe(element)
+      return () => observer.disconnect()
+    },
+    [vertical]
+  )
 }
 
 /**
@@ -1384,7 +1391,7 @@ function ToolbeltReadout({
   const card = React.useContext(ReadoutsCardContext)
   const vertical = isVertical(settings.position)
   const opens = tool && isToolShown(tool)
-  const steady = useSteadyLength(vertical, opens ? "button" : "span")
+  const steady = useSteadyLength(vertical)
 
   if (card) {
     const row = (
@@ -1420,7 +1427,7 @@ function ToolbeltReadout({
 
   const content = opens ? (
     <button
-      ref={steady as React.Ref<HTMLButtonElement>}
+      ref={steady}
       type="button"
       data-slot="toolbelt-readout"
       aria-label={label}
@@ -1436,7 +1443,7 @@ function ToolbeltReadout({
     </button>
   ) : (
     <span
-      ref={steady as React.Ref<HTMLSpanElement>}
+      ref={steady}
       data-slot="toolbelt-readout"
       className={cn(
         "flex shrink-0 items-center gap-2 font-mono tabular-nums",

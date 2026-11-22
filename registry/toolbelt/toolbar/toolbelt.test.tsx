@@ -4,17 +4,38 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import {
   Toolbelt,
+  ToolbeltReadout,
   ToolbeltTool,
   useToolbelt,
+  type ToolbeltSettings,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
 class StubResizeObserver {
-  observe() {}
+  static all: StubResizeObserver[] = []
+  observed: Element[] = []
+  disconnected = false
+  constructor(private callback: ResizeObserverCallback) {
+    StubResizeObserver.all.push(this)
+  }
+  observe(element: Element) {
+    this.observed.push(element)
+  }
   unobserve() {}
-  disconnect() {}
+  disconnect() {
+    this.disconnected = true
+  }
+  resize() {
+    this.callback([], this as unknown as ResizeObserver)
+  }
 }
 
+const observersOf = (element: Element) =>
+  StubResizeObserver.all.filter((observer) =>
+    observer.observed.includes(element)
+  )
+
 beforeEach(() => {
+  StubResizeObserver.all = []
   vi.stubGlobal("ResizeObserver", StubResizeObserver)
   localStorage.clear()
 })
@@ -70,4 +91,64 @@ test("a tool keeps its place when its active state or label changes", () => {
   expect(screen.getByTestId("tools").textContent).toBe(
     "first:First:false,second:Renamed:false,third:Third:false"
   )
+})
+
+function Readout({ settings }: { settings: Partial<ToolbeltSettings> }) {
+  return (
+    <Toolbelt storageKey="test" defaultSettings={settings}>
+      <ToolbeltTool id="perf" label="Performance" icon={<span />}>
+        perf
+      </ToolbeltTool>
+      <ToolbeltReadout tool="perf" label="Frame rate">
+        60 fps
+      </ToolbeltReadout>
+    </Toolbelt>
+  )
+}
+
+const readout = () =>
+  document.querySelector<HTMLElement>("[data-slot=toolbelt-readout]")!
+
+const resizeTo = (element: HTMLElement, width: number, height: number) => {
+  Object.defineProperty(element, "offsetWidth", {
+    configurable: true,
+    value: width,
+  })
+  Object.defineProperty(element, "offsetHeight", {
+    configurable: true,
+    value: height,
+  })
+  observersOf(element).forEach((observer) => observer.resize())
+}
+
+test("a readout never gets shorter, and is watched again when its element or axis changes", () => {
+  const { rerender } = render(<Readout settings={{}} />)
+  const button = readout()
+  expect(button.tagName).toBe("BUTTON")
+  const [buttonObserver] = observersOf(button)
+  expect(buttonObserver).toBeDefined()
+
+  resizeTo(button, 60, 32)
+  expect(button.style.minWidth).toBe("60px")
+  resizeTo(button, 40, 32)
+  expect(button.style.minWidth).toBe("60px")
+
+  act(() => rerender(<Readout settings={{ hiddenTools: ["perf"] }} />))
+  const span = readout()
+  expect(span.tagName).toBe("SPAN")
+  expect(buttonObserver.disconnected).toBe(true)
+  const [spanObserver] = observersOf(span)
+  expect(spanObserver?.disconnected).toBe(false)
+  resizeTo(span, 48, 32)
+  expect(span.style.minWidth).toBe("48px")
+
+  act(() =>
+    rerender(<Readout settings={{ hiddenTools: ["perf"], position: "left" }} />)
+  )
+  expect(readout()).toBe(span)
+  expect(spanObserver.disconnected).toBe(true)
+  expect(span.style.minWidth).toBe("")
+  resizeTo(span, 32, 70)
+  expect(span.style.minHeight).toBe("70px")
+  expect(span.style.minWidth).toBe("")
 })
