@@ -26,26 +26,6 @@ const IN_THE_BAR = `<ToolbeltBar>
   </ToolbeltTools>
 </ToolbeltBar>`
 
-/** The idea, a line a point */
-const IDEAS = [
-  {
-    title: "Yours to change",
-    body: "A file each in toolbelt/tools/, to edit or copy.",
-  },
-  {
-    title: "Built like yours",
-    body: "Each is a ToolbeltTool, with its panel exported.",
-  },
-  {
-    title: "In your style",
-    body: "Your theme's tokens and your icon library.",
-  },
-  {
-    title: "Better together",
-    body: "Screenshot and the inspector work in Viewport's frame.",
-  },
-]
-
 export function BuiltInToolDocs() {
   return (
     <div className="flex flex-col gap-10">
@@ -69,16 +49,12 @@ export function BuiltInToolDocs() {
         })}
       />
 
-      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-        {IDEAS.map((idea) => (
-          <div key={idea.title} className="flex flex-col gap-1">
-            <h3 className="text-sm font-medium">{idea.title}</h3>
-            <p className="text-sm text-pretty text-muted-foreground">
-              {idea.body}
-            </p>
-          </div>
-        ))}
-      </div>
+      <p className="text-sm text-pretty text-muted-foreground">
+        They&apos;re files in your project, built from the same ToolbeltTool as
+        your own, so you can change them or start a tool from one. They take
+        your theme and icon library, and work together: Screenshot and the token
+        inspector both work inside Viewport&apos;s frame.
+      </p>
 
       <div className="flex flex-col gap-3">
         <h3 className="text-sm font-medium">
