@@ -1,0 +1,57 @@
+{
+  "registry/toolbelt/primitives/scroll-area.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "registry/toolbelt/state/use-persisted-state.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "registry/toolbelt/state/use-window-size.ts": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "registry/toolbelt/toolbar/toolbelt-picker.tsx": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "registry/toolbelt/toolbar/toolbelt-settings.tsx": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "registry/toolbelt/toolbar/toolbelt.tsx": {
+    "local/no-comments": {
+      "count": 57
+    }
+  },
+  "registry/toolbelt/tools/design-tokens.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "registry/toolbelt/tools/perf-monitor.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "registry/toolbelt/tools/performance.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "registry/toolbelt/tools/screenshot.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "registry/toolbelt/tools/viewport.tsx": {
+    "local/no-comments": {
+      "count": 10
+    }
+  }
+}

@@ -1,26 +1,11 @@
 import { cn } from "@/lib/utils"
 
-/**
- * The built-in tools as app icons: each a small drawing of what the tool
- * does on a tile of its own, as a dock's icons are, rather than a glyph on a
- * colour. Plain fills only, with no gradient or clip ids, so any number of
- * them can share a page. The tile itself is HTML, and clips the drawing
- */
-
-/**
- * A macOS app icon's outline: the whole tile one superellipse (n of about 5,
- * so 2^2.3), where the browser draws corner shapes; a plain rounded square
- * elsewhere. Shadows and rings follow it, which a mask would cut off
- */
 export const SQUIRCLE =
   "rounded-[22%] supports-[corner-shape:squircle]:rounded-[50%] supports-[corner-shape:squircle]:[corner-shape:superellipse(2.3)]"
 
-/** The tile of an app icon without a colour of its own */
 export const APP_TILE = "bg-linear-to-b from-zinc-700 to-zinc-900"
 
-/** Each built-in tool's drawing, on a tile in its own colour */
 const ART: Record<string, { tile: string; art: React.ReactNode }> = {
-  // A graph on a dark screen, as Activity Monitor draws it
   performance: {
     tile: "bg-linear-to-b from-zinc-700 to-zinc-900",
     art: (
@@ -57,8 +42,6 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
       </>
     ),
   },
-  // A monitor with a phone in front of it, each with a line or two of a page
-  // on its screen; drawn a little smaller than the tile, for room around it
   viewport: {
     tile: "bg-linear-to-b from-blue-500 to-blue-700",
     art: (
@@ -86,7 +69,6 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
         />
         <rect x="24" y="42" width="6" height="5" fill="#fff" fillOpacity=".7" />
         <rect x="18" y="47" width="18" height="2.5" rx="1.25" fill="#fff" />
-        {/* A ring in the tile's colour, so the phone stands clear of the monitor */}
         <rect
           x="35.5"
           y="20.5"
@@ -127,7 +109,6 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
       </g>
     ),
   },
-  // A white camera on an orange tile
   screenshot: {
     tile: "bg-linear-to-b from-orange-400 to-orange-600",
     art: (
@@ -152,7 +133,6 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
       </>
     ),
   },
-  // A fan of colour swatches
   "design-tokens": {
     tile: "bg-linear-to-b from-violet-500 to-violet-700",
     art: (
@@ -214,10 +194,6 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
   },
 }
 
-/**
- * An app icon's tile: a squircle with a light top edge and a faint rim,
- * as icons on a dock have. Give it a background, and its drawing or logo
- */
 export function AppTile({
   className,
   children,
@@ -239,10 +215,6 @@ export function AppTile({
   )
 }
 
-/**
- * A built-in tool's app icon. Tools without a drawing get their glyph on a
- * plain tile
- */
 export function AppIcon({
   name,
   icon,

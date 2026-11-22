@@ -11,11 +11,6 @@ export const metadata: Metadata = {
     "The toolbelt in action over a made-up SaaS landing page, with the built-in tools and a feature flags tool of the app's own",
 }
 
-/**
- * The public demo: the toolbelt over a made-up SaaS landing page, so visitors
- * see it on the kind of page it'll run on. Also where parts and tools are
- * tried out during development
- */
 export default function DemoPage() {
   return (
     <>

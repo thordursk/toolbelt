@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils"
 
 import { CopyButton } from "./copy-button"
 
-/** Copies `text` and says so, for a moment */
 function useCopy(text: string) {
   const [copied, setCopied] = React.useState(false)
 
@@ -27,30 +26,20 @@ function useCopy(text: string) {
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
-    } catch {
-      // Clipboard blocked: nothing to confirm
-    }
+    } catch {}
   }
 
   return { copied, copy }
 }
 
-/** How a copy button's two states trade places: a short cross-fade, slide and blur */
 const SWAP =
   "col-start-1 row-start-1 transition-[opacity,translate,scale,filter] duration-200 ease-out motion-reduce:transition-none"
 const SHOWN = "opacity-100 blur-none"
 const HIDDEN = "opacity-0 blur-[2px]"
 
-/** A state's icon, which pops in and out as the states swap */
 const ICON_SWAP =
   "shrink-0 transition-[scale] duration-200 ease-out motion-reduce:transition-none"
 
-/**
- * A button that copies a prompt, with its label. Its two states, each an
- * icon and a label centred together, are laid out on top of each other, so
- * the button keeps the width of the longer one, and they cross-fade when it
- * copies: the icon pops, the whole state slides. The gap is the button's
- */
 export function CopyPromptButton({
   text,
   label = "Copy prompt",
@@ -95,7 +84,6 @@ export function CopyPromptButton({
           Copied
         </span>
       </span>
-      {/* Says so to screen readers, which the hidden label doesn't */}
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
       </span>
@@ -103,11 +91,6 @@ export function CopyPromptButton({
   )
 }
 
-/**
- * A prompt in a frame, to paste into a coding agent: its title, a copy
- * button, and the prompt itself. `collapsed` shows its start, fading out,
- * with a button to show the rest
- */
 export function PromptCard({
   prompt,
   title = "Prompt",
@@ -118,10 +101,6 @@ export function PromptCard({
   prompt: string
   title?: string
   collapsed?: boolean
-  /**
-   * The copy button in its header: labelled, a quiet icon where the page has
-   * a labelled one of its own nearby, or none
-   */
   copyButton?: boolean | "icon"
   className?: string
 }) {

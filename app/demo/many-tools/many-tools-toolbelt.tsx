@@ -38,12 +38,6 @@ import {
 } from "@/registry/toolbelt/toolbar/toolbelt"
 import { ToolbeltSettings } from "@/registry/toolbelt/toolbar/toolbelt-settings"
 
-/**
- * A toolbelt with more tools than any bar has room for, each empty, to see
- * how the bar, its More menu and the settings hold up: a mix of windows and
- * popovers, two marked active, and three readouts
- */
-
 const TOOLS = [
   { id: "flags", label: "Flags", icon: <FlagIcon /> },
   { id: "users", label: "Users", icon: <UsersIcon /> },
@@ -71,10 +65,8 @@ const TOOLS = [
   { id: "events", label: "Events", icon: <ZapIcon /> },
 ] as const
 
-// Every third tool opens as a popover, as quick tools do
 const display = (index: number) => (index % 3 === 2 ? "popover" : "window")
 
-// Two tools changing the page, which dots their buttons
 const ACTIVE = new Set(["flags", "locale"])
 
 function EmptyPanel({ label }: { label: string }) {

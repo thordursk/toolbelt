@@ -65,10 +65,6 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
   {/* …the built-in tools and yours */}
 </ToolbeltTools>`
 
-/**
- * Popular devtools, each with a prompt that brings it into the bar: installed
- * first if the project doesn't have it, moved off the page if it does
- */
 const DEVTOOLS = [
   {
     name: "TanStack Query",

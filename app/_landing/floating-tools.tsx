@@ -15,33 +15,17 @@ import {
 import { APP_TILE, AppIcon, AppTile, SQUIRCLE } from "./app-icons"
 import { BUILT_IN_TOOLS } from "./site"
 
-/**
- * Tools floating around the hero's heading, as app icons: the built-in ones as
- * drawings on tiles in their colours, and popular devtools as their logos on
- * tiles in their brands' colours. Beside
- * the heading on wide screens, and in a row above it on narrow ones. Clicked,
- * one launches: a motion and a burst picked at random each time, and a label
- * of its own rising out of it. Screenshot also flashes the screen, Design
- * tokens flips the theme, and React Scan outlines itself
- */
-
 type Tile = {
   name: string
-  /** Its side in px */
   size: number
-  /** Degrees */
   rotate: number
-  /** Where it floats on wide screens, within the hero's text */
   position: React.CSSProperties
-  /** The sparks' colour when it launches */
   spark: string
-  /** What it says when it launches; picked from at random */
   says: string[]
 } & (
   | { builtIn: string }
   | {
       logo: React.ReactNode
-      /** The tile's background and the logo's colour, in the brand's colours */
       tile: string
     }
 )
@@ -123,7 +107,6 @@ export const TILES: Tile[] = [
       "Migrations up to date",
     ],
     logo: <DatabaseLogo />,
-    // Drawn on a tile's canvas, so set a little under it, not as a bare mark
     tile: cn(APP_TILE, "[&_svg]:size-[84%]"),
     spark: "#4ade80",
     size: 52,
@@ -175,7 +158,6 @@ type Launch = {
   count: number
   motion: number
   burst: (typeof BURSTS)[number]
-  /** How many particles, and how far they fly, as a share of the default */
   particles: number
   reach: number
   says: string
@@ -184,16 +166,13 @@ type Launch = {
 const pick = <T,>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)]
 
-/** Another index than `previous`, so a launch never repeats the last one */
 const pickOther = (length: number, previous: number | undefined) => {
   const index = Math.floor(Math.random() * (length - 1))
   return previous === undefined || index < previous ? index : index + 1
 }
 
-/** Colours for confetti beyond the tile's own */
 const CONFETTI = ["#facc15", "#34d399", "#60a5fa", "#f472b6", "#ffffff"]
 
-/** Particles thrown out from the tile's middle: a ring, a fountain or confetti */
 function Burst({
   launch,
   color,
@@ -208,7 +187,6 @@ function Burst({
     <span className="pointer-events-none absolute inset-0 motion-reduce:hidden">
       {Array.from({ length: launch.particles }, (_, index) => {
         const angle = (index / launch.particles) * Math.PI * 2
-        // Every other one flies a little further, so the burst isn't even
         const far = distance * (index % 2 ? 0.95 : 1.25)
         if (launch.burst === "fountain") {
           const spread = (index / (launch.particles - 1) - 0.5) * 2
@@ -262,7 +240,6 @@ function Burst({
   )
 }
 
-/** What the tile says as it launches, rising out of its top */
 function Says({ children }: { children: string }) {
   return (
     <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 animate-rise rounded-full bg-foreground px-2 py-0.5 font-mono text-[0.6875rem] whitespace-nowrap text-background opacity-0 shadow-lg motion-reduce:hidden">
@@ -271,13 +248,11 @@ function Says({ children }: { children: string }) {
   )
 }
 
-/** Each tile bobs on its own beat, so they never move together */
 const beat = (index: number): React.CSSProperties => ({
   animationDelay: `${-index * 1.7}s`,
   animationDuration: `${6 + (index % 3)}s`,
 })
 
-/** How many times each tile has launched, and what launching does */
 function useLaunches() {
   const { resolvedTheme, setTheme } = useTheme()
   const [launches, setLaunches] = React.useState<Record<string, Launch>>({})
@@ -307,7 +282,6 @@ function useLaunches() {
       setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
-  // The Screenshot tile's flash, over the whole screen; remounted per flash
   const flash = flashes > 0 && (
     <span
       key={flashes}
@@ -318,7 +292,6 @@ function useLaunches() {
   return { launches, launch, flash }
 }
 
-/** A floating tile that launches when clicked */
 function LaunchTile({
   tile,
   launch,
@@ -341,7 +314,6 @@ function LaunchTile({
         onClick={onLaunch}
         className="block size-full cursor-pointer"
       >
-        {/* Remounted per launch, so the bounce plays again */}
         <span
           key={count}
           className={cn(
@@ -376,7 +348,6 @@ function LaunchTile({
   )
 }
 
-/** Beside the heading, on screens wide enough to leave it room */
 export function FloatingTools() {
   const { launches, launch, flash } = useLaunches()
   return (
@@ -409,7 +380,6 @@ export function FloatingTools() {
   )
 }
 
-/** In a row above the heading, where there's no room beside it */
 export function FloatingToolsRow() {
   const { launches, launch, flash } = useLaunches()
   return (

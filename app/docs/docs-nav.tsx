@@ -4,15 +4,8 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-/** How far below the top of the window a section counts as the one being read */
 const READING_LINE_PX = 140
 
-/**
- * The scroll position each section becomes the current one at: when its top
- * reaches the reading line. Sections near the page's end may never get there,
- * as the page runs out first; those share the last stretch of scrolling
- * evenly instead, so each gets its turn and the last lands at the bottom
- */
 function activationPoints(tops: number[], maxScroll: number) {
   const points = tops.map((top) => top - READING_LINE_PX)
   const firstUnreachable = points.findIndex((point) => point > maxScroll - 2)
@@ -27,11 +20,6 @@ function activationPoints(tops: number[], maxScroll: number) {
   )
 }
 
-/**
- * The page's sections, with the one in view picked out: the last section whose
- * top has passed the reading line, with the page's last stretch shared out
- * among the sections too far down to reach it
- */
 export function DocsNav({
   sections,
 }: {
@@ -40,13 +28,9 @@ export function DocsNav({
   const [current, setCurrent] = React.useState<string | undefined>(
     sections[0]?.id
   )
-  // A section picked in the nav stays picked through the scroll its link
-  // starts, even where the page bottoms out short of it, until the reader
-  // scrolls themselves
   const picked = React.useRef<string | null>(null)
 
   React.useEffect(() => {
-    // A handful of reads a scroll, and React skips the render when it's unchanged
     const update = () => {
       if (picked.current) return
       const found = sections.flatMap((section) => {

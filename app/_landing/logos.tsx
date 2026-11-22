@@ -1,10 +1,3 @@
-/**
- * Logos of devtools the toolbelt can carry, in one colour (currentColor) so
- * they sit together. From Simple Icons (React Query, Mock Service Worker,
- * Next.js) and each project's own repository (TanStack, React Scan,
- * Agentation)
- */
-
 type LogoProps = { className?: string }
 
 export function ReactQueryLogo({ className }: LogoProps) {
@@ -77,10 +70,6 @@ export function ReactScanLogo({ className }: LogoProps) {
   )
 }
 
-/**
- * Its round mark: the plus cut out, so it shows what's behind, or drawn in
- * `cross` where the mark sits on a tile of its own
- */
 export function AgentationLogo({
   className,
   cross,
@@ -109,7 +98,6 @@ export function AgentationLogo({
   )
 }
 
-/** The Next.js "N" alone, cut from Simple Icons' round mark */
 export function NextLogo({ className }: LogoProps) {
   return (
     <svg
@@ -126,15 +114,6 @@ export function NextLogo({ className }: LogoProps) {
   )
 }
 
-/**
- * A tool of the app's own, its database, drawn as the built-in icons are, in
- * the Screenshot icon's materials, in the dark of the Performance icon's
- * screen: three disks stacked with a little air between them, each a dark
- * cylinder lit from the left with a lighter, rimmed lid, the lower tops
- * showing in the gaps, in the shade of the disk above; a green light on each
- * disk, and the stack on a soft drop shadow. In its own colours, not one
- */
-// Centred on the tile: the lid at 13 to the last disk at 49
 const DISKS = [18, 27.5, 37]
 const DISK_HEIGHT = 7
 
@@ -162,8 +141,6 @@ export function DatabaseLogo({ className }: LogoProps) {
         ))}
         <ellipse cx="32" cy={DISKS[0]} rx="15" ry="5" />
       </g>
-      {/* Bottom disk first, so each disk above covers the top of the one
-          under it but for the rim the gap shows */}
       {[...DISKS].reverse().map((top) => (
         <g key={top}>
           <path d={diskSide(top)} fill="url(#database-disk)" />

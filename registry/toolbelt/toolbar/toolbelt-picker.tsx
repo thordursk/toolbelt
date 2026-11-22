@@ -9,15 +9,6 @@ import {
   TOOLBELT_UI_ATTRIBUTE,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
-/**
- * Picking an element on the page, as the browser's inspector does, for tools
- * that act on one: the element under the pointer is outlined, with a card
- * beside it, and a click picks it. Works in the Viewport tool's framed page
- * too. The Design tokens tool inspects with it, and Screenshot captures an
- * element with it.
- */
-
-/** The Viewport tool's framed page, which has a document of its own */
 const framedPage = () =>
   document.querySelector<HTMLIFrameElement>(
     `iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`
@@ -71,10 +62,8 @@ function describeElement(element: Element) {
   )
 }
 
-/** Room kept between the card and the element or the page's edge */
 const CARD_GAP = 8
 
-/** The element's name and size, the card a picker shows by default */
 function ElementLabel({
   element,
   hint,
@@ -82,7 +71,6 @@ function ElementLabel({
   element: Element
   hint?: React.ReactNode
 }) {
-  // Its own size, not as the frame shows it
   const rect = element.getBoundingClientRect()
   return (
     <div className="flex max-w-72 flex-col gap-0.5 px-2 py-1.5">
@@ -102,7 +90,6 @@ function ElementLabel({
 }
 
 type ToolbeltPickerProps = {
-  /** A click on an element */
   onPick: (element: Element) => void
   /** Escape */
   onCancel: () => void
@@ -148,7 +135,6 @@ function ToolbeltPicker({
     const onMove = (e: PointerEvent) => {
       if (!heldRef.current && isPickable(e.target)) setHovered(e.target)
     }
-    // The page's own handlers never hear a press while picking
     const onPress = (e: Event) => {
       if (!isPickable(e.target)) return
       e.preventDefault()
@@ -188,7 +174,6 @@ function ToolbeltPicker({
     }
   }, [])
 
-  // Follows the element every frame, as it scrolls, moves or resizes
   React.useEffect(() => {
     if (!target) return
     let frame = 0
@@ -203,7 +188,6 @@ function ToolbeltPicker({
           width: `${rect.width}px`,
           height: `${rect.height}px`,
         })
-        // Under the element, or over it where there's no room, or inside
         const { offsetWidth: width, offsetHeight: height } = details
         let top = rect.bottom + CARD_GAP
         if (top + height > innerHeight - CARD_GAP) {

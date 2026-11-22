@@ -32,7 +32,6 @@ export function Footer() {
         </div>
         <p className="flex items-center gap-2">
           Made by
-          {/* The period sits outside the link but tight against it */}
           <span className="flex items-center">
             <a
               href="https://x.com/doddiskula"

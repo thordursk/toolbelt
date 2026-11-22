@@ -5,23 +5,15 @@ import { ChevronsLeftRightIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-/**
- * The toggle's columns: its two sides the same width, so the middle option's
- * centre is the toggle's, and so the divider's at its own middle
- */
 const TOGGLE_GRID = "grid grid-cols-[1fr_auto_1fr]"
 
-/** A toggle option's box, shared by the button and its full-colour copy */
 const OPTION =
   "rounded-full px-3 py-1.5 text-center font-medium whitespace-nowrap sm:px-4"
 
-/** The hint's wait once in view, its length, and how far it swings, in % */
 const HINT = { delay: 400, duration: 1800, reach: 16 }
 
-/** How long a side's button takes to slide the divider over */
 const GLIDE = 550
 
-/** How often a moving divider throws a sparkle, and how long one lives */
 const SPARKLE = { every: 90, life: 900 }
 
 type Sparkle = { id: number; x: number; y: number; size: number }
@@ -29,7 +21,6 @@ type Sparkle = { id: number; x: number; y: number; size: number }
 const easeInOut = (t: number) =>
   t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
 
-/** A four-point star */
 function Star({ size }: { size: number }) {
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} fill="currentColor">
@@ -38,16 +29,6 @@ function Star({ size }: { size: number }) {
   )
 }
 
-/**
- * Two pictures of the same thing, one over the other, split by a divider to
- * drag: `before` shows to its left, `after` to its right. A click moves the
- * divider there, and its handle takes the arrow keys. A toggle above it
- * slides the divider over to show only one side, or back to the middle; with
- * a `url`, the pictures sit in a browser window. The first time it comes into view,
- * the divider sways once either way, to hint that it moves. As it moves, it
- * wipes the `after` side clean: a sheen trails it there and sparkles drift
- * off it
- */
 export function Compare({
   before,
   after,
@@ -60,20 +41,15 @@ export function Compare({
   after: React.ReactNode
   beforeLabel: string
   afterLabel: string
-  /** Draws the pictures in a browser window, at this address */
   url?: string
-  /** The pictures' size */
   className?: string
 }) {
   const [position, setPosition] = React.useState(50)
   const box = React.useRef<HTMLDivElement>(null)
   const dragging = React.useRef(false)
-  // Held, so the line and its handle light up while dragged
   const [held, setHeld] = React.useState(false)
-  // The divider's own animation, a sway or a glide; one at a time
   const frame = React.useRef(0)
   const showsOnly = position >= 99 ? "before" : position <= 1 ? "after" : null
-  // Once the visitor moves the divider, the hint stops for good
   const touched = React.useRef(false)
 
   const [sparkles, setSparkles] = React.useState<Sparkle[]>([])
@@ -86,7 +62,6 @@ export function Compare({
     calm.current = matchMedia("(prefers-reduced-motion: reduce)").matches
   }, [])
 
-  // A moving divider sheens and sparkles; a still one goes quiet
   React.useEffect(() => {
     const previous = last.current
     if (calm.current || Math.abs(position - previous.position) < 0.3) return
@@ -130,8 +105,6 @@ export function Compare({
       const tick = (now: number) => {
         if (touched.current) return
         const t = Math.min(1, (now - start) / HINT.duration)
-        // Eased in and out, a swing to the left and one to the right, each
-        // smaller as it settles back in the middle
         const eased = easeInOut(t)
         setPosition(
           50 - HINT.reach * Math.sin(eased * Math.PI * 2) * (1 - eased * 0.4)
@@ -157,12 +130,10 @@ export function Compare({
     }
   }, [])
 
-  /** Slides the divider to `target`, eased, so it wipes on the way */
   const glide = (target: number) => {
     stop()
     if (calm.current) return setPosition(target)
     const from = position
-    // Timed from its first frame
     let start: number | undefined
     const tick = (now: number) => {
       start ??= now
@@ -175,8 +146,6 @@ export function Compare({
 
   const view = showsOnly ?? "both"
 
-  // The toggle's highlight rides along with the divider: on "before" at 100,
-  // "both" at 50 and "after" at 0, and between two of them in between
   const toggle = React.useRef<HTMLDivElement>(null)
   const [slots, setSlots] = React.useState<{ left: number; width: number }[]>(
     []
@@ -246,7 +215,6 @@ export function Compare({
     <div
       ref={box}
       className={cn(
-        // Sideways drags move the divider; up and down still scroll the page
         "relative cursor-ew-resize touch-pan-y overflow-hidden select-none",
         className
       )}
@@ -267,9 +235,6 @@ export function Compare({
         setHeld(false)
       }}
     >
-      {/* `after` lies whole underneath and `before` is cut to the divider
-          over it, so `after` can be live, a frame say, without being re-cut
-          every frame */}
       <div className="absolute inset-0 isolate">{after}</div>
       <div
         aria-hidden="true"
@@ -279,7 +244,6 @@ export function Compare({
         {before}
       </div>
 
-      {/* The sheen a moving divider leaves on the clean side, a faint green */}
       <div
         aria-hidden="true"
         className={cn(
@@ -289,7 +253,6 @@ export function Compare({
         style={{ left: `${position}%` }}
       />
 
-      {/* Sparkles thrown off the divider, seen only on the clean side */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20"
@@ -368,8 +331,6 @@ export function Compare({
             {label}
           </button>
         ))}
-        {/* The labels again in full colour, laid over the muted ones and cut
-            to the highlight, so a word lights up as the highlight crosses it */}
         {highlight && (
           <div
             aria-hidden="true"
@@ -393,7 +354,6 @@ export function Compare({
       {url ? (
         <div className="w-full overflow-hidden rounded-xl border bg-background">
           <div className="flex h-9 items-center gap-3 border-b px-4">
-            {/* The window's buttons, in grey to keep the page quiet */}
             <div className="flex gap-2">
               <span className="size-2.5 rounded-full bg-muted-foreground/25" />
               <span className="size-2.5 rounded-full bg-muted-foreground/25" />

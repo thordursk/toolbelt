@@ -12,10 +12,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import registry from "@/registry.json"
 
-/** Where the registry's items are served, as components.json names them */
 export const REGISTRY_URL = `${registry.homepage}/r/{name}.json`
 
-/** The items every install adds: the bar and its settings */
 export const BASE_ITEMS = ["toolbelt", "toolbelt-settings"]
 
 const TOOL_ICONS: Record<string, React.ReactNode> = {
@@ -25,7 +23,6 @@ const TOOL_ICONS: Record<string, React.ReactNode> = {
   screenshot: <CameraIcon />,
 }
 
-/** A line each for the page; the registry's descriptions are for installing */
 const TOOL_TAGLINES: Record<string, string> = {
   performance:
     "Catch jank, slow renders and layout shifts while you build, not after you ship",
@@ -37,7 +34,6 @@ const TOOL_TAGLINES: Record<string, string> = {
     "Keep the UI on your design system by seeing which tokens it really uses",
 }
 
-/** The built-in tools, from the registry, in the order the bar shows them */
 export const BUILT_IN_TOOLS = [
   "performance",
   "viewport",
@@ -53,7 +49,6 @@ export const BUILT_IN_TOOLS = [
     icon: TOOL_ICONS[item.name],
   }))
 
-/** The toolbelt's mark: a page with a bar along its bottom edge */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg
@@ -78,7 +73,6 @@ export function Logo({ className }: { className?: string }) {
   )
 }
 
-/** A section's container, so every section lines up */
 export function Container({
   className = "",
   ...props
@@ -91,7 +85,6 @@ export function Container({
   )
 }
 
-/** A section's heading and lede, at the start or centred */
 export function SectionHeading({
   title,
   center = false,
@@ -120,10 +113,6 @@ export function SectionHeading({
   )
 }
 
-/**
- * A section as the docs and landing pages set them: its title with a rule
- * running on from it, a muted lede, then its content
- */
 export function PageSection({
   id,
   title,
@@ -149,11 +138,6 @@ export function PageSection({
   )
 }
 
-/**
- * A plain list, its rows parted by hairlines: an optional muted icon, a
- * title, its description beside it (under it on phones), and an optional
- * action at the end
- */
 export function ItemList({
   items,
   titleClassName = "sm:w-40",
@@ -165,7 +149,6 @@ export function ItemList({
     icon?: React.ReactNode
     action?: React.ReactNode
   }[]
-  /** The title column's width, so the descriptions line up */
   titleClassName?: string
 }) {
   return (
@@ -197,10 +180,6 @@ export function ItemList({
   )
 }
 
-/**
- * A quiet link to another page: a muted ghost button with an arrow, pulled
- * left so its text lines up with the content above it
- */
 export function QuietLink({
   href,
   className,

@@ -44,35 +44,18 @@ import {
   describeElement,
 } from "@/registry/toolbelt/toolbar/toolbelt-picker"
 
-/**
- * The Design tokens tool: the theme's tokens as the current mode resolves
- * them, with a switch between light and dark. Colours are read from the
- * page's stylesheets, so tokens you add show up without touching this file;
- * radius and type are the Tailwind scale, rendered and measured. Inspect
- * picks an element on the page and shows the tokens it uses.
- */
-
-/** Rules a shadcn theme declares its tokens in */
 const THEME_SELECTORS = new Set([":root", ".light", ".dark"])
 
-/**
- * Tailwind's own variables, which `@layer theme` declares on `:root` too.
- * They're the palette and scale, not the project's tokens
- */
 const TAILWIND_LAYER = "theme"
 
-// Tokens are grouped by their first word; the rest are surface and text
 const GROUPS: Record<string, string> = {
   chart: "Chart",
   sidebar: "Sidebar",
 }
 const OTHER = "Surface and text"
 
-/** Every custom property the theme rules declare, in source order */
 function themeTokenNames(doc: Document = document) {
   const names = new Set<string>()
-  // The document's own rule classes: a framed page's rules aren't
-  // instances of this window's
   const view = (doc.defaultView ?? window) as typeof window
   const visit = (rules: CSSRuleList) => {
     for (const rule of Array.from(rules)) {
@@ -99,9 +82,7 @@ function themeTokenNames(doc: Document = document) {
   for (const sheet of Array.from(doc.styleSheets)) {
     try {
       visit(sheet.cssRules)
-    } catch {
-      // A cross-origin sheet: not the project's
-    }
+    } catch {}
   }
   return [...names]
 }
@@ -109,18 +90,12 @@ function themeTokenNames(doc: Document = document) {
 type ColorToken = {
   name: string
   value: string
-  /** Its `-foreground` partner, drawn on it */
   foreground?: { name: string; value: string }
 }
 
-/** The partner a token's text is set in: `--x-foreground`, or for the page `--foreground` */
 const foregroundOf = (name: string) =>
   name === "--background" ? "--foreground" : `${name}-foreground`
 
-/**
- * The colour tokens as `doc` resolves them: this page, or the Viewport
- * tool's framed page, which can be in another mode
- */
 function readColorTokens(doc: Document = document) {
   const view = doc.defaultView ?? window
   const computed = view.getComputedStyle(doc.documentElement)
@@ -146,11 +121,6 @@ function readColorTokens(doc: Document = document) {
 
 let colorCanvas: CanvasRenderingContext2D | null = null
 
-/**
- * A colour as 8-bit sRGB and alpha. From its exact OKLCH where the browser
- * gives it, since painting a translucent colour loses most of its channels;
- * otherwise by painting it, which reads any CSS colour the browser does
- */
 function toRgb(color: string) {
   const exact = readOklch(color)
   if (exact) return [...oklchToRgb(exact.lch), exact.alpha]
@@ -165,8 +135,7 @@ function toRgb(color: string) {
   return [r, g, b, a / 255]
 }
 
-/** WCAG 2 relative luminance */
-const luminance = ([r, g, b]: number[]) => {
+const wcagLuminance = ([r, g, b]: number[]) => {
   const linear = (channel: number) => {
     const c = channel / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
@@ -174,16 +143,16 @@ const luminance = ([r, g, b]: number[]) => {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }
 
-/** WCAG 2 contrast ratio between two colours, from 1 to 21 */
-function contrast(a: string, b: string) {
+function wcagContrast(a: string, b: string) {
   const ra = toRgb(a)
   const rb = toRgb(b)
   if (!ra || !rb) return null
-  const [light, dark] = [luminance(ra), luminance(rb)].sort((x, y) => y - x)
+  const [light, dark] = [wcagLuminance(ra), wcagLuminance(rb)].sort(
+    (x, y) => y - x
+  )
   return (light + 0.05) / (dark + 0.05)
 }
 
-/** The page's mode, as shadcn themes set it: a `dark` class on <html> */
 const isDark = () => document.documentElement.classList.contains("dark")
 
 function subscribeToMode(onChange: () => void) {
@@ -203,10 +172,6 @@ function useClassMode() {
   )
 }
 
-/**
- * Sets the `dark` class on the page, and on the Viewport tool's framed page,
- * which has a document of its own
- */
 function applyClassMode(mode: string) {
   const frame = document.querySelector<HTMLIFrameElement>(
     `iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`
@@ -236,7 +201,6 @@ function useMode({ mode, onModeChange }: ModeProps) {
   return [mode ?? classMode, onModeChange ?? applyClassMode] as const
 }
 
-/** How a token is copied */
 type CopyFormat = "name" | "var" | "oklch" | "hex" | "rgb" | "hsl"
 
 const COPY_FORMATS: { value: CopyFormat; label: string }[] = [
@@ -248,12 +212,10 @@ const COPY_FORMATS: { value: CopyFormat; label: string }[] = [
   { value: "hsl", label: "HSL" },
 ]
 
-/** Rounded, without trailing zeros */
 const round = (value: number, places: number) => Number(value.toFixed(places))
 
 const alphaPart = (alpha: number) => (alpha < 1 ? ` / ${round(alpha, 3)}` : "")
 
-/** OKLCH from 8-bit sRGB, for browsers without relative colour syntax */
 function rgbToOklch([r, g, b]: number[]) {
   const linear = (channel: number) => {
     const c = channel / 255
@@ -275,10 +237,6 @@ function rgbToOklch([r, g, b]: number[]) {
 
 let probe: HTMLSpanElement | null = null
 
-/**
- * A colour's OKLCH and alpha, as the browser converts it with relative colour
- * syntax: exact, and out of sRGB too. Null where that syntax isn't supported
- */
 function readOklch(color: string) {
   const relative = `oklch(from ${color} l c h / alpha)`
   if (!CSS.supports("color", relative)) return null
@@ -296,7 +254,6 @@ function readOklch(color: string) {
   }
 }
 
-/** 8-bit sRGB from OKLCH, clamped into sRGB */
 function oklchToRgb([L, C, H]: number[]) {
   const a = C * Math.cos((H * Math.PI) / 180)
   const b = C * Math.sin((H * Math.PI) / 180)
@@ -315,7 +272,6 @@ function oklchToRgb([L, C, H]: number[]) {
   })
 }
 
-/** A colour in OKLCH: exact where the browser converts it, else from sRGB */
 function toOklch(color: string) {
   const exact = readOklch(color)
   let lch = exact?.lch
@@ -327,7 +283,6 @@ function toOklch(color: string) {
     alpha = rgb[3]
   }
   const [l, c, h] = lch
-  // Without chroma the hue means nothing, so it's written 0
   return `oklch(${round(l, 3)} ${round(c, 3)} ${c < 0.0005 ? 0 : round(h, 2)}${alphaPart(alpha)})`
 }
 
@@ -350,7 +305,6 @@ function rgbToHsl([r, g, b]: number[]) {
   return [h * 60, s, l]
 }
 
-/** A token as it's copied in a format */
 function formatToken(
   token: { name: string; value: string },
   format: CopyFormat
@@ -369,10 +323,8 @@ function formatToken(
   return `hsl(${round(h, 1)} ${round(sat * 100, 1)}% ${round(l * 100, 1)}%${alphaPart(a)})`
 }
 
-/** How long a token is hovered before its tooltip shows */
 const TOKEN_TIP_DELAY_MS = 700
 
-/** How long a row says it was copied */
 const COPIED_MS = 1500
 
 function ColorRow({
@@ -390,15 +342,13 @@ function ColorRow({
   }, [copied])
 
   const text = formatToken(token, format)
-  // A name says nothing about the colour, so the row shows it in OKLCH
   const shown =
     format === "name" || format === "var" ? formatToken(token, "oklch") : text
   const ratio = token.foreground
-    ? contrast(token.foreground.value, token.value)
+    ? wcagContrast(token.foreground.value, token.value)
     : null
 
   return (
-    // Its own, longer delay: the list is long and scrolls
     <ToolbeltTip content={`Copy ${text}`} delay={TOKEN_TIP_DELAY_MS}>
       <button
         type="button"
@@ -463,7 +413,6 @@ function Colors() {
     `${storageKey}:tokens-copy-format`,
     "name"
   )
-  // The sections closed, remembered; each is open until it's closed
   const [closed, setClosed] = usePersistedState<string[]>(
     `${storageKey}:tokens-closed-groups`,
     []
@@ -490,7 +439,6 @@ function Colors() {
           <SelectTrigger size="sm" className="w-28 text-xs">
             <SelectValue />
           </SelectTrigger>
-          {/* Marked as the toolbelt's, though it renders outside the window */}
           <SelectContent
             {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
             alignItemWithTrigger={false}
@@ -563,7 +511,6 @@ function Colors() {
   )
 }
 
-// Literal class names, so the project's Tailwind generates them
 const RADII = [
   { name: "sm", className: "rounded-sm" },
   { name: "md", className: "rounded-md" },
@@ -591,7 +538,6 @@ const TYPE_SCALE = [
   { name: "4xl", className: "text-4xl" },
 ]
 
-/** A sample's computed style, read once it's rendered */
 function useMeasured<T>(read: (style: CSSStyleDeclaration) => T) {
   const ref = React.useRef<HTMLElement>(null)
   const [value, setValue] = React.useState<T | null>(null)
@@ -650,7 +596,6 @@ function Radius() {
   )
 }
 
-/** A family's first name, as the browser reads `font-family` */
 const firstFamily = (family: string) =>
   family
     .split(",")[0]
@@ -695,7 +640,6 @@ function TypeSample({ name, className }: { name: string; className: string }) {
   )
 }
 
-// Literal class names, so the project's Tailwind generates them
 const WEIGHTS = [
   { name: "thin", className: "font-thin", weight: 100 },
   { name: "extralight", className: "font-extralight", weight: 200 },
@@ -708,7 +652,6 @@ const WEIGHTS = [
   { name: "black", className: "font-black", weight: 900 },
 ]
 
-/** A @font-face weight, "400" or a variable font's "100 900", as a range */
 function weightRange(weight: string) {
   const named: Record<string, number> = { normal: 400, bold: 700 }
   const [min, max = min] = weight
@@ -717,11 +660,6 @@ function weightRange(weight: string) {
   return [min, max]
 }
 
-/**
- * Whether the page's fonts include a weight of a family, so it isn't
- * synthesized from another. Null for a family with no @font-face, such as a
- * system font, where the page can't tell
- */
 function hasWeight(family: string, weight: number) {
   let declared = false
   for (const face of document.fonts) {
@@ -733,7 +671,6 @@ function hasWeight(family: string, weight: number) {
   return declared ? false : null
 }
 
-/** Every weight, drawn in one family */
 function WeightList({ className }: { className: string }) {
   const [ref, family] = useMeasured((style) => firstFamily(style.fontFamily))
   return (
@@ -794,7 +731,6 @@ function Weights() {
           ))}
         </ToggleGroup>
       </div>
-      {/* Keyed on the family, so its name is measured again */}
       <WeightList key={font.name} className={font.className} />
     </section>
   )
@@ -822,17 +758,11 @@ function Type() {
 
 type InspectToken = ColorToken & { rgb: number[] | null }
 
-/** Every colour token in `doc`, flat, with its sRGB to match colours against */
 const readInspectTokens = (doc: Document): InspectToken[] =>
   readColorTokens(doc)
     .flatMap(([, tokens]) => tokens)
     .map((token) => ({ ...token, rgb: toRgb(token.value) }))
 
-/**
- * The radius, text size and font tokens, as the browser resolves them.
- * Measured from their classes, as the Radius and Type tabs are, since a
- * Tailwind theme inlines the values and needn't declare the variables
- */
 function readScaleTokens() {
   const probe = document.createElement("div")
   probe.style.cssText = "position:absolute;visibility:hidden"
@@ -860,10 +790,6 @@ function readScaleTokens() {
 
 type ScaleTokens = ReturnType<typeof readScaleTokens>
 
-/**
- * The token a utility class on the element names, such as `--primary` for
- * `bg-primary/80`, so a colour two tokens share is put down to the right one
- */
 function classToken(element: Element, prefix: string) {
   for (const name of Array.from(element.classList)) {
     if (name.includes(":")) continue
@@ -875,10 +801,6 @@ function classToken(element: Element, prefix: string) {
   return undefined
 }
 
-/**
- * The colour token a colour is: one whose colour it is, at the token's
- * alpha or less, as `bg-primary/80` is. The class's token where it fits
- */
 function colorToken(color: string, tokens: InspectToken[], hint?: string) {
   const rgb = toRgb(color)
   if (!rgb) return null
@@ -892,7 +814,6 @@ function colorToken(color: string, tokens: InspectToken[], hint?: string) {
   return matches.find((match) => match.name === hint) ?? matches[0] ?? null
 }
 
-/** The colour behind an element: its own, or the nearest one under it */
 function backgroundBehind(element: Element) {
   const view = element.ownerDocument.defaultView ?? window
   for (let node: Element | null = element; node; node = node.parentElement) {
@@ -905,7 +826,6 @@ function backgroundBehind(element: Element) {
 
 type InspectedRow = {
   label: string
-  /** A sample of the value: a swatch, a corner, a letter */
   preview: React.ReactNode
   token: string | null
   value: string
@@ -932,7 +852,6 @@ function colorRow(
   }
 }
 
-/** The element's colours, corners and type, each with its token */
 function inspectElement(
   element: Element,
   tokens: InspectToken[],
@@ -959,7 +878,7 @@ function inspectElement(
     tokens,
     classToken(element, "text")
   )
-  text.contrast = contrast(style.color, backgroundBehind(element))
+  text.contrast = wcagContrast(style.color, backgroundBehind(element))
   rows.push(text)
   if (
     parseFloat(style.borderTopWidth) > 0 &&
@@ -1013,7 +932,6 @@ function inspectElement(
   return rows
 }
 
-/** An element's colours, corners and type, each with the token behind it */
 function InspectCard({
   element,
   held,
@@ -1029,7 +947,6 @@ function InspectCard({
     () => inspectElement(element, tokensOf(element.ownerDocument), scales),
     [element, tokensOf, scales]
   )
-  // Its own size, not as the frame shows it
   const rect = element.getBoundingClientRect()
   return (
     <div className="flex w-72 flex-col gap-1.5 p-2.5">
@@ -1090,17 +1007,8 @@ function InspectCard({
   )
 }
 
-/**
- * Inspects elements on the page, or in the Viewport tool's frame: the one
- * under the pointer is outlined, with a card of its colours, corners and
- * type and the token behind each. A click keeps that element until another
- * is clicked; Escape stops
- */
 function ElementInspector({ onStop }: { onStop: () => void }) {
   const [held, setHeld] = React.useState<Element | null>(null)
-  // Read once a mode for each document an element is inspected in: the
-  // panel keys the inspector on the mode, and a framed page can be in
-  // another mode than this one
   const [tokensByDocument] = React.useState(
     () => new Map<Document, InspectToken[]>()
   )
@@ -1131,7 +1039,6 @@ function ElementInspector({ onStop }: { onStop: () => void }) {
   )
 }
 
-/** A tab's body, scrolling under the tabs, which stay put */
 function TokensTab({
   value,
   children,
@@ -1174,7 +1081,6 @@ function DesignTokensPanel({
   const setInspecting = onInspectingChange ?? setOwnInspecting
   return (
     <Tabs defaultValue="colors" className="min-h-0 flex-1 gap-0">
-      {/* The list fills the header, so the active tab's line sits on its border */}
       <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
         <TabsList variant="line" className="h-full!">
           <TabsTrigger value="colors" className="text-xs">
@@ -1243,14 +1149,12 @@ function DesignTokensPanel({
           </ToggleGroup>
         </div>
       </div>
-      {/* Keyed on the mode too, so the tokens are read again */}
       {owned && inspecting && (
         <ElementInspector
           key={`inspect-${mode}`}
           onStop={() => setInspecting(false)}
         />
       )}
-      {/* Keyed on the mode, so every token and sample is read again */}
       <div key={mode} className="flex min-h-0 flex-1 flex-col">
         <TokensTab value="colors">
           <Colors />
@@ -1296,7 +1200,6 @@ function DesignTokensTool({
   id?: string
   label?: string
   icon?: React.ReactNode
-  /** In a draggable window, or a popover off its button */
   display?: ToolDisplay
 }) {
   const [mode] = useMode(modeProps)
@@ -1318,8 +1221,6 @@ function DesignTokensTool({
           onInspectingChange={setInspecting}
         />
       </ToolbeltTool>
-      {/* Outside the window, so it goes on once the window closes; keyed on
-          the mode, so the tokens are read again */}
       {inspecting && (
         <ElementInspector key={mode} onStop={() => setInspecting(false)} />
       )}

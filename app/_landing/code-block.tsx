@@ -6,7 +6,6 @@ import { CopyButton } from "./copy-button"
 
 type Language = "tsx" | "json" | "bash"
 
-// One capture group each, so split() hands back the matches between the text
 const TOKENS: Record<Language, RegExp> = {
   tsx: /(\/\/.*$|\{\/\*.*?\*\/\}|"[^"]*"|<\/?[A-Za-z][\w.]*|\/?>|\b(?:import|from|export|function|return|const)\b|\b[a-z]\w*(?==))/gm,
   json: /("[^"]*"(?=\s*:)|"[^"]*")/gm,
@@ -31,11 +30,9 @@ function tokenClass(token: string) {
   return "text-amber-700 dark:text-amber-200"
 }
 
-/** A few colours for the snippets on the page: enough to read, no grammar */
 function Highlighted({ code, language }: { code: string; language: Language }) {
   const parts = code.split(TOKENS[language])
   if (language === "json") {
-    // Keys are the strings followed by a colon, values the rest
     return parts.map((part, index) =>
       index % 2 ? (
         <span
@@ -64,10 +61,6 @@ function Highlighted({ code, language }: { code: string; language: Language }) {
   )
 }
 
-/**
- * A snippet in a frame, with its file name and a copy button. `collapsed`
- * shows only the frame's header, which opens it
- */
 export function CodeBlock({
   code,
   language,
@@ -101,8 +94,6 @@ export function CodeBlock({
 
   if (collapsed)
     return (
-      // A disclosure of its own, no script: the header toggles it, and the
-      // copy button sits over the header's end, outside the toggle
       <details className={cn(frame, "group/code relative")}>
         <summary className="flex h-9 cursor-pointer list-none items-center gap-2 bg-muted/40 pr-10 pl-3 [&::-webkit-details-marker]:hidden">
           <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground transition-transform group-open/code:rotate-90" />

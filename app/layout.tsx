@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
-// For the toolbelt wordmark only, whose round bowls suit the mark's dots
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" })
 
 const fontMono = Geist_Mono({

@@ -35,10 +35,8 @@ import {
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
 type SettingsPages = {
-  /** The page showing in place of the main list, or null for the list */
   page: string | null
   openPage: (page: string | null) => void
-  /** Where the showing page renders, beside the hidden main list */
   slot: HTMLDivElement | null
 }
 
@@ -64,7 +62,6 @@ function ToolbeltSettings({
 }) {
   const shortcutLabel = useToggleShortcutLabel()
   const { settings } = useToolbelt()
-  // Across the bar, as the grip's dots are
   const vertical = settings.position === "left" || settings.position === "right"
   const [open, setOpen] = React.useState(false)
   const [page, setPage] = React.useState<string | null>(null)
@@ -74,7 +71,6 @@ function ToolbeltSettings({
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        // Opens on the main list again, whichever page it closed on
         if (!next) setPage(null)
       }}
     >
@@ -82,7 +78,6 @@ function ToolbeltSettings({
         <PopoverTrigger
           render={
             <ToolbeltToolButton
-              // Pressed while the settings are open, as a tool's is
               pressed={open}
               aria-label={label}
               data-slot="toolbelt-settings-trigger"
@@ -111,16 +106,12 @@ function ToolbeltSettings({
       <ToolbeltPopoverContent
         align="end"
         data-slot="toolbelt-settings"
-        // No taller than the room off the bar, so long lists scroll
         className="max-h-[min(var(--available-height),30rem)] w-64"
       >
         <SettingsPagesContext value={{ page, openPage: setPage, slot }}>
-          {/* Hidden rather than unmounted while a page shows, since the pages
-              are among its children */}
           <div
             className={cn("flex min-h-0 flex-col", page !== null && "hidden")}
           >
-            {/* In line with the rows' labels: the list's padding and theirs */}
             <div className="flex items-center gap-1.5 px-3.5 py-2.5">
               <PopoverTitle className="text-xs">Settings</PopoverTitle>
               <ToolbeltInfo>
@@ -140,7 +131,6 @@ function ToolbeltSettings({
                   <ToolbeltSettingsTools />
                   <ToolbeltSettingsReadouts />
                   <Separator className="my-1.5" />
-                  {/* One row, so the footer takes little room */}
                   <div className="flex items-center justify-between pl-2">
                     <ToolbeltSettingsReset />
                     <ToolbeltSettingsHide />
@@ -160,17 +150,10 @@ function ToolbeltSettings({
   )
 }
 
-/** A settings row's shape, in line with the list's other rows */
 const ROW = "rounded-md px-2"
 
-/** A row a click works: highlighted under the pointer, as the flags tool's are */
 const CLICKABLE_ROW = "cursor-pointer hover:bg-muted"
 
-/**
- * A click on a row that missed its controls, which then works the row's
- * main control, as a label does. Clicks on a control, the label itself (which
- * already reaches its control) or an info icon are left to them
- */
 const missedControls = (e: React.MouseEvent) =>
   !(e.target as Element).closest(
     "button, a, input, label, [role=switch], [data-slot=toolbelt-info]"
@@ -190,15 +173,12 @@ function ToolbeltSettingsRow({
   label: string
   /** An explanation behind an info icon beside the label */
   info?: React.ReactNode
-  /** The control's id, so clicking the label reaches it */
   htmlFor?: string
   children: React.ReactNode
 }) {
   return (
     <div
       data-slot="toolbelt-settings-row"
-      // Only a row a click works is highlighted; one with controls of its
-      // own, such as a dropdown, leaves the pointer to them
       className={cn(
         "flex min-h-8 w-full items-center gap-3",
         ROW,
@@ -242,7 +222,6 @@ function ToolbeltSettingsPage({
   summary?: React.ReactNode
   /** An explanation behind an info icon in the page's header */
   info?: React.ReactNode
-  /** The page's content */
   children: React.ReactNode
 }) {
   const { page, openPage, slot } = React.useContext(SettingsPagesContext)
@@ -251,7 +230,6 @@ function ToolbeltSettingsPage({
   const showing = page === id
   const wasShowing = React.useRef(false)
 
-  // Into the page at its back button, and back out at the row that opened it
   React.useEffect(() => {
     if (showing) back.current?.focus()
     else if (wasShowing.current) link.current?.focus()
@@ -266,7 +244,6 @@ function ToolbeltSettingsPage({
         size="sm"
         onClick={() => openPage(id)}
         data-slot="toolbelt-settings-page-link"
-        // The rows' hover, which a ghost button halves in dark mode
         className="h-8 justify-between rounded-md px-2 text-xs font-normal dark:hover:bg-muted"
       >
         {label}
@@ -285,8 +262,6 @@ function ToolbeltSettingsPage({
         slot &&
         createPortal(
           <>
-            {/* The whole header goes back; an info icon sits beside it, as a
-                button can't hold another */}
             <div className={cn("flex items-center gap-1 p-1", info && "pr-3")}>
               <Button
                 ref={back}
@@ -294,7 +269,6 @@ function ToolbeltSettingsPage({
                 size="sm"
                 aria-label={`${label}, back to settings`}
                 onClick={() => openPage(null)}
-                // The rows' hover, which a ghost button halves in dark mode
                 className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium dark:hover:bg-muted"
               >
                 <IconPlaceholder
@@ -310,7 +284,6 @@ function ToolbeltSettingsPage({
               {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
             </div>
             <Separator />
-            {/* The header stays; the content scrolls when it's too long */}
             <ScrollArea viewportClassName="flex flex-col gap-1.5 p-1.5">
               {children}
             </ScrollArea>
@@ -439,14 +412,12 @@ function ToolbeltSettingsReserveSpace() {
   )
 }
 
-/** `id` moved to `index`, the rest keeping their order */
 const moveTo = (ids: string[], id: string, index: number) => {
   const next = ids.filter((other) => other !== id)
   next.splice(index, 0, id)
   return next
 }
 
-/** A row in a SortableList */
 type SortableItem = {
   id: string
   label: string
@@ -454,11 +425,6 @@ type SortableItem = {
   shown: boolean
 }
 
-/**
- * Items in the bar's order, each with a switch to show or hide it, as the
- * Tools and Readouts pages list theirs. A click on a row works its switch.
- * Dragged to reorder, or from its grip with the arrow keys
- */
 function SortableList({
   label,
   items,
@@ -466,19 +432,15 @@ function SortableList({
   onOrderChange,
   onShownChange,
 }: {
-  /** The list's name, and what each switch shows "in the bar" */
   label: string
   items: SortableItem[]
-  /** Said when there's nothing to list */
   empty: string
   onOrderChange: (ids: string[]) => void
   onShownChange: (id: string, shown: boolean) => void
 }) {
-  // While dragging, the order as it would drop; saved on the drop
   const [preview, setPreview] = React.useState<string[] | null>(null)
   const [dragging, setDragging] = React.useState<string | null>(null)
   const list = React.useRef<HTMLUListElement>(null)
-  // An item moved from the keyboard, whose grip takes focus again once moved
   const [moved, setMoved] = React.useState<string | null>(null)
 
   React.useEffect(() => {
@@ -519,13 +481,11 @@ function SortableList({
               e.preventDefault()
               if (preview) onOrderChange(preview)
             }}
-            // Also after a drop outside the list, which leaves the order as it was
             onDragEnd={() => {
               setDragging(null)
               setPreview(null)
             }}
             data-slot="toolbelt-settings-item"
-            // Shows or hides the item, as its switch does
             onClick={(e) => {
               if (missedControls(e)) onShownChange(item.id, !item.shown)
             }}
@@ -589,11 +549,9 @@ function SortableList({
   )
 }
 
-/** `id` added to or taken out of a list of hidden ids */
 const withShown = (hidden: string[], id: string, shown: boolean) =>
   shown ? hidden.filter((other) => other !== id) : [...hidden, id]
 
-/** The tools in the bar's order, each with a switch to show or hide it */
 function ToolList() {
   const { tools, settings, updateSettings } = useToolbelt()
   return (
@@ -611,10 +569,6 @@ function ToolList() {
   )
 }
 
-/**
- * The readouts in the bar's order, each with a switch to show or hide it,
- * whether or not its tool is in the bar
- */
 function ReadoutList() {
   const { readouts, tools, settings, updateSettings } = useToolbelt()
   return (

@@ -59,26 +59,15 @@ import {
   type PlaygroundTheme,
 } from "./themes"
 
-/**
- * The toolbelt in the kinds of projects it's installed into: each icon
- * library shadcn offers, a few themes, radii and fonts, light and dark, and
- * tools in windows or popovers. The choices are set the way a project sets
- * them, as CSS variables and its icon library, so the toolbelt, the built-in
- * tools and the app under them all follow. Remembered in this browser, so
- * the Viewport tool's framed page matches
- */
-
 type Options = {
   icons: IconLibrary
   theme: string
   radius: string
   font: string
   display: ToolDisplay
-  /** The app's theme, or its own: shadcn's default, from toolbelt-theme */
   toolbeltTheme: "app" | "own"
 }
 
-/** The CSS the toolbelt-theme item adds to a project, from the registry */
 const TOOLBELT_THEME_CSS = cssFromRules(
   registry.items.find((item) => item.name === "toolbelt-theme")!.css!
 )
@@ -105,10 +94,6 @@ function usePlaygroundOptions() {
 
 const noSubscription = () => () => {}
 
-/**
- * The page's mode from next-themes, after hydration only: the server
- * doesn't know it, so the markup it sends can't show it
- */
 function useMode() {
   const { resolvedTheme, setTheme } = useTheme()
   const hydrated = React.useSyncExternalStore(
@@ -119,7 +104,6 @@ function useMode() {
   return [hydrated ? resolvedTheme : undefined, setTheme] as const
 }
 
-/** A sample of icons, as the toolbelt draws them in the chosen library */
 function IconSample() {
   return (
     <div className="flex items-center gap-3 text-muted-foreground [&_svg]:size-4">
@@ -184,7 +168,6 @@ function Control({
   )
 }
 
-/** A choice from a short list, as buttons */
 function Choice<T extends string>({
   label,
   value,
@@ -237,7 +220,6 @@ function ThemeGrid({
           aria-pressed={options.theme === theme.name}
           onClick={() => {
             set("theme", theme.name)
-            // The radius and font it's made for, still changeable below
             if (theme.radius) set("radius", theme.radius)
             if (theme.font) set("font", theme.font)
           }}
@@ -392,7 +374,6 @@ function Controls({
   )
 }
 
-/** The bar as the demo composes it, with each built-in tool */
 function PlaygroundToolbelt({ display }: { display: ToolDisplay }) {
   const [mode, setMode] = useMode()
   return (
@@ -431,7 +412,6 @@ export function Playground() {
     THEMES[0]
   const font = FONTS.find((f) => f.name === options.font) ?? FONTS[0]
 
-  // The icon library for the whole page, back to Lucide on the way out
   React.useEffect(() => {
     setIconLibrary(options.icons)
   }, [options.icons])

@@ -19,18 +19,8 @@ import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 import { FrameRateChart } from "@/registry/toolbelt/tools/performance"
 
-/**
- * A toolbelt in close-up, in two cards: one on the readouts at the start of
- * the bar, one on the tools at its end. They share one state, so they're one
- * bar: a readout switched off in the settings on the right goes from the
- * left. Drawn with the toolbar's look, a little larger, rather than run, so
- * it stays inside its cards; the real one is on /demo
- */
-
 type ToolId = "viewport" | "screenshot" | "tokens" | "flags" | "settings"
 
-// Performance first, as its readout leads the bar; Viewport last, beside
-// the settings, where the tools card opens it
 const TOOLS = [
   { id: "performance", label: "Performance", icon: <ActivityIcon /> },
   { id: "screenshot", label: "Screenshot", icon: <CameraIcon /> },
@@ -60,7 +50,6 @@ type FlagId = (typeof FLAGS)[number]["id"]
 
 const TOKENS = ["background", "foreground", "primary", "muted", "border"]
 
-/** The readouts the bar shows, each of which the settings can hide */
 const READOUTS = [
   { id: "performance", label: "Performance", icon: <ActivityIcon /> },
   { id: "viewport", label: "Viewport", icon: <MonitorSmartphoneIcon /> },
@@ -68,26 +57,16 @@ const READOUTS = [
 
 type ReadoutId = (typeof READOUTS)[number]["id"]
 
-/**
- * The dock's shape and its buttons', as the toolbar draws them at this
- * scale: 40px buttons in an 8px padding, a squircle where the browser draws
- * corner shapes, each button's corner the dock's less its padding
- */
 const DOCK_SHAPE =
   "rounded-[22px] supports-[corner-shape:squircle]:rounded-[28px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 const BUTTON_SHAPE =
   "rounded-[14px] supports-[corner-shape:squircle]:rounded-[20px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
-/** A control in the dock: muted until hovered, filled while what it opens is open */
 const DOCK_BUTTON = cn(
   "relative flex h-10 shrink-0 items-center justify-center hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground",
   BUTTON_SHAPE
 )
 
-/**
- * The visitor's real frame rate, sampled twice a second, while `element` is
- * on screen
- */
 function useFps(element: React.RefObject<HTMLElement | null>) {
   const [samples, setSamples] = React.useState<number[]>([])
 
@@ -127,10 +106,6 @@ function useFps(element: React.RefObject<HTMLElement | null>) {
   return samples
 }
 
-/**
- * The page's JS heap (where the browser reports it) and its DOM nodes, read
- * once a second while `active`
- */
 function usePageStats(active: boolean) {
   const [stats, setStats] = React.useState<{
     heap?: number
@@ -158,7 +133,6 @@ function usePageStats(active: boolean) {
 
 const noSubscription = () => () => {}
 
-/** False on the server and while hydrating, so the theme isn't guessed */
 function useHydrated() {
   return React.useSyncExternalStore(
     noSubscription,
@@ -192,7 +166,6 @@ function usePlayground() {
   return value
 }
 
-/** The bar's state, shared by both cards */
 export function PlaygroundProvider({
   children,
 }: {
@@ -243,7 +216,6 @@ export function PlaygroundProvider({
   )
 }
 
-/** A window as the toolbelt draws one, at the close-up's scale */
 function Window({
   tool,
   onClose,
@@ -284,7 +256,6 @@ function Window({
   )
 }
 
-/** A choice among a few, as the toolbelt's settings show them */
 function Choice<T extends string>({
   value,
   options,
@@ -315,7 +286,6 @@ function Choice<T extends string>({
   )
 }
 
-/** A row with a label and a switch, as the toolbelt's panels have them */
 function SwitchRow({
   label,
   checked,
@@ -333,10 +303,6 @@ function SwitchRow({
   )
 }
 
-/**
- * The dock at the close-up's scale, cut off by the card: its grip and the
- * separator after it first, as the toolbar puts them
- */
 function BarFrame({
   className,
   children,
@@ -368,17 +334,10 @@ function BarFrame({
 
 const Divider = () => <span className="h-5 w-px shrink-0 bg-border" />
 
-/** A readout's dot, filled in its colour once it has one */
 const Dot = ({ className }: { className?: string }) => (
   <span className={cn("size-2 shrink-0 rounded-full", className)} />
 )
 
-/**
- * The bar's readouts, as the toolbar shows them: the frame rate and the
- * app's size, each a fixed length so the dock doesn't shift, its content
- * centred, with a separator between and after them. Those the settings hide
- * go
- */
 function Readouts({
   fps,
   onPerformance,
@@ -455,10 +414,6 @@ function Readouts({
   )
 }
 
-/**
- * The start of the bar, up close: live readouts, each opening its tool.
- * `details` adds a row of the page's stats to the Performance window
- */
 export function ReadoutsCloseUp({ details = false }: { details?: boolean }) {
   const root = React.useRef<HTMLDivElement>(null)
   const samples = useFps(root)
@@ -482,7 +437,6 @@ export function ReadoutsCloseUp({ details = false }: { details?: boolean }) {
                 <span className="text-sm text-muted-foreground">fps</span>
               </span>
             </div>
-            {/* The Performance tool's own chart, two samples a second */}
             <FrameRateChart samples={samples} capacity={30} interval={500} />
             {details ? (
               <div className="grid grid-cols-3 gap-2 pt-1">
@@ -529,7 +483,6 @@ export function ReadoutsCloseUp({ details = false }: { details?: boolean }) {
           performancePressed={bar.performanceOpen}
           onViewport={bar.cycleDevice}
         />
-        {/* The rest of the bar, running off the card */}
         <div
           aria-hidden="true"
           className="flex items-center gap-1.5 [&_svg]:size-5"
@@ -547,7 +500,6 @@ export function ReadoutsCloseUp({ details = false }: { details?: boolean }) {
   )
 }
 
-/** The end of the bar, up close: a button per tool, each opening its window */
 export function ToolsCloseUp() {
   const bar = usePlayground()
   const [flash, setFlash] = React.useState(false)
@@ -651,7 +603,6 @@ export function ToolsCloseUp() {
 
       {bar.open === "settings" && (
         <Window tool={SETTINGS} onClose={bar.close} className={place}>
-          {/* The settings' Readouts page: a switch each */}
           <p className="px-2.5 pt-1 pb-0.5 text-xs text-muted-foreground">
             Readouts
           </p>
@@ -667,7 +618,6 @@ export function ToolsCloseUp() {
       )}
 
       <BarFrame className="right-6 sm:right-10">
-        {/* The start of the bar, running off the card */}
         <div aria-hidden="true" className="pointer-events-none flex">
           <Readouts />
         </div>
@@ -696,7 +646,6 @@ export function ToolsCloseUp() {
               >
                 {item.icon}
                 {active && (
-                  // Ringed in what's behind it, so it shows on a filled button
                   <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-background group-aria-pressed:ring-muted" />
                 )}
               </button>
@@ -716,7 +665,6 @@ export function ToolsCloseUp() {
         </div>
       </BarFrame>
 
-      {/* The screenshot's flash */}
       <div
         className={cn(
           "pointer-events-none absolute inset-0 z-30 bg-white opacity-0 transition-opacity duration-300",

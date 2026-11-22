@@ -24,17 +24,6 @@ import {
   describeElement,
 } from "@/registry/toolbelt/toolbar/toolbelt-picker"
 
-/**
- * The Screenshot tool: captures the page as a PNG to copy or download,
- * without the toolbelt on it: what's on screen, the whole page, or an
- * element picked on it. While the Viewport tool frames the app, it captures
- * the framed page instead, at the frame's size.
- *
- * modern-screenshot redraws the DOM into an image rather than reading pixels
- * off the screen, so there's no permission prompt, but details such as
- * scrollbars can differ from the screen.
- */
-
 /** What's on screen, the whole page, or one element picked on it */
 type ScreenshotArea = "screen" | "page" | "element"
 
@@ -44,14 +33,12 @@ const AREAS: { value: ScreenshotArea; label: string }[] = [
   { value: "element", label: "Element" },
 ]
 
-/** How long a button shows how its capture went */
 const RESULT_MS = 2000
 
 type Rect = { x: number; y: number; width: number; height: number }
 
 type Shot = { blob: Blob; name: string }
 
-/** The Viewport tool's frame, if the app is framed */
 const findFrame = () =>
   document.querySelector<HTMLIFrameElement>(
     `iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`
@@ -60,7 +47,6 @@ const findFrame = () =>
 const isTransparent = (color: string) =>
   color === "transparent" || color === "rgba(0, 0, 0, 0)"
 
-/** The page's background, so the image isn't transparent where the page isn't */
 function backgroundOf(doc: Document) {
   const view = doc.defaultView ?? window
   for (const element of [doc.body, doc.documentElement]) {
@@ -70,7 +56,6 @@ function backgroundOf(doc: Document) {
   return "white"
 }
 
-/** Named after the page, its size and the local time, which sorts well */
 function fileName(location: Location, width: number, height: number) {
   const path = location.pathname.replace(/\/+$/, "").replace(/[^\w-]+/g, "-")
   const now = new Date()
@@ -81,21 +66,12 @@ function fileName(location: Location, width: number, height: number) {
   return `${location.hostname}${path}_${width}x${height}_${time}.png`
 }
 
-/**
- * The part of the page the body pads for the bar, which a full-page capture
- * leaves out: it's empty but for the page's background
- */
 function reservedInsets(settings: ToolbeltSettings) {
   const insets = { top: 0, right: 0, bottom: 0, left: 0 }
   if (settings.reserveSpace) insets[settings.position] = TOOLBELT_RESERVED_SIZE
   return insets
 }
 
-/**
- * Captures the page, or the framed app, as a PNG. `screen` keeps what's
- * scrolled into view; fixed and sticky elements show where they sit at the
- * top of the page, since the page is redrawn unscrolled.
- */
 async function capture(
   area: Exclude<ScreenshotArea, "element">,
   settings: ToolbeltSettings
@@ -118,7 +94,6 @@ async function capture(
     filter: (node) => !isToolbeltUi(node),
   })
 
-  // The framed app reserves nothing; the page pads one side for the bar
   const insets = frame
     ? { top: 0, right: 0, bottom: 0, left: 0 }
     : reservedInsets(settings)
@@ -136,7 +111,6 @@ async function capture(
           width: page.width - insets.left - insets.right,
           height: page.height - insets.top - insets.bottom,
         }
-  // Kept on the page, which the window can be larger than
   rect.width = Math.min(rect.width, page.width - rect.x)
   rect.height = Math.min(rect.height, page.height - rect.y)
 
@@ -167,7 +141,6 @@ async function capture(
   }
 }
 
-/** An element at its own size, on the page's background */
 async function captureElement(element: Element): Promise<Shot> {
   const doc = element.ownerDocument
   const view = doc.defaultView ?? window
@@ -209,7 +182,6 @@ function download({ blob, name }: Shot) {
 
 type Status = "idle" | "busy" | "done" | "failed"
 
-/** A capture's progress on its button, back to idle a moment after it ends */
 function useStatus() {
   const [status, setStatus] = React.useState<Status>("idle")
   React.useEffect(() => {
@@ -283,7 +255,6 @@ function ScreenshotPanel({
     : AREAS.filter((option) => option.value !== "element")
   const area =
     storedArea === "element" && !onPickElement ? "screen" : storedArea
-  // An element is captured once picked, and while it's still on the page
   const ready = area !== "element" || (element?.isConnected ?? false)
   const shoot = () =>
     area === "element" ? captureElement(element!) : capture(area, settings)
@@ -295,8 +266,6 @@ function ScreenshotPanel({
 
   const copy = () => {
     setCopyStatus("busy")
-    // The capture's promise goes to the clipboard as is: Safari only writes
-    // within the click, before the capture has finished
     const shot = shoot()
     navigator.clipboard
       .write([
@@ -426,9 +395,7 @@ function ScreenshotPanel({
   )
 }
 
-/** What each area captures, beside the tool's title */
 function ScreenshotInfo() {
-  // Read as the card opens, which is when it matters
   const [framed] = React.useState(() => findFrame() !== null)
   return (
     <>
@@ -468,12 +435,9 @@ function ScreenshotTool({
   id?: string
   label?: string
   icon?: React.ReactNode
-  /** In a popover off its button, or a draggable window */
   display?: ToolDisplay
 }) {
   const { open, close } = useToolbelt()
-  // Picking happens on the page with the panel closed, so the tool keeps
-  // the element picked, and the panel comes back once one is
   const [picking, setPicking] = React.useState(false)
   const [element, setElement] = React.useState<Element | null>(null)
   const done = (picked: Element | null) => {
@@ -490,7 +454,6 @@ function ScreenshotTool({
         display={display}
         info={<ScreenshotInfo />}
         width={260}
-        // A window's height includes its title bar; a popover fits its content
         height={display === "window" ? 176 : undefined}
       >
         <ScreenshotPanel

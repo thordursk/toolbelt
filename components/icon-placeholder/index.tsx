@@ -5,15 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 
 import { ICONS } from "./icons"
 
-/**
- * An icon in whichever icon library the site is showing, so the toolbelt
- * can be seen in each. The registry ships these as they are, and the shadcn
- * CLI replaces each with the project's own library on install, by the name
- * given for it: `<IconPlaceholder lucide="XIcon" tabler="IconX" … />`
- * becomes `<XIcon />` from lucide-react, or `<IconX />` from Tabler. Not
- * part of the registry; only this site draws them
- */
-
 export const ICON_LIBRARIES = [
   { name: "lucide", title: "Lucide" },
   { name: "tabler", title: "Tabler Icons" },
@@ -24,8 +15,6 @@ export const ICON_LIBRARIES = [
 
 export type IconLibrary = (typeof ICON_LIBRARIES)[number]["name"]
 
-// The library shown, for the whole page: set by the playground, Lucide
-// elsewhere, as components.json names it
 let current: IconLibrary = "lucide"
 const listeners = new Set<() => void>()
 
@@ -69,7 +58,6 @@ export function IconPlaceholder({
       `No ${library} icon "${name}" in components/icon-placeholder/icons.ts. Run \`pnpm icons\`.`
     )
   }
-  // As the shadcn CLI writes each library's icons
   if (library === "hugeicons") {
     return (
       <HugeiconsIcon

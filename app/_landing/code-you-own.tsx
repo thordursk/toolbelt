@@ -1,11 +1,5 @@
 import { FileCodeIcon, FolderIcon } from "lucide-react"
 
-/**
- * The files an install leaves in a project, in a folder of their own, as a
- * tree whose rows light up under the pointer. Two of them are the app's own
- * tools, next to the one it added
- */
-
 type Origin = "added" | "yours"
 
 const FILES: { folder: string; name: string; origin: Origin }[] = [

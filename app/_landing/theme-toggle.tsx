@@ -11,10 +11,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-/**
- * Light or dark, the other way from now. The icon follows the `dark` class,
- * not the theme, so the server's render matches whatever the page loads in
- */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
 

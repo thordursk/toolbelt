@@ -8,13 +8,6 @@ import { Switch } from "@/components/ui/switch"
 import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state"
 import { ToolbeltTool } from "@/registry/toolbelt/toolbar/toolbelt"
 
-/**
- * An example of a tool of your own, as an app would write it: the app's
- * feature flags, overridden from the toolbelt. Nothing here is built in; it's
- * the toolbelt's parts and a few lines of the app's code. The README walks
- * through it.
- */
-
 const FLAGS = [
   {
     id: "announcement",
@@ -40,12 +33,10 @@ type FlagId = (typeof FLAGS)[number]["id"]
 
 type Overrides = Partial<Record<FlagId, boolean>>
 
-/** Overrides kept in this browser, shared by every component that reads them */
 function useOverrides() {
   return usePersistedState<Overrides>("acme:flags", {})
 }
 
-/** A flag's value: its override from the toolbelt, or its default */
 function useFlag(id: FlagId) {
   const [overrides] = useOverrides()
   return overrides[id] ?? FLAGS.find((flag) => flag.id === id)!.default
@@ -57,7 +48,6 @@ function FeatureFlagsPanel() {
   const set = (id: FlagId, on: boolean, fallback: boolean) =>
     setOverrides((previous) => {
       const next = { ...previous }
-      // Back at its default, a flag is no longer overridden
       if (on === fallback) delete next[id]
       else next[id] = on
       return next
@@ -102,7 +92,6 @@ function FeatureFlagsPanel() {
   )
 }
 
-/** The tool: a popover of switches, its button dotted while any is overridden */
 function FeatureFlagsTool() {
   const [overrides] = useOverrides()
   return (
@@ -127,7 +116,6 @@ function FeatureFlagsTool() {
   )
 }
 
-/** How many flags are on, for a readout in the bar */
 function FeatureFlagsReadout() {
   const [overrides] = useOverrides()
   const on = FLAGS.filter((flag) => overrides[flag.id] ?? flag.default).length
@@ -146,7 +134,6 @@ function FeatureFlagsReadout() {
   )
 }
 
-/** What the app does with a flag: here, a banner above the landing page */
 function AnnouncementBar() {
   const shown = useFlag("announcement")
   if (!shown) return null

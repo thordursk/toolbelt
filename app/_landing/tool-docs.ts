@@ -1,19 +1,9 @@
 import { REGISTRY_URL } from "./site"
 
-/**
- * The built-in tools' details, for the docs and the landing page's sheets:
- * what each is for, what's in it, and a prompt that adds it to a project
- * whose toolbelt doesn't have it yet
- */
-
 export type ToolDoc = {
-  /** What it does and what it solves, in a line */
   overview: string
-  /** What's in it, a short row each */
   parts: { title: string; description: string }[]
-  /** The tool as the bar renders it */
   element: string
-  /** What its prompt adds once the tool is in the bar */
   setup?: string
 }
 
@@ -80,10 +70,6 @@ export const TOOL_DOCS: Record<string, ToolDoc> = {
   },
 }
 
-/**
- * A prompt that adds one tool: the registry and the toolbelt first, where
- * the project has neither, and nothing where it has the tool already
- */
 export const toolPrompt = (name: string, title: string, doc: ToolDoc) =>
   `Add toolbelt's ${title} tool to this project, unless its toolbelt has it already.
 

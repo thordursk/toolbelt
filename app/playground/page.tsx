@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-/** For development only: not linked from the site, and not served by it */
 export default function PlaygroundPage() {
   if (process.env.NODE_ENV !== "development") notFound()
   return <Playground />

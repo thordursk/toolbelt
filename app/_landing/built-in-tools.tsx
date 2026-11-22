@@ -26,12 +26,6 @@ import screenshotLight from "./images/screenshot-light.png"
 import viewportDark from "./images/viewport-dark.png"
 import viewportLight from "./images/viewport-light.png"
 
-/**
- * The built-in tools on the landing page, each in a sheet off its row: its
- * window or popover, captured from the demo in light and dark, and what
- * it's for
- */
-
 const IMAGES: Record<
   string,
   { light: StaticImageData; dark: StaticImageData }
@@ -42,21 +36,14 @@ const IMAGES: Record<
   "design-tokens": { light: designTokensLight, dark: designTokensDark },
 }
 
-// Captured at 2x, and shown at the tool's own size: never scaled
 const DENSITY = 2
 
-/**
- * About the room a card has inside its padding, in px (`h-80`, the sheet's
- * width), and on phones, where the sheet is narrower: a tool larger than
- * that is cropped, fading out where it's cut
- */
 const ROOM = { width: 420, height: 280 }
 const PHONE_ROOM = { width: 240, height: 280 }
 
 const FADE_DOWN = "linear-gradient(to bottom, black 75%, transparent)"
 const FADE_RIGHT = "linear-gradient(to right, black 80%, transparent)"
 
-/** The fades for a tool of a size in a room, as one mask; none if it fits */
 const fadesFor = (
   size: { width: number; height: number },
   room: { width: number; height: number }
@@ -68,10 +55,6 @@ const fadesFor = (
     .filter(Boolean)
     .join(", ") || "none"
 
-/**
- * A tool in a card, at its own size: centred where it fits, from its top
- * left where it doesn't, cropped by the card and fading out where it's cut
- */
 function ToolFigure({
   images,
   alt,
@@ -83,8 +66,6 @@ function ToolFigure({
   const height = images.light.height / DENSITY
   const size = { width, height }
   return (
-    // On the page's colour under the hero's dot grid: the border colour in
-    // dark mode, darker in light mode, where the border all but vanishes
     <div
       className="h-80 shrink-0 overflow-hidden rounded-xl border bg-background [--dot:color-mix(in_oklch,var(--foreground)_18%,transparent)] dark:[--dot:var(--border)]"
       style={{
@@ -110,7 +91,6 @@ function ToolFigure({
             alt={alt}
             width={width}
             height={height}
-            // Shown as the sheet opens, so not left to load late
             loading="eager"
             className={cn(
               "max-w-none shrink-0",
@@ -123,17 +103,11 @@ function ToolFigure({
   )
 }
 
-/**
- * A built-in tool's row in the landing page's list, which opens a sheet
- * about it: the tool as it looks, what it's for and what's in it, its setup
- * prompt and a link to its docs
- */
 export function BuiltInToolSheet({
   name,
   children,
 }: {
   name: string
-  /** The row, as the list draws it */
   children: React.ReactNode
 }) {
   const tool = BUILT_IN_TOOLS.find((item) => item.name === name)
@@ -144,7 +118,6 @@ export function BuiltInToolSheet({
     <Sheet>
       <SheetTrigger
         aria-label={`About the ${tool.title} tool`}
-        // Its hover and focus run past the row, which stays where it was
         className="group/row -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 text-left font-medium transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {children}

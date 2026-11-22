@@ -14,14 +14,10 @@ import { cn } from "@/lib/utils"
 
 import { BUTTON_SHAPE, DOCK_SHAPE } from "./bar-parts"
 
-/** How long the hidden notice stays, as the toolbelt keeps it */
 const HIDDEN_NOTICE_MS = 6000
 
-/** How long a key shows as pressed */
 const PRESS_MS = 160
 
-// The toolbelt's own shortcut, matched the way it matches it: Mod+. on the
-// physical key, without other modifiers
 const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
 const isToggleShortcut = (e: KeyboardEvent) =>
   (isMacPlatform() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) &&
@@ -31,10 +27,6 @@ const isToggleShortcut = (e: KeyboardEvent) =>
 
 const noSubscription = () => () => {}
 
-/**
- * The shortcut's keys, for the platform: ⌘ and . on a Mac, Ctrl and .
- * elsewhere, and on the server
- */
 function useModifierKey() {
   const isMac = React.useSyncExternalStore(
     noSubscription,
@@ -44,12 +36,6 @@ function useModifierKey() {
   return isMac ? "⌘" : "Ctrl"
 }
 
-/**
- * Hiding and showing the bar, to try: a page in a frame with a bar along its
- * bottom, which the shortcut hides and brings back, here as in an app. The
- * keys under it do the same when clicked. Drawn, not run, like the diagram
- * above it
- */
 export function ShortcutShowcase() {
   const modifier = useModifierKey()
   const [hidden, setHidden] = React.useState(false)
@@ -98,7 +84,6 @@ export function ShortcutShowcase() {
         across reloads until you do.
       </p>
 
-      {/* The page, as a browser shows it, with the bar along its bottom */}
       <div className="relative mt-2 flex h-64 flex-col overflow-hidden rounded-xl border bg-muted/30 sm:h-72">
         <div className="flex h-8 shrink-0 items-center gap-1.5 border-b bg-background px-3">
           {[0, 1, 2].map((dot) => (
@@ -120,7 +105,6 @@ export function ShortcutShowcase() {
           <span className="mt-1 h-2 w-2/3 max-w-xs rounded-full bg-muted-foreground/20" />
         </div>
 
-        {/* The bar, slid off the page's bottom edge while hidden */}
         <div
           aria-hidden="true"
           className={cn(
@@ -166,7 +150,6 @@ export function ShortcutShowcase() {
           </div>
         </div>
 
-        {/* The notice the toolbelt leaves for a while once hidden */}
         <div
           role="status"
           className={cn(
@@ -192,7 +175,6 @@ export function ShortcutShowcase() {
         </div>
       </div>
 
-      {/* The keys, to press here, or to click */}
       <div className="flex items-center justify-center gap-3 pt-1 text-sm text-muted-foreground">
         <button
           type="button"

@@ -1,16 +1,7 @@
-// Writes components/icon-placeholder/icons.ts: every icon the code names in
-// an <IconPlaceholder>, imported from each icon library shadcn supports, so
-// the site can draw the toolbelt in any of them. Run after adding or
-// changing an icon: `pnpm icons`.
-//
-// The registry ships the placeholders as they are; the shadcn CLI swaps each
-// for the project's own icon library when the toolbelt is installed.
-
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const ROOTS = ["registry", "components", "app"]
-// The placeholder's own folder names icons only in its docs
 const SELF = "components/icon-placeholder"
 const OUT = `${SELF}/icons.ts`
 

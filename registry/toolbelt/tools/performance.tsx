@@ -25,21 +25,9 @@ import {
   type ToolDisplay,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
-/**
- * The Performance tool: how the page is running, live. The frame rate and a
- * chart of its last minute, then blocking time, React commits, Web Vitals,
- * the JS heap and DOM size, and the slowest interactions, commits and long
- * tasks. Measured in your browser on your
- * machine, so compare changes against each other rather than reading the
- * numbers as your users' experience.
- */
-
-// shadcn themes have no warning or success colour, so these fall back to an
-// amber and a green unless the project defines one
 const WARNING = "bg-[var(--warning,oklch(0.77_0.16_70))]"
 const SUCCESS = "bg-[var(--success,oklch(0.72_0.19_150))]"
 
-// Only values that need attention are marked, with a dot; good ones stay plain
 const RATING_DOT: Record<Rating, string | null> = {
   good: null,
   "needs-improvement": WARNING,
@@ -106,10 +94,7 @@ function PerformanceReadout() {
         )
 
   return (
-    // The dot, its gap, three digits, a gap and "fps": 6ch and two gaps, at
-    // least, should the text take more room down a side bar
     <span className="flex items-center justify-center gap-1.5 [min-inline-size:calc(6ch+0.75rem+0.375rem)]">
-      {/* There before the first reading too, so nothing moves when it comes */}
       <span
         className={cn(
           "size-1.5 shrink-0 rounded-full",
@@ -123,10 +108,6 @@ function PerformanceReadout() {
   )
 }
 
-/**
- * A measurement as a row: its label, and its value at the end. `tip` says
- * what the label means, on hover
- */
 function Metric({
   label,
   value,
@@ -152,13 +133,8 @@ function Metric({
   )
 }
 
-/**
- * Chart units across and down, and the room kept above the top grid line; the
- * SVG stretches, so its strokes don't scale
- */
 const CHART = { width: 300, height: 56, headroom: 6 }
 
-/** Common display refresh rates, for the chart's top */
 const REFRESH_RATES = [60, 120, 144, 240]
 
 /**
@@ -182,7 +158,6 @@ function FrameRateChart({
   const fill = `fps-${React.useId().replace(/[^\w-]/g, "")}`
   const [hovered, setHovered] = React.useState<number | null>(null)
   const shown = samples.slice(-capacity)
-  // Up to the display rate the samples reach, so a 120 Hz screen fits
   const peak = Math.max(0, ...shown)
   const top = REFRESH_RATES.find((rate) => peak <= rate * 1.05) ?? peak
   const step = CHART.width / (capacity - 1)
@@ -192,7 +167,6 @@ function FrameRateChart({
     CHART.height -
     (Math.min(value, top) / top) * (CHART.height - CHART.headroom)
   const points = shown.map((value, index) => `${x(index)},${y(value)}`)
-  // Half and full rate: the line to stay above, and the one to reach
   const levels = [Math.round(top / 2), top]
   const columns = Array.from(
     { length: Math.floor((capacity - 1) / 10) },
@@ -317,18 +291,11 @@ function FrameRateChart({
   )
 }
 
-// Every long task is over 50 ms, so none is good; past 200 ms it's poor
 const rateLongTask = (duration: number): Rating =>
   duration >= 200 ? "poor" : "needs-improvement"
 
-/** How many slow events the panel lists */
 const SLOW_EVENTS_SHOWN = 3
 
-/**
- * The slowest interactions, React commits and long tasks, in one list,
- * slowest first: what each was, and how long it took. Closed until opened,
- * with how many there are beside its title
- */
 function SlowEvents() {
   const { slowInteractions, slowCommits, recentLongTasks } = usePerfSnapshot()
   const all = [
@@ -529,7 +496,6 @@ function PerformancePanel() {
   )
 }
 
-/** The Performance tool for the toolbelt's bar */
 function PerformanceTool({
   id = "performance",
   label = "Performance",
@@ -547,7 +513,6 @@ function PerformanceTool({
   id?: string
   label?: string
   icon?: React.ReactNode
-  /** In a draggable window, or a popover off its button */
   display?: ToolDisplay
 }) {
   return (

@@ -2,8 +2,6 @@
 
 import * as React from "react"
 
-// Every hook reading a key shares one parsed value per stored string, so a
-// snapshot keeps its identity until the stored string changes
 const cache = new Map<string, { raw: string | null; value: unknown }>()
 const listeners = new Set<() => void>()
 
@@ -11,18 +9,14 @@ function read<T>(key: string, fallback: T): T {
   let raw: string | null = null
   try {
     raw = localStorage.getItem(key)
-  } catch {
-    // Storage blocked: behave as if nothing was stored
-  }
+  } catch {}
   const hit = cache.get(key)
   if (hit && hit.raw === raw) return hit.value as T
   let value = fallback
   if (raw !== null) {
     try {
       value = JSON.parse(raw) as T
-    } catch {
-      // Not ours, or from an older shape: start over from the fallback
-    }
+    } catch {}
   }
   cache.set(key, { raw, value })
   return value
@@ -30,7 +24,6 @@ function read<T>(key: string, fallback: T): T {
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange)
-  // Other tabs writing the same keys
   window.addEventListener("storage", onChange)
   return () => {
     listeners.delete(onChange)
@@ -44,9 +37,7 @@ export function clearPersistedState(prefix: string) {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith(prefix)) localStorage.removeItem(key)
     }
-  } catch {
-    // Storage blocked: only the in-memory values below were kept
-  }
+  } catch {}
   for (const key of cache.keys()) {
     if (key.startsWith(prefix)) cache.delete(key)
   }
@@ -59,7 +50,6 @@ export function clearPersistedState(prefix: string) {
  * stored value takes over right after, so the markup always matches.
  */
 export function usePersistedState<T>(key: string, fallback: T) {
-  // The first fallback, so an inline literal doesn't change the snapshot
   const [initial] = React.useState(fallback)
 
   const value = React.useSyncExternalStore(
@@ -77,7 +67,6 @@ export function usePersistedState<T>(key: string, fallback: T) {
       try {
         localStorage.setItem(key, JSON.stringify(resolved))
       } catch {
-        // Storage blocked or full: the value just won't survive a reload
         cache.set(key, { raw: null, value: resolved })
       }
       listeners.forEach((listener) => listener())

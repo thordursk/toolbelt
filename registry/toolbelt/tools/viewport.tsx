@@ -36,18 +36,6 @@ import {
   type ToolDisplay,
 } from "@/registry/toolbelt/toolbar/toolbelt"
 
-/**
- * The Viewport tool: shows the app at a device's size, centred beside the bar
- * and scaled down to fit, with grips on its sides to drag it to any size, as
- * in Chrome's device mode.
- *
- * The app is shown in a same-origin iframe of the current page rather than by
- * resizing the page itself, because media queries (and so every responsive
- * class) follow the browser window: only an iframe gives them the device's
- * width. The page in the frame renders no toolbelt of its own. The frame
- * starts at the URL the page had when it was framed.
- */
-
 type ViewportFrame = { width: number; height: number }
 
 type ViewportDevice = ViewportFrame & {
@@ -81,19 +69,14 @@ const VIEWPORT_BREAKPOINTS: ViewportBreakpoint[] = [
   { name: "2xl", minWidth: 1536 },
 ]
 
-/** The smallest and largest side a frame can have, in px */
 const FRAME_SIZE = { min: 240, max: 3840 }
 
-/** Space kept around the frame for its grips */
 const FRAME_MARGIN = 28
 
-/** Space between the frame and a grip's hit area */
 const GRIP_GAP = 4
-/** A grip's hit area across its side, and the grip drawn in it */
 const GRIP_HIT = 16
 const GRIP = { thickness: 5, length: 40 }
 
-/** How far inside the frame its size shows, from the side being dragged */
 const SIZE_LABEL_INSET = 8
 
 const clampSize = (size: number) =>
@@ -102,16 +85,11 @@ const clampSize = (size: number) =>
 const sameSize = (a: ViewportFrame, b: ViewportFrame) =>
   a.width === b.width && a.height === b.height
 
-/** The widest breakpoint a width reaches, or "base" below them all */
 const breakpointAt = (width: number, breakpoints: ViewportBreakpoint[]) =>
   breakpoints
     .filter((breakpoint) => width >= breakpoint.minWidth)
     .sort((a, b) => b.minWidth - a.minWidth)[0]?.name ?? "base"
 
-/**
- * Where a frame lands in the page beside the bar: centred, and scaled down
- * when it doesn't fit
- */
 function fitFrame(
   frame: ViewportFrame,
   space: { width: number; height: number }
@@ -156,11 +134,6 @@ function ViewportReadout({
   const space = useToolbeltSpace()
   if (!space) return null
   const size = frame ?? space
-  // One length along the text, with room for four digits a side, so
-  // resizing doesn't shift the bar; shorter sizes leave that room on both
-  // sides, centred. The dot, filled while framed, its gap, two 4ch sides and
-  // " × " between them: 11ch and a gap. At least that, as down a side bar the
-  // × turns upright and takes more room
   return (
     <span className="flex items-center justify-center gap-1.5 [min-inline-size:calc(11ch+0.75rem)]">
       <span
@@ -169,7 +142,6 @@ function ViewportReadout({
           frame ? "bg-primary" : "bg-muted-foreground/40"
         )}
       />
-      {/* Its spaces kept, which a flex row would trim */}
       <span className="whitespace-pre">
         {size.width} × {size.height}
       </span>
@@ -177,7 +149,6 @@ function ViewportReadout({
   )
 }
 
-/** A side of the frame as a number input, committed on Enter or blur */
 function SideInput({
   label,
   value,
@@ -206,7 +177,6 @@ function SideInput({
         <InputGroupText className="text-xs">{label}</InputGroupText>
       </InputGroupAddon>
       <InputGroupInput
-        // Remounts when the frame changes elsewhere, so it shows the new size
         key={value ?? "none"}
         type="number"
         inputMode="numeric"
@@ -245,7 +215,6 @@ function ViewportPanel({
   const [frame, setFrame] = useViewportFrame(defaultFrame)
   const space = useToolbeltSpace()
   const fullWindow = space ?? { width: 1280, height: 800 }
-  // Matches a device in either orientation
   const device =
     frame &&
     devices.find(
@@ -286,7 +255,6 @@ function ViewportPanel({
           <SelectTrigger size="sm" className="min-w-0 flex-1 text-xs">
             <SelectValue />
           </SelectTrigger>
-          {/* Marked as the toolbelt's, though it renders outside the window */}
           <SelectContent
             {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
             alignItemWithTrigger={false}
@@ -363,7 +331,6 @@ function ViewportPanel({
         />
       </div>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        {/* The breakpoint, as a badge */}
         <span className="inline-flex h-5 shrink-0 items-center rounded-4xl bg-secondary px-2 font-mono text-xs font-medium whitespace-nowrap text-secondary-foreground">
           {breakpointAt(size.width, breakpoints)}
         </span>
@@ -382,11 +349,6 @@ type Drag = {
   scale: number
 }
 
-/**
- * The framed app: a backdrop over the page, the iframe centred on it at the
- * frame's size and scaled to fit, its size above it and a grip on each side.
- * Rendered into the toolbelt's window layer, below every window.
- */
 function ViewportStage({
   frame,
   onFrameChange,
@@ -396,12 +358,10 @@ function ViewportStage({
 }) {
   const { windowLayer, settings } = useToolbelt()
   const space = useToolbeltSpace()
-  // The page's URL when it was framed; resizing keeps the frame's page as is
   const [src] = React.useState(() => window.location.href)
   const [dragging, setDragging] = React.useState<Side | null>(null)
   const drag = React.useRef<Drag | null>(null)
 
-  // The page under the backdrop shouldn't scroll along with the wheel
   React.useLayoutEffect(() => {
     const root = document.documentElement
     const previous = root.style.overflow
@@ -416,16 +376,11 @@ function ViewportStage({
   const size = frame
   const fitted = fitFrame(size, space)
   const { scale } = fitted
-  // The backdrop runs on under the dock to the page's edge, so the page
-  // doesn't show around the dock; on the top or left that moves its origin
   const x = fitted.x + (settings.position === "left" ? TOOLBELT_BAR_SIZE : 0)
   const y = fitted.y + (settings.position === "top" ? TOOLBELT_BAR_SIZE : 0)
   const width = size.width * scale
   const height = size.height * scale
 
-  // The frame stays centred, so a side moves half of what the frame grows:
-  // the size changes by twice the drag, at the scale the drag started at,
-  // which keeps the grip under the pointer
   const resized = (e: React.PointerEvent, current: Drag) => {
     const horizontal = current.side === "left" || current.side === "right"
     const outward =
@@ -456,7 +411,6 @@ function ViewportStage({
     }
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Saved as it changes, so the bar's readout follows the drag
     if (drag.current) onFrameChange(resized(e, drag.current))
   }
 
@@ -467,7 +421,6 @@ function ViewportStage({
     setDragging(null)
   }
 
-  // Each grip's hit area, centred on its side, just outside the frame
   const grips: Record<Side, React.CSSProperties> = {
     left: {
       left: x - GRIP_GAP - GRIP_HIT,
@@ -495,8 +448,6 @@ function ViewportStage({
     },
   }
 
-  // Where the size shows while a side is dragged: inside the frame, beside
-  // that side's grip
   const sizeLabel: Record<Side, React.CSSProperties> = {
     left: {
       left: x + SIZE_LABEL_INSET,
@@ -523,7 +474,6 @@ function ViewportStage({
   return createPortal(
     <div
       data-slot="viewport-stage"
-      // The toolbelt's backdrop, whose dot grid sets the frame's edge off
       className={cn(
         "pointer-events-auto absolute inset-0",
         TOOLBELT_BACKDROP_CLASS
@@ -580,7 +530,6 @@ function ViewportStage({
           </div>
         )
       })}
-      {/* The frame's size while a grip is dragged, inside the frame by it */}
       {dragging && (
         <span
           aria-hidden="true"
@@ -591,8 +540,6 @@ function ViewportStage({
           {size.width} × {size.height}
         </span>
       )}
-      {/* Holds the resize cursor, and keeps the iframe from taking the
-          pointer, while a grip is dragged */}
       {dragging && (
         <div
           className={cn(
@@ -634,7 +581,6 @@ function ViewportTool({
   id?: string
   label?: string
   icon?: React.ReactNode
-  /** In a draggable window, or a popover off its button */
   display?: ToolDisplay
   devices?: ViewportDevice[]
   breakpoints?: ViewportBreakpoint[]
@@ -651,9 +597,7 @@ function ViewportTool({
         icon={icon}
         display={display}
         width={320}
-        // A window's height includes its title bar; a popover fits its content
         height={display === "window" ? 160 : undefined}
-        // The app is framed rather than filling the window
         active={frame !== null}
       >
         <ViewportPanel
@@ -662,9 +606,6 @@ function ViewportTool({
           defaultFrame={defaultFrame}
         />
       </ToolbeltTool>
-      {/* Hidden in the settings, the tool can't unframe the app, so it shows
-          the app whole until it's back. Mounted once there's a window layer,
-          so only in the browser, even when framed by default */}
       {frame && isToolShown(id) && windowLayer && (
         <ViewportStage frame={frame} onFrameChange={setFrame} />
       )}

@@ -5,12 +5,6 @@ import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { ToolbeltTool } from "@/registry/toolbelt/toolbar/toolbelt"
 
-/**
- * Another tool of your own, as an app would write it: the database the app
- * is connected to, and how it's doing. Here the numbers are made up; an app
- * would read them from its own health check
- */
-
 const CONNECTION = {
   engine: "PostgreSQL 16.4",
   database: "acme_dev",
@@ -19,7 +13,6 @@ const CONNECTION = {
   migration: "0042_add_invoices",
 }
 
-/** The round trip to the database, jittering as a live one would */
 function usePing() {
   const [ping, setPing] = React.useState(12)
   React.useEffect(() => {
@@ -71,7 +64,6 @@ function DatabasePanel() {
   )
 }
 
-/** The tool: a popover of the connection's status */
 function DatabaseTool() {
   return (
     <ToolbeltTool

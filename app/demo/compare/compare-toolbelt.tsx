@@ -20,20 +20,9 @@ import {
   ViewportTool,
   type ViewportFrame,
 } from "@/registry/toolbelt/tools/viewport"
-import {
-  ReactQueryLogo,
-  ReactScanLogo,
-} from "@/app/_landing/logos"
+import { ReactQueryLogo, ReactScanLogo } from "@/app/_landing/logos"
 
 import { FeatureFlagsTool } from "../feature-flags"
-
-/**
- * The landing page's "with toolbelt" picture, run for real: the toolbelt
- * with four of the devtools the "without" picture scatters over the page,
- * each a ToolbeltTool. Performance and the flags are the real
- * ones; the third-party devtools aren't installed here, so each window says
- * what it would hold
- */
 
 const DEVTOOLS = [
   {
@@ -52,8 +41,7 @@ const DEVTOOLS = [
   },
 ]
 
-/** What a third-party devtool's window holds, once it's installed */
-function Stand({ panel, from }: { panel: string; from: string }) {
+function DevtoolStandIn({ panel, from }: { panel: string; from: string }) {
   return (
     <div className="flex flex-col gap-1.5 p-3 text-xs">
       <code className="font-mono text-foreground">{panel}</code>
@@ -69,10 +57,6 @@ export function CompareToolbelt({
   defaultFrame,
 }: {
   storageKey?: string
-  /**
-   * Adds the Viewport tool, framing the page at this size until one is
-   * picked. Left out, the bar holds just its four devtools
-   */
   defaultFrame?: ViewportFrame | null
 }) {
   const [query, scan] = DEVTOOLS
@@ -85,18 +69,12 @@ export function CompareToolbelt({
       display="popover"
       width={300}
     >
-      <Stand panel={devtool.panel} from={devtool.from} />
+      <DevtoolStandIn panel={devtool.panel} from={devtool.from} />
     </ToolbeltTool>
   )
 
   return (
-    <Toolbelt
-      storageKey={storageKey}
-      // The bar lies over the page's foot rather than padding the body, so
-      // the page stays one screen tall and can't scroll in its frame. Off by
-      // default too; said here, as the page depends on it
-      defaultSettings={{ reserveSpace: false }}
-    >
+    <Toolbelt storageKey={storageKey} defaultSettings={{ reserveSpace: false }}>
       <ToolbeltBar>
         <ToolbeltReadouts>
           <ToolbeltReadout tool="performance" label="Performance">

@@ -6,7 +6,6 @@ type WindowSize = { width: number; height: number }
 
 let size: WindowSize | null = null
 
-// The same object until the window resizes, as useSyncExternalStore needs
 function getSize() {
   if (
     !size ||

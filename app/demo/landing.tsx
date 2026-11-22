@@ -27,9 +27,6 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 
-// A made-up SaaS landing page to try the toolbelt against: a sticky header,
-// responsive sections, long enough to scroll, with the usual parts of one
-
 const NAV = ["Product", "Features", "Pricing", "Customers", "Docs"]
 
 const LOGOS = [
@@ -274,7 +271,6 @@ function Header() {
   )
 }
 
-/** A dashboard drawn from cards and bars, standing in for a product shot */
 function ProductShot() {
   const bars = [40, 65, 45, 80, 55, 90, 70, 95, 60, 85, 75, 100]
   return (
@@ -294,7 +290,6 @@ function ProductShot() {
             </div>
           ))}
         </div>
-        {/* The months in the second chart colour, this one in the first */}
         <div className="flex h-40 items-end gap-2">
           {bars.map((height, index) => (
             <div
@@ -596,7 +591,6 @@ export function Landing() {
   return (
     <>
       <Header />
-      {/* Marks the demo app, whose colours demo.css sets while it's here */}
       <main data-demo-app="">
         <Hero />
         <Logos />

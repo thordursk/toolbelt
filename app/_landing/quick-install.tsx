@@ -5,10 +5,6 @@ import { CopyPromptButton, PromptCard } from "./prompt-card"
 import { SETUP_PROMPT } from "./setup-prompt"
 import { Container, SectionHeading } from "./site"
 
-/**
- * Getting started, kept short: the setup prompt for an agent, and the docs
- * for everything else
- */
 export function QuickInstall() {
   return (
     <section id="install" className="scroll-mt-14 py-16 sm:py-24">
@@ -18,13 +14,11 @@ export function QuickInstall() {
             One prompt picks your tools, sets them up, and suggests more for
             your app.
           </SectionHeading>
-          {/* Copying the prompt first, the docs beside it */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <CopyPromptButton
               text={SETUP_PROMPT}
               label="Copy setup prompt"
               size="lg"
-              // As the hero's: off the rounded end on the icon's side
               className="h-10 rounded-full px-5 has-data-[icon=inline-start]:pl-4"
             />
             <Link
@@ -37,8 +31,6 @@ export function QuickInstall() {
           </div>
         </div>
 
-        {/* The prompt to read, with a quiet copy icon of its own; the
-            labelled copy button is beside the docs */}
         <PromptCard
           prompt={SETUP_PROMPT}
           title="Paste into Claude Code, Cursor, Codex…"

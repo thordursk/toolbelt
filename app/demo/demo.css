@@ -1,9 +1,3 @@
-/*
- * The demo app's chart colours, in indigo, so the Design tokens tool has
- * colours to show and change. Set on the root, where the tool reads tokens,
- * and only while the demo app is on the page, so the rest of the site keeps
- * its greys
- */
 :root:has([data-demo-app]) {
   --chart-1: oklch(0.585 0.233 277.117);
   --chart-2: oklch(0.785 0.115 274.713);

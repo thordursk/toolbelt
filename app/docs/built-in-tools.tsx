@@ -3,11 +3,6 @@ import { CopyButton } from "../_landing/copy-button"
 import { BUILT_IN_TOOLS, ItemList } from "../_landing/site"
 import { TOOL_DOCS, toolPrompt } from "../_landing/tool-docs"
 
-/**
- * The built-in tools for the docs: what they're for and how to use them,
- * rather than what's in each, with a prompt per tool that adds it
- */
-
 const IN_THE_BAR = `<ToolbeltBar>
   <ToolbeltReadouts>
     <ToolbeltReadout tool="performance" label="Performance">
@@ -29,7 +24,6 @@ const IN_THE_BAR = `<ToolbeltBar>
 export function BuiltInToolDocs() {
   return (
     <div className="flex flex-col gap-10">
-      {/* The four, each with a prompt that adds it where it's missing */}
       <ItemList
         titleClassName="sm:w-32"
         items={BUILT_IN_TOOLS.map((tool) => {

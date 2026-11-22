@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-/** Copies `text`, and shows a check for a moment after; its label is its tooltip */
 export function CopyButton({
   text,
   label = "Copy",
@@ -33,9 +32,7 @@ export function CopyButton({
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
-    } catch {
-      // Clipboard blocked: nothing to confirm
-    }
+    } catch {}
   }
 
   return (

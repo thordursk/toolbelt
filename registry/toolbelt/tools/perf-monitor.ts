@@ -4,42 +4,18 @@ import * as React from "react"
 
 import { isToolbeltUi } from "@/registry/toolbelt/toolbar/toolbelt"
 
-/**
- * Runtime performance monitor behind the Performance tool: frame rate,
- * main-thread long tasks, memory, DOM size, React commits and Web Vitals.
- *
- * Observers run only while something subscribes (the bar's readout, or the
- * tool's window), and the snapshot is rebuilt once a second rather than per
- * event, so the monitor never re-renders the page at frame rate.
- *
- * React commits come from React's DevTools hook rather than a `<Profiler>`,
- * so the app needs no code for this. In development the hook is there even
- * without the extension, since React Refresh installs it, and React keeps each
- * commit's render time on the root fiber. The toolbelt renders inside the
- * app's own React tree, so its renders count too, except the one each
- * snapshot causes, which the monitor leaves out.
- */
-
 export type Rating = "good" | "needs-improvement" | "poor"
 
-/** [good up to, needs improvement up to]; anything above is poor */
-type Thresholds = [number, number]
+type Thresholds = [goodUpTo: number, needsImprovementUpTo: number]
 
 export const THRESHOLDS = {
-  // web.dev's Core Web Vitals thresholds
   lcp: [2500, 4000],
   cls: [0.1, 0.25],
   inp: [200, 500],
-  // Total blocking time over the last 10 s, Lighthouse's TBT bands
   blockingTime: [200, 600],
-  // A commit over one frame's budget drops a frame
   commit: [16, 50],
-  // An idle page commits nothing, so a steady rate while nothing changes is
-  // re-renders something is causing; animations and typing earn a few
   commitRate: [10, 30],
-  // Lighthouse warns from 800 DOM nodes and fails from 1,400
   domNodes: [800, 1400],
-  // Share of the heap limit in use. A heap that keeps climbing is a leak
   heap: [0.5, 0.8],
 } satisfies Record<string, Thresholds>
 
@@ -53,7 +29,6 @@ export const rate = (
       ? "needs-improvement"
       : "poor"
 
-/** Higher is better, so the scale is inverted */
 export const rateFps = (fps: number): Rating =>
   fps >= 55 ? "good" : fps >= 30 ? "needs-improvement" : "poor"
 
@@ -98,7 +73,6 @@ export type PerfSnapshot = {
   slowInteractions: Interaction[]
 }
 
-// Entry fields the DOM typings don't have yet
 type LayoutShift = PerformanceEntry & {
   value: number
   hadRecentInput: boolean
@@ -116,7 +90,6 @@ const MAX_LISTED = 10
 const memory = () =>
   (performance as Performance & { memory?: ChromeMemory }).memory
 
-/** Where something happened: the page's path, as there are no screen names */
 const currentPage = () => location.pathname
 
 const createState = () => ({
@@ -139,7 +112,6 @@ const createState = () => ({
 let state = createState()
 let running = false
 let commitsAvailable = false
-// Set while the page commits the snapshot just emitted, which isn't the app's
 let emitting = false
 let listeners: (() => void)[] = []
 const EMPTY: PerfSnapshot = {
@@ -169,11 +141,9 @@ const keepLast = <T>(list: T[], max: number) =>
 const pruneBefore = <T extends { at: number }>(list: T[], since: number) =>
   list.filter((item) => item.at >= since)
 
-/** Elements on the page, less those in the toolbelt's own UI */
 function countDomNodes() {
   let toolbelt = 0
   for (const root of document.querySelectorAll("[data-toolbelt-ui]")) {
-    // Outermost only, so nested marks aren't counted twice
     if (root.parentElement && isToolbeltUi(root.parentElement)) continue
     toolbelt += root.getElementsByTagName("*").length + 1
   }
@@ -189,8 +159,6 @@ function buildSnapshot(): PerfSnapshot {
   const heapValues = state.heapSamples.map((sample) => sample.value)
   const heapLimit = memory()?.jsHeapSizeLimit
 
-  // INP is the worst interaction, less one per 50 interactions so a single
-  // outlier on a long session doesn't define it (the web-vitals approximation)
   const byDuration = [...state.interactions].sort(
     (a, b) => b.duration - a.duration
   )
@@ -244,8 +212,6 @@ function buildSnapshot(): PerfSnapshot {
 
 const emit = () => {
   snapshot = buildSnapshot()
-  // React commits the subscribers' update before the next task, so commits
-  // until then are the snapshot's own
   emitting = true
   setTimeout(() => {
     emitting = false
@@ -253,7 +219,6 @@ const emit = () => {
   listeners.forEach((listener) => listener())
 }
 
-// The parts of React's DevTools hook and fiber root read here
 type FiberRoot = { current: { actualDuration?: number } }
 type DevtoolsHook = {
   onCommitFiberRoot?: (
@@ -279,7 +244,6 @@ const recordCommit = (root: FiberRoot) => {
   }
 }
 
-/** Wraps the hook's commit callback once; it stays in place, idle while not running */
 const hookCommits = () => {
   if (commitsAvailable) return
   const hook = (
@@ -294,11 +258,8 @@ const hookCommits = () => {
   commitsAvailable = true
 }
 
-/** A short, readable name for an interaction's target element */
 const describeTarget = (target: Node | null | undefined) => {
   if (!(target instanceof Element)) return "(element since removed)"
-  // A click lands on whatever is under it, often an icon's <path>: name the
-  // control it belongs to instead
   const node =
     target.closest("button, a, input, select, textarea, label, [role]") ??
     target
@@ -312,7 +273,6 @@ const describeTarget = (target: Node | null | undefined) => {
 
 const recordLayoutShift = (entry: LayoutShift) => {
   if (entry.hadRecentInput) return
-  // CLS is the largest burst of shifts: a session ends after a 1 s gap or 5 s
   const session = state.clsSession
   if (
     session.value > 0 &&
@@ -333,10 +293,7 @@ const recordLayoutShift = (entry: LayoutShift) => {
 
 const recordEvent = (entry: EventTiming) => {
   if (!entry.interactionId) return
-  // The toolbelt's own UI isn't the app's to measure
   if (entry.target && isToolbeltUi(entry.target)) return
-  // An interaction dispatches several events (pointerdown, pointerup, click);
-  // its duration, and the name it's listed under, are the longest one's
   const existing = state.interactions.find(
     (interaction) => interaction.id === entry.interactionId
   )
@@ -391,7 +348,6 @@ const start = () => {
     const now = performance.now()
     const heap = memory()
 
-    // A hidden tab doesn't paint, so its frame rate says nothing
     if (!document.hidden) {
       const fps = Math.round(
         (state.frames * 1000) / (now - state.frameWindowStart)
@@ -444,7 +400,6 @@ const start = () => {
       state.lcp = entry.startTime
     }),
     observe<LayoutShift>("layout-shift", recordLayoutShift),
-    // Events under 16 ms can't be slow enough to matter
     observe<EventTiming>("event", recordEvent, {
       durationThreshold: 16,
     } as PerformanceObserverInit),

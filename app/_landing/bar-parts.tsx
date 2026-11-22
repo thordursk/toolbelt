@@ -9,7 +9,6 @@ import {
 
 import { cn } from "@/lib/utils"
 
-/** The parts a bar is composed from, in the order the diagram shows them */
 export const BAR_PARTS = [
   { name: "Grip", note: "Drag to any edge" },
   { name: "Readouts", note: "Live metrics at a glance" },
@@ -17,11 +16,6 @@ export const BAR_PARTS = [
   { name: "Settings", note: "Configure anything" },
 ]
 
-/**
- * The dock's shape and its buttons', as the toolbar draws them and a little
- * larger: 40px buttons in an 8px padding, a squircle where the browser draws
- * corner shapes
- */
 export const DOCK_SHAPE =
   "rounded-[22px] supports-[corner-shape:squircle]:rounded-[28px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 export const BUTTON_SHAPE =
@@ -29,11 +23,6 @@ export const BUTTON_SHAPE =
 
 const Divider = () => <span className="h-5 w-px shrink-0 bg-border" />
 
-/**
- * A hand-drawn arrow, pointing up from its foot: a wobbly curve and a head of
- * two strokes, each a little off. The parts size only their own icons
- * (`[&>svg]`), so they leave it be
- */
 function Arrow({ className }: { className?: string }) {
   return (
     <svg
@@ -51,11 +40,6 @@ function Arrow({ className }: { className?: string }) {
   )
 }
 
-/**
- * A note on a part of the dock, above or below it, with an arrow to it. The
- * arrow's tip sits over the part's middle; the text runs off to the side the
- * note is aligned to, so notes at the dock's ends stay over the dock
- */
 function Note({
   side,
   align = "center",
@@ -88,15 +72,10 @@ function Note({
   )
 }
 
-/**
- * The bar's parts: the dock as the toolbar draws it, with a hand-drawn note
- * on each part, alternating above and below so they don't crowd
- */
 export function BarParts() {
   const [grip, readouts, tools, settings] = BAR_PARTS
   return (
     <div className="flex justify-center py-16">
-      {/* What the notes say, for screen readers; the drawing is hidden */}
       <ul className="sr-only">
         {BAR_PARTS.map((part) => (
           <li key={part.name}>
@@ -137,7 +116,6 @@ export function BarParts() {
               key={index}
               className={cn(
                 "flex size-[2.375rem] items-center justify-center",
-                // The open tool, as the toolbar shows it
                 index === 1 && "bg-muted text-foreground",
                 BUTTON_SHAPE
               )}

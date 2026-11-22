@@ -2,13 +2,6 @@ import registry from "@/registry.json"
 
 const REGISTRY_URL = `${registry.homepage}/r/{name}.json`
 
-/**
- * The prompt that sets toolbelt up: paste it into a coding agent in your
- * project. It looks for the devtools the project already has, asks which
- * built-in tools to install, which of those devtools to move into the bar
- * and which theme the toolbelt takes, does that, and suggests tools only
- * this app needs. Kept short: every word is the agent's tokens
- */
 export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from a shadcn registry that gathers every devtool into one bar.
 
 1. It needs shadcn/ui: with no components.json, run \`shadcn@latest init\`.
@@ -38,5 +31,4 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
 
 Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. The panel's content can be anything: the project's own components, or the toolbelt's in toolbelt/ui/ with text-xs to match the built-in tools. Use the project's icon library (iconLibrary in components.json) and theme tokens, never fixed colours, radii or fonts.`
 
-/** The prompt's first line, to show where there's room for only one */
 export const SETUP_PROMPT_TITLE = SETUP_PROMPT.split("\n")[0].split(":")[0]

@@ -1,29 +1,15 @@
-/**
- * The playground's themes: what a project's globals.css might set, as CSS
- * variables for light and dark. Neutral is shadcn's default, as this site
- * ships; the rest change its base or its accent, as a project would
- */
-
 type Tokens = Record<string, string>
 
 export type PlaygroundTheme = {
   name: string
-  /** The colour its swatch shows */
   swatch: string
   light: Tokens
   dark: Tokens
-  /**
-   * How it restyles shadcn's components, as a project that has edited its
-   * components/ui would: CSS on their `data-slot`s, ahead of Tailwind's
-   * layers, so it wins over their classes
-   */
   components?: string
-  /** The radius and font it's made for, picked along with it */
   radius?: string
   font?: string
 }
 
-/** An accent from a Tailwind hue: the primary, ring, charts and sidebar's */
 function accent(
   shades: Record<50 | 300 | 400 | 500 | 600 | 700 | 800 | 950, string>,
   { darkText = false } = {}
@@ -58,7 +44,6 @@ function accent(
   }
 }
 
-// Tailwind's stone, for a warm base
 const STONE = {
   50: "oklch(0.985 0.001 106.423)",
   100: "oklch(0.97 0.001 106.424)",
@@ -178,7 +163,6 @@ export const THEMES: PlaygroundTheme[] = [
         300: "oklch(0.871 0.15 154.449)",
         400: "oklch(0.792 0.209 151.711)",
         500: "oklch(0.723 0.219 149.579)",
-        // The darker shade leads in light mode, for white text on it
         600: "oklch(0.527 0.154 150.069)",
         700: "oklch(0.448 0.119 151.328)",
         800: "oklch(0.393 0.095 152.535)",
@@ -206,17 +190,10 @@ export const THEMES: PlaygroundTheme[] = [
   },
 ]
 
-/** Everything drawn as a control: the parts a restyle starts with */
 const CONTROLS = `[data-slot="button"], [data-slot="toggle"], [data-slot="toggle-group-item"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="input"], [data-slot="textarea"]`
 
-/** Everything that floats over the page */
 const FLOATING = `[data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="hover-card-content"], [data-slot="tooltip-content"]`
 
-/**
- * Themes that go past tokens: each restyles shadcn's components heavily, as
- * a project with a strong look of its own does. The toolbelt is built from
- * its own components, so it takes the tokens and none of the restyle
- */
 export const RESTYLED_THEMES: PlaygroundTheme[] = [
   {
     name: "Brutal",
@@ -499,7 +476,6 @@ export const RESTYLED_THEMES: PlaygroundTheme[] = [
 export const RADII = ["0", "0.3rem", "0.5rem", "0.625rem", "0.75rem", "1rem"]
 
 export const FONTS = [
-  // As the site sets it, from next/font
   { name: "Inter", value: null },
   { name: "System", value: "ui-sans-serif, system-ui, sans-serif" },
   { name: "Serif", value: "ui-serif, Georgia, Cambria, serif" },
@@ -510,11 +486,6 @@ export const FONTS = [
   { name: "Mono", value: "var(--font-mono)" },
 ]
 
-/**
- * The CSS a project's globals.css would have for these choices: tokens on
- * the root, and the dark ones under `.dark`. `html` ahead of each, so they
- * win over the site's own globals.css
- */
 export function themeCss({
   theme,
   radius,
@@ -533,8 +504,6 @@ export function themeCss({
     "--radius": radius,
     ...(font ? { "--font-sans": font } : {}),
   }
-  // A restyle reaches the app's components, not the toolbelt's own, as
-  // editing components/ui would
   const components = theme.components
     ? `@scope (:root) to ([data-toolbelt-ui]) { ${theme.components} }`
     : ""
@@ -543,7 +512,6 @@ export function themeCss({
 
 type CssRules = { [selector: string]: string | CssRules }
 
-/** A registry item's `css`, as the stylesheet the shadcn CLI writes from it */
 export function cssFromRules(rules: CssRules): string {
   return Object.entries(rules)
     .map(([key, value]) =>
