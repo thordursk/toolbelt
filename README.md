@@ -2,6 +2,13 @@
 
 A developer toolbar you own. One bar for every devtool, installed into your project with shadcn, so you and your agent can read it and change it.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/toolbar-dark.png">
+    <img src="docs/images/toolbar-light.png" alt="The toolbelt bar: a grip to drag it to any edge, a live frame rate readout, buttons for the tools, and a settings menu" width="421">
+  </picture>
+</p>
+
 It comes with four built-in tools, takes in the devtools you already use, and makes it easy to build the ones only your app needs: feature flags, a role switcher, mock data, the API you're pointed at.
 
 ## Get started
