@@ -343,6 +343,96 @@ function besideTrigger(
   }
 }
 
+/**
+ * The part of a window's title bar kept in sight when another opens near it:
+ * its height, and about a title's width, its grip, icon and name
+ */
+const TITLE_HEIGHT = 32
+const TITLE_WIDTH = 128
+
+/**
+ * How a window steps aside from one whose title it would cover: first `along`,
+ * a step at a time either way, then a row `away` from where it opened. Down
+ * the page from a bar at the top or a side, so the title above stays in
+ * sight; along a bar at the bottom, which windows sit flush against, and up a
+ * window's height when a row is full
+ */
+const STEP_ASIDE: Record<
+  ToolbeltPosition,
+  { along: Position; away: (size: Size) => Position }
+> = {
+  bottom: {
+    along: { x: TITLE_WIDTH, y: 0 },
+    away: ({ height }) => ({ x: 0, y: -(height + WINDOW_GAP) }),
+  },
+  top: {
+    along: { x: 0, y: TITLE_HEIGHT },
+    away: () => ({ x: TITLE_WIDTH, y: 0 }),
+  },
+  left: {
+    along: { x: 0, y: TITLE_HEIGHT },
+    away: () => ({ x: TITLE_WIDTH, y: 0 }),
+  },
+  right: {
+    along: { x: 0, y: TITLE_HEIGHT },
+    away: () => ({ x: -TITLE_WIDTH, y: 0 }),
+  },
+}
+
+/**
+ * Where a window opens, stepped aside when it would cover the title of a
+ * window already open, as neighbouring tools' windows do when they open
+ * close together, or the page's edge pushes them to one place. The nearest
+ * free spot that fits the page; where none does, where it was
+ */
+function clearOfOpenWindows(
+  at: Position,
+  size: Size,
+  layer: HTMLElement | null,
+  position: ToolbeltPosition
+): Position {
+  if (!layer) return at
+  const origin = layer.getBoundingClientRect()
+  const titles = Array.from(
+    layer.querySelectorAll("[data-slot=toolbelt-window]"),
+    (element) => {
+      const rect = element.getBoundingClientRect()
+      return {
+        x: rect.left - origin.left,
+        y: rect.top - origin.top,
+        width: Math.min(rect.width, TITLE_WIDTH),
+      }
+    }
+  )
+  const covers = ({ x, y }: Position) =>
+    titles.some(
+      (title) =>
+        x < title.x + title.width &&
+        x + size.width > title.x &&
+        y < title.y + TITLE_HEIGHT &&
+        y + size.height > title.y
+    )
+  const fits = ({ x, y }: Position) =>
+    x >= 0 &&
+    y >= 0 &&
+    x + size.width <= origin.width - WINDOW_GAP + 1 &&
+    y + size.height <= origin.height - WINDOW_GAP + 1
+  const { along, away } = STEP_ASIDE[position]
+  const row = away(size)
+  for (let r = 0; r <= titles.length; r++) {
+    for (let n = 0; n <= titles.length; n++) {
+      for (const sign of n === 0 ? [0] : [1, -1]) {
+        const spot = {
+          x: at.x + r * row.x + sign * n * along.x,
+          y: at.y + r * row.y + sign * n * along.y,
+        }
+        if (fits(spot) && !covers(spot)) return spot
+      }
+    }
+  }
+  return at
+}
+
 /** Where a window opens at the top of the page, centred across it */
 function topCenter({ width }: ToolConfig, position: ToolbeltPosition) {
   const space = spaceBeside(position, {
@@ -749,7 +839,15 @@ function ToolbeltRoot({
           : trigger
             ? besideTrigger(trigger, config, settings.position)
             : undefined
-      if (at) setOpenedAt((previous) => ({ ...previous, [id]: at }))
+      if (at) {
+        const spot = clearOfOpenWindows(
+          at,
+          config,
+          windowLayer,
+          settings.position
+        )
+        setOpenedAt((previous) => ({ ...previous, [id]: spot }))
+      }
     }
     focus(id)
   }

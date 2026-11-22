@@ -77,7 +77,7 @@ A tool is a `ToolbeltTool`: an id, a label, an icon, and your content.
 </ToolbeltTool>
 ```
 
-That's a whole tool. The toolbelt draws its button and its window or popover; what's inside is yours, built from your own components or anything else. It gets a button in the bar with a tooltip, and its content opens in a window you can drag and resize, which remembers where it was across reloads. It can be shown, hidden and reordered in the settings, it moves into the More (⋯) menu when the bar runs out of room, and it opens away from whichever edge the bar is on.
+That's a whole tool. The toolbelt draws its button and its window or popover; what's inside is yours, built from your own components or anything else. It gets a button in the bar with a tooltip, and its content opens in a window you can drag and resize, which remembers where it was across reloads. A window opens beside its button, stepping aside rather than covering the title of one already open. It can be shown, hidden and reordered in the settings, it moves into the More (⋯) menu when the bar runs out of room, and it opens away from whichever edge the bar is on.
 
 Here's a fuller one: the app's feature flags, overridden from the toolbelt. It's on the demo page at `/demo`, in [`app/demo/feature-flags.tsx`](app/demo/feature-flags.tsx).
 
@@ -250,7 +250,8 @@ app/demo/                 The public demo: the toolbelt over a made-up SaaS land
 ## Development
 
 ```bash
-pnpm dev                  # site at http://localhost:3000, demo at /demo, playground at /playground
+pnpm dev                  # site at http://localhost:3000, demo at /demo, playground at /playground,
+                          # and /demo/many-tools: 24 empty tools, for testing the bar's layout
 pnpm registry:build       # build registry items into public/r
 pnpm icons                # after adding an <IconPlaceholder>: the icons the site draws it with
 pnpm typecheck
