@@ -9,7 +9,7 @@ import {
 
 import { cn } from "@/lib/utils"
 
-export const BAR_PARTS = [
+const BAR_PARTS = [
   { name: "Grip", note: "Drag to any edge" },
   { name: "Readouts", note: "Live metrics at a glance" },
   { name: "Tools", note: "Easy access to tools" },

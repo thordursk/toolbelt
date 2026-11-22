@@ -14,8 +14,6 @@ import registry from "@/registry.json"
 
 export const REGISTRY_URL = `${registry.homepage}/r/{name}.json`
 
-export const BASE_ITEMS = ["toolbelt", "toolbelt-settings"]
-
 const TOOL_ICONS: Record<string, React.ReactNode> = {
   viewport: <MonitorSmartphoneIcon />,
   "design-tokens": <SwatchBookIcon />,

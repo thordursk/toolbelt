@@ -1,6 +1,6 @@
 import { REGISTRY_URL } from "./site"
 
-export type ToolDoc = {
+type ToolDoc = {
   overview: string
   parts: { title: string; description: string }[]
   element: string

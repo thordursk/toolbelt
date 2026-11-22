@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-export type CopyState = "idle" | "copied" | "failed"
+type CopyState = "idle" | "copied" | "failed"
 
 export const COPY_FEEDBACK_MS = 1800
 

@@ -11,7 +11,7 @@ const FUNCTIONAL = [
   /^\s*@jsx(ImportSource|Runtime|Frag)?\s/,
 ]
 
-export function isFunctionalComment(comment) {
+function isFunctionalComment(comment) {
   return FUNCTIONAL.some((pattern) => pattern.test(comment.value))
 }
 

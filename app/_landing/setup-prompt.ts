@@ -28,5 +28,3 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
 10. Run the typecheck and lint, then tell me what you installed, moved and suggest.
 
 Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. The panel's content can be anything: the project's own components, or the toolbelt's in toolbelt/ui/ with text-xs to match the built-in tools. Use the project's icon library (iconLibrary in components.json) and theme tokens, never fixed colours, radii or fonts.`
-
-export const SETUP_PROMPT_TITLE = SETUP_PROMPT.split("\n")[0].split(":")[0]

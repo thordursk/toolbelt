@@ -6,67 +6,8 @@ import { BuiltInToolSheet } from "./built-in-tools"
 import { AgentationLogo, ReactQueryLogo, ReactScanLogo } from "./logos"
 import { BUILT_IN_TOOLS, Container, SectionHeading } from "./site"
 
-const FILL =
-  "bg-card dark:bg-[color-mix(in_oklch,var(--card),var(--background)_55%)]"
-
-const CARD = cn("rounded-xl border", FILL)
-
 const JOINED =
   "grid gap-px overflow-hidden rounded-xl border bg-border dark:border-border/60 dark:bg-border/60"
-
-const FADES = {
-  none: "none",
-  bottom: "linear-gradient(to bottom, black 70%, transparent)",
-  right:
-    "linear-gradient(to right, black 55%, transparent 92%), linear-gradient(to bottom, black 88%, transparent)",
-  left: "linear-gradient(to left, black 55%, transparent 92%), linear-gradient(to bottom, black 88%, transparent)",
-}
-
-export function BentoCard({
-  title,
-  children,
-  visual,
-  fade = "bottom",
-  framed = true,
-  className,
-}: {
-  title?: string
-  children?: React.ReactNode
-  visual: React.ReactNode
-  fade?: keyof typeof FADES
-  framed?: boolean
-  className?: string
-}) {
-  return (
-    <div
-      className={cn(
-        "relative isolate flex flex-col overflow-hidden",
-        framed ? CARD : FILL,
-        className
-      )}
-    >
-      <div className={cn("relative", !title ? "flex-1" : "h-80 sm:h-[22rem]")}>
-        <div
-          className="absolute inset-0"
-          style={{
-            maskImage: FADES[fade],
-            WebkitMaskImage: FADES[fade],
-            maskComposite: "intersect",
-            WebkitMaskComposite: "source-in",
-          }}
-        >
-          {visual}
-        </div>
-      </div>
-      {title && (
-        <div className="px-6 pb-6 text-[0.9375rem] leading-relaxed text-pretty sm:px-8 sm:pb-8">
-          <h3 className="inline font-medium">{title}.</h3>{" "}
-          <p className="inline text-muted-foreground">{children}</p>
-        </div>
-      )}
-    </div>
-  )
-}
 
 const TOOL_GROUPS: {
   label: string

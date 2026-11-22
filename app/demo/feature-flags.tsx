@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { Button } from "@/components/ui/button"
@@ -116,24 +115,6 @@ function FeatureFlagsTool() {
   )
 }
 
-function FeatureFlagsReadout() {
-  const [overrides] = useOverrides()
-  const on = FLAGS.filter((flag) => overrides[flag.id] ?? flag.default).length
-  return (
-    <>
-      <IconPlaceholder
-        lucide="FlagIcon"
-        tabler="IconFlag"
-        hugeicons="Flag02Icon"
-        phosphor="FlagIcon"
-        remixicon="RiFlagLine"
-        className="size-3"
-      />
-      {on}/{FLAGS.length}
-    </>
-  )
-}
-
 function AnnouncementBar() {
   const shown = useFlag("announcement")
   if (!shown) return null
@@ -152,4 +133,4 @@ function AnnouncementBar() {
   )
 }
 
-export { AnnouncementBar, FeatureFlagsReadout, FeatureFlagsTool, useFlag }
+export { AnnouncementBar, FeatureFlagsTool }
