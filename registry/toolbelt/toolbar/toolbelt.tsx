@@ -1855,6 +1855,7 @@ function ToolbeltTool({
   placement = "trigger",
   header = true,
   active = false,
+  info,
   children,
 }: {
   /** Stable id: remembers the window across reloads and lets readouts open it */
@@ -1878,6 +1879,8 @@ function ToolbeltTool({
   header?: boolean
   /** The tool is changing the page, which earns its button a dot */
   active?: boolean
+  /** An explanation behind an info icon beside the tool's title */
+  info?: React.ReactNode
   /** The tool's content */
   children: React.ReactNode
 }) {
@@ -1957,6 +1960,7 @@ function ToolbeltTool({
           width={width}
           height={height}
           header={header}
+          info={info}
           anchor={overflowed ? layout?.moreButton : undefined}
         >
           {children}
@@ -1975,6 +1979,7 @@ function ToolbeltTool({
             id={id}
             title={label}
             icon={icon}
+            info={info}
             width={width}
             height={height}
             defaultPosition={openedAt[id] ?? { x: WINDOW_GAP, y: WINDOW_GAP }}
@@ -2056,6 +2061,7 @@ function ToolbeltPopover({
   width,
   height,
   header = true,
+  info,
   anchor,
   className,
   children,
@@ -2066,6 +2072,8 @@ function ToolbeltPopover({
   height: number
   /** The title row; without it, the title only names the popover */
   header?: boolean
+  /** An explanation behind an info icon beside the title */
+  info?: React.ReactNode
   /** What it opens off, if not its trigger */
   anchor?: Element | null
   className?: string
@@ -2089,6 +2097,7 @@ function ToolbeltPopover({
             <PopoverTitle className="truncate text-xs text-foreground">
               {title}
             </PopoverTitle>
+            {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
           </div>
           <Separator />
         </>
@@ -2115,6 +2124,7 @@ function ToolbeltWindow({
   id,
   title,
   icon,
+  info,
   width,
   height,
   defaultPosition,
@@ -2128,6 +2138,8 @@ function ToolbeltWindow({
   id: string
   title: string
   icon?: React.ReactNode
+  /** An explanation behind an info icon beside the title */
+  info?: React.ReactNode
   width: number
   height: number
   defaultPosition: Position
@@ -2260,6 +2272,7 @@ function ToolbeltWindow({
           />
           {icon}
           <span className="truncate font-medium text-foreground">{title}</span>
+          {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
         </div>
         <Button
           variant="ghost"

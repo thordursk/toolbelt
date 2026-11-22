@@ -13,7 +13,6 @@ import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state
 import {
   TOOLBELT_RESERVED_SIZE,
   TOOLBELT_FRAME_ATTRIBUTE,
-  ToolbeltInfo,
   ToolbeltTool,
   isToolbeltUi,
   useToolbelt,
@@ -288,8 +287,6 @@ function ScreenshotPanel({
   const ready = area !== "element" || (element?.isConnected ?? false)
   const shoot = () =>
     area === "element" ? captureElement(element!) : capture(area, settings)
-  // Read as the panel opens, which is when it matters
-  const [framed] = React.useState(() => findFrame() !== null)
   const [copyStatus, setCopyStatus] = useStatus()
   const [downloadStatus, setDownloadStatus] = useStatus()
 
@@ -330,47 +327,28 @@ function ScreenshotPanel({
 
   return (
     <div className="flex flex-col gap-3 p-3">
-      <div className="flex min-h-7 w-full items-center gap-3">
-        <div className="flex flex-1 items-center gap-1.5">
-          <label className="flex w-fit items-center gap-2 text-xs leading-snug font-normal select-none">
-            Area
-          </label>
-          <ToolbeltInfo>
-            <p>
-              Screen is what&apos;s scrolled into view; full page is all of it.
-              {onPickElement && " Element is one you pick on the page."}
-            </p>
-            <p>
-              The page is redrawn rather than read off the screen, so fixed and
-              sticky elements show where they sit at the top of the page.
-            </p>
-            {framed && (
-              <p>The app is framed, so the frame&apos;s page is captured.</p>
-            )}
-          </ToolbeltInfo>
-        </div>
-        <ToggleGroup
-          aria-label="Area"
-          variant="outline"
-          size="sm"
-          spacing={0}
-          value={[area]}
-          onValueChange={([next]) => {
-            const option = AREAS.find((a) => a.value === next)
-            if (option) setArea(option.value)
-          }}
-        >
-          {areas.map((option) => (
-            <ToggleGroupItem
-              key={option.value}
-              value={option.value}
-              className="h-6 px-1.5 text-xs"
-            >
-              {option.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
+      <ToggleGroup
+        aria-label="Area"
+        variant="outline"
+        size="sm"
+        spacing={0}
+        className="w-full"
+        value={[area]}
+        onValueChange={([next]) => {
+          const option = AREAS.find((a) => a.value === next)
+          if (option) setArea(option.value)
+        }}
+      >
+        {areas.map((option) => (
+          <ToggleGroupItem
+            key={option.value}
+            value={option.value}
+            className="h-7 flex-1 px-1.5 text-xs"
+          >
+            {option.label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       {area === "element" && onPickElement && (
         <div className="flex min-h-8 items-center gap-2 rounded-md border py-1 pr-1 pl-2">
           {element ? (
@@ -448,6 +426,27 @@ function ScreenshotPanel({
   )
 }
 
+/** What each area captures, beside the tool's title */
+function ScreenshotInfo() {
+  // Read as the card opens, which is when it matters
+  const [framed] = React.useState(() => findFrame() !== null)
+  return (
+    <>
+      <p>
+        Screen is what&apos;s scrolled into view; full page is all of it;
+        element is one you pick on the page.
+      </p>
+      <p>
+        The page is redrawn rather than read off the screen, so fixed and sticky
+        elements show where they sit at the top of the page.
+      </p>
+      {framed && (
+        <p>The app is framed, so the frame&apos;s page is captured.</p>
+      )}
+    </>
+  )
+}
+
 /**
  * The Screenshot tool for the toolbelt's bar: a popover by default, since a
  * capture is quick, or a window with `display="window"`
@@ -489,6 +488,7 @@ function ScreenshotTool({
         label={label}
         icon={icon}
         display={display}
+        info={<ScreenshotInfo />}
         width={260}
         // A window's height includes its title bar; a popover fits its content
         height={display === "window" ? 176 : undefined}
