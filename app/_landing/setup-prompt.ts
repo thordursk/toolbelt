@@ -18,7 +18,7 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
    - Which devtools you found to move into the bar, each with where it's rendered, or that you found none
    - Theme: the app's (default), or the toolbelt's own (shadcn's default, light and dark)
 4. Add to components.json: "registries": { "@toolbelt": "${REGISTRY_URL}" }
-5. With the project's package manager, run shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings and the tools I picked: @toolbelt/performance @toolbelt/viewport @toolbelt/screenshot @toolbelt/design-tokens. For its own theme, add @toolbelt/toolbelt-theme too. Keep the project's shadcn components: answer no to every overwrite prompt (e.g. pipe \`yes n |\` into the command), never pass --overwrite. It all lands in toolbelt/ in the components folder.
+5. With the project's package manager, run shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings and the tools I picked: @toolbelt/performance @toolbelt/viewport @toolbelt/screenshot @toolbelt/design-tokens. For its own theme, add @toolbelt/toolbelt-theme too. It all lands in toolbelt/ in the components folder, with its own components in toolbelt/ui/; the project's components/ui is left as it is.
 6. Create a client component, DevToolbelt, in that toolbelt/ folder, taking exports and import paths from the installed files. Leave out the tools I didn't pick and their readouts:
 <Toolbelt><ToolbeltBar>
   <ToolbeltReadouts>
@@ -36,7 +36,7 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
 9. Suggest a few tools for this app, a line each: feature flags, the user or their role, mock data, the API it talks to, locale… Build none until I pick.
 10. Run the typecheck and lint, then tell me what you installed, moved and suggest.
 
-Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. Use text-xs, shadcn components, the project's icon library (iconLibrary in components.json) and its theme tokens, never fixed colours, radii or fonts.`
+Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. The panel's content can be anything: the project's own components, or the toolbelt's in toolbelt/ui/ with text-xs to match the built-in tools. Use the project's icon library (iconLibrary in components.json) and theme tokens, never fixed colours, radii or fonts.`
 
 /** The prompt's first line, to show where there's room for only one */
 export const SETUP_PROMPT_TITLE = SETUP_PROMPT.split("\n")[0].split(":")[0]

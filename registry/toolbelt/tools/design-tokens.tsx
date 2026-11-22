@@ -9,8 +9,8 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import { Field, FieldLabel } from "@/components/ui/field"
+} from "@/registry/toolbelt/primitives/collapsible"
+import { Field, FieldLabel } from "@/registry/toolbelt/primitives/field"
 import {
   Select,
   SelectContent,
@@ -18,12 +18,20 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Toggle } from "@/components/ui/toggle"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+} from "@/registry/toolbelt/primitives/select"
+import { ScrollArea } from "@/registry/toolbelt/primitives/scroll-area"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/registry/toolbelt/primitives/tabs"
+import { Toggle } from "@/registry/toolbelt/primitives/toggle"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/registry/toolbelt/primitives/toggle-group"
+import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state"
 import {
   TOOLBELT_FRAME_ATTRIBUTE,
   TOOLBELT_UI_ATTRIBUTE,

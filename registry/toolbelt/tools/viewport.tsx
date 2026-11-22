@@ -5,14 +5,14 @@ import { createPortal } from "react-dom"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@/registry/toolbelt/primitives/badge"
+import { Button } from "@/registry/toolbelt/primitives/button"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@/components/ui/input-group"
+} from "@/registry/toolbelt/primitives/input-group"
 import {
   Select,
   SelectContent,
@@ -22,8 +22,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+} from "@/registry/toolbelt/primitives/select"
+import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state"
 import {
   TOOLBELT_BACKDROP_CLASS,
   TOOLBELT_BACKDROP_STYLE,

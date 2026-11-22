@@ -4,12 +4,12 @@ import * as React from "react"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/registry/toolbelt/primitives/button"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+} from "@/registry/toolbelt/primitives/collapsible"
 import {
   rate,
   rateFps,
@@ -17,7 +17,7 @@ import {
   THRESHOLDS,
   usePerfSnapshot,
   type Rating,
-} from "@/registry/toolbelt/lib/perf-monitor"
+} from "@/registry/toolbelt/tools/perf-monitor"
 import {
   ToolbeltInfo,
   ToolbeltTip,

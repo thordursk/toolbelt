@@ -4,19 +4,27 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
-import { Button } from "@/components/ui/button"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Kbd } from "@/components/ui/kbd"
-import { Popover, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
-import { Separator } from "@/components/ui/separator"
-import { Switch } from "@/components/ui/switch"
+import { Button } from "@/registry/toolbelt/primitives/button"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from "@/registry/toolbelt/primitives/field"
+import { Kbd } from "@/registry/toolbelt/primitives/kbd"
+import {
+  Popover,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/toolbelt/primitives/popover"
+import { Separator } from "@/registry/toolbelt/primitives/separator"
+import { Switch } from "@/registry/toolbelt/primitives/switch"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/registry/toolbelt/primitives/select"
 import { cn } from "@/lib/utils"
 import {
   TOOLBELT_UI_ATTRIBUTE,

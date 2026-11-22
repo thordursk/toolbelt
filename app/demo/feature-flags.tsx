@@ -5,7 +5,7 @@ import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
-import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state"
 import { ToolbeltTool } from "@/registry/toolbelt/toolbar/toolbelt"
 
 /**

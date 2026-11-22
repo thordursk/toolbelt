@@ -8,17 +8,7 @@
       "type": "registry:component",
       "title": "Toolbelt",
       "description": "A developer toolbar along the bottom of the page: live readouts, and a button per tool that opens a draggable window. Compose it from its parts and add your own tools.",
-      "dependencies": ["@base-ui/react"],
-      "registryDependencies": [
-        "button",
-        "dropdown-menu",
-        "hover-card",
-        "kbd",
-        "popover",
-        "separator",
-        "toggle",
-        "tooltip"
-      ],
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
       "files": [
         {
           "path": "registry/toolbelt/toolbar/toolbelt.tsx",
@@ -26,14 +16,114 @@
           "target": "@components/toolbelt/toolbelt.tsx"
         },
         {
-          "path": "registry/toolbelt/hooks/use-persisted-state.ts",
+          "path": "registry/toolbelt/state/use-persisted-state.ts",
           "type": "registry:hook",
           "target": "@components/toolbelt/hooks/use-persisted-state.ts"
         },
         {
-          "path": "registry/toolbelt/hooks/use-window-size.ts",
+          "path": "registry/toolbelt/state/use-window-size.ts",
           "type": "registry:hook",
           "target": "@components/toolbelt/hooks/use-window-size.ts"
+        },
+        {
+          "path": "registry/toolbelt/primitives/badge.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/badge.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/button.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/button.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/collapsible.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/collapsible.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/dropdown-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/dropdown-menu.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/field.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/field.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/hover-card.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/hover-card.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/input.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/input.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/input-group.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/input-group.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/kbd.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/kbd.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/label.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/label.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/popover.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/popover.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/scroll-area.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/scroll-area.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/select.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/select.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/separator.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/separator.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/switch.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/switch.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/tabs.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/tabs.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/textarea.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/textarea.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/toggle.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/toggle.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/toggle-group.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/toggle-group.tsx"
+        },
+        {
+          "path": "registry/toolbelt/primitives/tooltip.tsx",
+          "type": "registry:component",
+          "target": "@components/toolbelt/ui/tooltip.tsx"
         }
       ]
     },
@@ -42,16 +132,7 @@
       "type": "registry:component",
       "title": "Toolbelt settings",
       "description": "A settings popover for the toolbelt's bar: its position (bottom, top, left or right), tool labels, readouts and whether the page makes room for it. Compose your own rows alongside the built-in ones.",
-      "registryDependencies": [
-        "@toolbelt/toolbelt",
-        "button",
-        "field",
-        "kbd",
-        "popover",
-        "separator",
-        "switch",
-        "select"
-      ],
+      "registryDependencies": ["@toolbelt/toolbelt"],
       "files": [
         {
           "path": "registry/toolbelt/toolbar/toolbelt-settings.tsx",
@@ -145,13 +226,7 @@
       "type": "registry:component",
       "title": "Viewport tool",
       "description": "Shows the app at a device's size in a scaled iframe, so media queries match the device, with grips to drag it to any size.",
-      "registryDependencies": [
-        "@toolbelt/toolbelt",
-        "badge",
-        "button",
-        "input-group",
-        "select"
-      ],
+      "registryDependencies": ["@toolbelt/toolbelt"],
       "files": [
         {
           "path": "registry/toolbelt/tools/viewport.tsx",
@@ -166,12 +241,7 @@
       "title": "Screenshot tool",
       "description": "Copies or downloads a PNG of the screen or the full page, without the toolbelt on it; of the framed app while the Viewport tool frames it.",
       "dependencies": ["modern-screenshot"],
-      "registryDependencies": [
-        "@toolbelt/toolbelt",
-        "button",
-        "field",
-        "toggle-group"
-      ],
+      "registryDependencies": ["@toolbelt/toolbelt"],
       "files": [
         {
           "path": "registry/toolbelt/tools/screenshot.tsx",
@@ -185,16 +255,7 @@
       "type": "registry:component",
       "title": "Design tokens tool",
       "description": "The theme's colour tokens as the current mode resolves them, copied as the token, var(), OKLCH, Hex, RGB or HSL, with contrast for -foreground pairs; the radius and type scales; an inspector that shows the tokens any element on the page uses; and a light and dark switch.",
-      "registryDependencies": [
-        "@toolbelt/toolbelt",
-        "collapsible",
-        "field",
-        "select",
-        "tabs",
-        "toggle",
-        "toggle-group",
-        "scroll-area"
-      ],
+      "registryDependencies": ["@toolbelt/toolbelt"],
       "files": [
         {
           "path": "registry/toolbelt/tools/design-tokens.tsx",
@@ -208,7 +269,7 @@
       "type": "registry:component",
       "title": "Performance tool",
       "description": "How the page is running, live: the frame rate and a chart of its last minute, blocking time, React commits, Web Vitals, memory and DOM size, and the slowest interactions, commits and long tasks; with a readout for the bar.",
-      "registryDependencies": ["@toolbelt/toolbelt", "button", "collapsible"],
+      "registryDependencies": ["@toolbelt/toolbelt"],
       "files": [
         {
           "path": "registry/toolbelt/tools/performance.tsx",
@@ -216,7 +277,7 @@
           "target": "@components/toolbelt/tools/performance.tsx"
         },
         {
-          "path": "registry/toolbelt/lib/perf-monitor.ts",
+          "path": "registry/toolbelt/tools/perf-monitor.ts",
           "type": "registry:lib",
           "target": "@components/toolbelt/lib/perf-monitor.ts"
         }

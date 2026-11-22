@@ -214,9 +214,8 @@ const FLOATING = `[data-slot="popover-content"], [data-slot="select-content"], [
 
 /**
  * Themes that go past tokens: each restyles shadcn's components heavily, as
- * a project with a strong look of its own does. The toolbelt's controls are
- * those components, so they follow; its bar and windows are its own, so
- * they take the tokens
+ * a project with a strong look of its own does. The toolbelt is built from
+ * its own components, so it takes the tokens and none of the restyle
  */
 export const RESTYLED_THEMES: PlaygroundTheme[] = [
   {
@@ -534,7 +533,12 @@ export function themeCss({
     "--radius": radius,
     ...(font ? { "--font-sans": font } : {}),
   }
-  return `html:root { ${declarations(root)} } html.dark { ${declarations(theme.dark)} } ${theme.components ?? ""}`
+  // A restyle reaches the app's components, not the toolbelt's own, as
+  // editing components/ui would
+  const components = theme.components
+    ? `@scope (:root) to ([data-toolbelt-ui]) { ${theme.components} }`
+    : ""
+  return `html:root { ${declarations(root)} } html.dark { ${declarations(theme.dark)} } ${components}`
 }
 
 type CssRules = { [selector: string]: string | CssRules }

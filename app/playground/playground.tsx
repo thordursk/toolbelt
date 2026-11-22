@@ -22,7 +22,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
-import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state"
 import {
   Toolbelt,
   ToolbeltBar,
@@ -303,8 +303,9 @@ function Controls({
 
       <Control label="Restyled components">
         <p className="-mt-1 text-[0.625rem] text-pretty text-muted-foreground">
-          Themes that also rework shadcn&apos;s components, as a project with a
-          look of its own edits its components/ui.
+          Themes that also rework the app&apos;s shadcn components, as a project
+          with a look of its own edits its components/ui. The toolbelt has its
+          own, so it takes only their tokens.
         </p>
         <ThemeGrid themes={RESTYLED_THEMES} options={options} set={set} />
       </Control>
@@ -357,7 +358,7 @@ function Controls({
         />
         <p className="text-[0.625rem] text-pretty text-muted-foreground">
           {options.toolbeltTheme === "own"
-            ? "shadcn's default theme, light and dark, from the toolbelt-theme item. Components the app restyled stay restyled."
+            ? "shadcn's default theme, light and dark, from the toolbelt-theme item, whatever the app's theme is."
             : "The app's tokens, as the toolbelt installs by default."}
         </p>
       </Control>

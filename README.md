@@ -2,7 +2,7 @@
 
 A developer toolbar you own. Install it with shadcn, compose the bar, and build the tools only your app needs: feature flags, a user or role switcher, mock data, the API you're pointed at. The toolbelt gives every tool a button, a window or popover, a place in the settings and a readout in the bar, so a tool is just its content.
 
-It's built from shadcn/ui components and handed out as a [shadcn registry](https://ui.shadcn.com/docs/registry), so its code lands in your project, where you, or your agent, can read it and change it. A few built-in tools cover the generic jobs: viewport sizes, design tokens, performance and screenshots.
+It's built like shadcn/ui components, from its own, and handed out as a [shadcn registry](https://ui.shadcn.com/docs/registry), so its code lands in your project, where you, or your agent, can read it and change it. A few built-in tools cover the generic jobs: viewport sizes, design tokens, performance and screenshots.
 
 ## Install
 
@@ -30,11 +30,11 @@ The toolbelt takes your app's theme. To keep it in shadcn's default theme instea
 pnpm dlx shadcn@latest add @toolbelt/toolbelt-theme
 ```
 
-It adds shadcn's tokens to your CSS, set on the toolbelt's UI only (`[data-toolbelt-ui]`), so your app's styles are untouched. Remove that block to go back to your theme, or change it to give the toolbelt a look of its own. Components you've restyled in `components/ui` stay restyled either way, since the toolbelt is built from them.
+It adds shadcn's tokens to your CSS, set on the toolbelt's UI only (`[data-toolbelt-ui]`), so your app's styles are untouched. Remove that block to go back to your theme, or change it to give the toolbelt a look of its own.
 
-Everything lands in a folder of its own, `toolbelt/` in your components folder (`components/toolbelt/` or `src/components/toolbelt/`, as your `components` alias says): the bar and its settings, `tools/`, and the hooks and helpers they use in `hooks/` and `lib/`. Your own tools belong in `tools/` too.
+Everything lands in a folder of its own, `toolbelt/` in your components folder (`components/toolbelt/` or `src/components/toolbelt/`, as your `components` alias says): the bar and its settings, `tools/`, the components they're built from in `ui/`, and the hooks and helpers they use in `hooks/` and `lib/`. Your own tools belong in `tools/` too.
 
-The toolbelt is built from your shadcn components, and uses the ones you have. When `shadcn add` asks to overwrite one of them, answer no (the default): it adds only the components you're missing.
+The toolbelt brings its own components, in `toolbelt/ui/`: shadcn's, on [Base UI](https://base-ui.com), styled with your theme's tokens. It doesn't add to or change your `components/ui`, so it works the same whether your components are built on Base UI, Radix or React Aria, and looks like your app because it uses your tokens.
 
 Render it in development only, in your root layout:
 
@@ -65,7 +65,7 @@ When you add an item, the shadcn CLI swaps each for the library your `components
 
 **Theme.** Unless you add `@toolbelt/toolbelt-theme` (see [Install](#install)), every colour, corner and font is one of your design tokens: `background`, `popover`, `muted`, `border`, `ring`, `primary` and the rest; corners from `--radius`, the dock's included; type in `font-sans` and `font-mono`. Change your theme and the bar, its windows and the built-in tools follow. The Performance tool's good and warning dots read `--success` and `--warning` if your theme has them, with a green and an amber otherwise, since shadcn themes don't.
 
-[`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers. Its restyled themes (Brutal, Bubblegum, Terminal) also rework shadcn's components, as a project with a look of its own edits its `components/ui`: the toolbelt's controls are those components, so they follow, and its bar and windows take the tokens.
+[`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers. Its restyled themes (Brutal, Bubblegum, Terminal) also rework the app's shadcn components, as a project with a look of its own edits its `components/ui`. The toolbelt has its own components, so it takes their tokens and none of the restyle.
 
 ## Build your own tool
 
@@ -77,7 +77,7 @@ A tool is a `ToolbeltTool`: an id, a label, an icon, and your content.
 </ToolbeltTool>
 ```
 
-That's a whole tool. It gets a button in the bar with a tooltip, and its content opens in a window you can drag and resize, which remembers where it was across reloads. It can be shown, hidden and reordered in the settings, it moves into the More (⋯) menu when the bar runs out of room, and it opens away from whichever edge the bar is on.
+That's a whole tool. The toolbelt draws its button and its window or popover; what's inside is yours, built from your own components or anything else. It gets a button in the bar with a tooltip, and its content opens in a window you can drag and resize, which remembers where it was across reloads. It can be shown, hidden and reordered in the settings, it moves into the More (⋯) menu when the bar runs out of room, and it opens away from whichever edge the bar is on.
 
 Here's a fuller one: the app's feature flags, overridden from the toolbelt. It's on the demo page at `/demo`, in [`app/demo/feature-flags.tsx`](app/demo/feature-flags.tsx).
 
@@ -193,7 +193,7 @@ Then put it in the bar, with a readout that opens it:
 | `ToolbeltAction`                        | An icon button in the bar for a one-off action, with no window or popover                                                                                                                                                                        |
 | `TOOLBELT_UI_ATTRIBUTE`, `isToolbeltUi` | Marks UI as the toolbelt's (`data-toolbelt-ui`), and tells if a node is. Everything the toolbelt renders has it, so tools that read the page, such as Screenshot and Performance, leave it out; put it on anything your tool draws over the page |
 
-Panels use `text-xs` and shadcn components, so a tool of yours looks like the built-in ones.
+A panel's content is whatever you render: your app's own components, or the toolbelt's in `toolbelt/ui/` with `text-xs`, for one that looks like the built-in tools.
 
 ## Built-in tools
 

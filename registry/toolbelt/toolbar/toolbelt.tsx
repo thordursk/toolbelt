@@ -6,34 +6,38 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/registry/toolbelt/primitives/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/registry/toolbelt/primitives/dropdown-menu"
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@/components/ui/hover-card"
-import { Popover, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
-import { Kbd } from "@/components/ui/kbd"
-import { Separator } from "@/components/ui/separator"
-import { Toggle } from "@/components/ui/toggle"
+} from "@/registry/toolbelt/primitives/hover-card"
+import {
+  Popover,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/toolbelt/primitives/popover"
+import { Kbd } from "@/registry/toolbelt/primitives/kbd"
+import { Separator } from "@/registry/toolbelt/primitives/separator"
+import { Toggle } from "@/registry/toolbelt/primitives/toggle"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "@/registry/toolbelt/primitives/tooltip"
 import {
   clearPersistedState,
   usePersistedState,
-} from "@/registry/toolbelt/hooks/use-persisted-state"
-import { useWindowSize } from "@/registry/toolbelt/hooks/use-window-size"
+} from "@/registry/toolbelt/state/use-persisted-state"
+import { useWindowSize } from "@/registry/toolbelt/state/use-window-size"
 
 /** The dock's thickness in px: `h-11` or `w-11` */
 const DOCK_SIZE = 44
@@ -1075,7 +1079,7 @@ function ToolbeltSeparator({
       data-slot="toolbelt-separator"
       // No margin along the bar: the dock's gap either side is the space
       className={cn(
-        vertical ? "mx-auto data-horizontal:w-4" : "my-2",
+        vertical ? "mx-auto data-[orientation=horizontal]:w-4" : "my-2",
         className
       )}
       {...props}

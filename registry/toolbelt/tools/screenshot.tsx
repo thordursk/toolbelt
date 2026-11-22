@@ -4,10 +4,13 @@ import * as React from "react"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 import { domToCanvas } from "modern-screenshot"
 
-import { Button } from "@/components/ui/button"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { usePersistedState } from "@/registry/toolbelt/hooks/use-persisted-state"
+import { Button } from "@/registry/toolbelt/primitives/button"
+import { Field, FieldLabel } from "@/registry/toolbelt/primitives/field"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/registry/toolbelt/primitives/toggle-group"
+import { usePersistedState } from "@/registry/toolbelt/state/use-persisted-state"
 import {
   TOOLBELT_RESERVED_SIZE,
   TOOLBELT_FRAME_ATTRIBUTE,
