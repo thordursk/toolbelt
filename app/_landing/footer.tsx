@@ -5,8 +5,7 @@ import { Container, Logo } from "./site"
 
 const LINKS = [
   { label: "Docs", href: "/docs" },
-  { label: "Live demo", href: "/demo" },
-  { label: "Playground", href: "/playground" },
+  { label: "Demo", href: "/demo" },
 ]
 
 export function Footer() {

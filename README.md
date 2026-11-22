@@ -65,7 +65,7 @@ When you add an item, the shadcn CLI swaps each for the library your `components
 
 **Theme.** Unless you add `@toolbelt/toolbelt-theme` (see [Install](#install)), every colour, corner and font is one of your design tokens: `background`, `popover`, `muted`, `border`, `ring`, `primary` and the rest; corners from `--radius`, the dock's included; type in `font-sans` and `font-mono`. Change your theme and the bar, its windows and the built-in tools follow. The Performance tool's good and warning dots read `--success` and `--warning` if your theme has them, with a green and an amber otherwise, since shadcn themes don't.
 
-[`/playground`](app/playground) shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers. Its restyled themes (Brutal, Bubblegum, Terminal) also rework the app's shadcn components, as a project with a look of its own edits its `components/ui`. The toolbelt has its own components, so it takes their tokens and none of the restyle.
+[`/playground`](app/playground), in development only, shows it: the toolbelt in each icon library, a few themes, radii and fonts, light and dark, with tools in windows or popovers. Its restyled themes (Brutal, Bubblegum, Terminal) also rework the app's shadcn components, as a project with a look of its own edits its `components/ui`. The toolbelt has its own components, so it takes their tokens and none of the restyle.
 
 ## Build your own tool
 
@@ -250,7 +250,7 @@ app/demo/                 The public demo: the toolbelt over a made-up SaaS land
 ## Development
 
 ```bash
-pnpm dev                  # site at http://localhost:3000, demo at /demo, playground at /playground,
+pnpm dev                  # site at http://localhost:3000, demo at /demo, playground at /playground (dev only),
                           # and /demo/many-tools: 24 empty tools, for testing the bar's layout
 pnpm registry:build       # build registry items into public/r
 pnpm icons                # after adding an <IconPlaceholder>: the icons the site draws it with
