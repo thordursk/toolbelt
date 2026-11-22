@@ -160,6 +160,8 @@ const ROW = "rounded-md px-2"
 
 const CLICKABLE_ROW = "cursor-pointer hover:bg-muted"
 
+const ROW_BUTTON = `${ROW} h-8 text-xs dark:hover:bg-muted`
+
 const missedControls = (e: React.MouseEvent) =>
   !(e.target as Element).closest(
     "button, a, input, label, [role=switch], [data-slot=toolbelt-info]"
@@ -250,7 +252,7 @@ function ToolbeltSettingsPage({
         size="sm"
         onClick={() => openPage(id)}
         data-slot="toolbelt-settings-page-link"
-        className="h-8 justify-between rounded-md px-2 text-xs font-normal dark:hover:bg-muted"
+        className={cn(ROW_BUTTON, "justify-between font-normal")}
       >
         {label}
         <span className="flex items-center gap-1 text-muted-foreground">
@@ -275,7 +277,10 @@ function ToolbeltSettingsPage({
                 size="sm"
                 aria-label={`${label}, back to settings`}
                 onClick={() => openPage(null)}
-                className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium dark:hover:bg-muted"
+                className={cn(
+                  ROW_BUTTON,
+                  "flex-1 justify-start gap-1.5 font-medium"
+                )}
               >
                 <IconPlaceholder
                   lucide="ChevronLeftIcon"
