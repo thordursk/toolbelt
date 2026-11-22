@@ -187,8 +187,6 @@ const TOOL_SIZE: Record<ToolDisplay, { width: number; height: number }> = {
   popover: { width: 320, height: 480 },
 }
 
-const POPOVER_REOPEN_MS = 300
-
 type ToolbeltToolInfo = {
   id: string
   label: string
@@ -228,6 +226,7 @@ type ToolbeltContextValue = {
     id: string,
     info: Omit<ToolbeltToolInfo, "id" | "shown">
   ) => () => void
+  updateTool: (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) => void
   /** How a tool's window or popover opens, read when it's opened */
   configureTool: (id: string, config: ToolConfig) => void
   /** Every readout in the bar, shown or hidden, in the bar's order */
@@ -239,7 +238,7 @@ type ToolbeltContextValue = {
   isToolShown: (id: string) => boolean
   isOpen: (id: string) => boolean
   open: (id: string, trigger?: Element | null) => void
-  close: (id: string) => void
+  close: (id: string, pressedOutside?: boolean) => void
   toggle: (id: string, trigger?: Element | null) => void
   focus: (id: string) => void
   /** Closes every window and forgets where they were dragged to */
@@ -685,7 +684,7 @@ function ToolbeltRoot({
     null
   )
   const [openPopover, setOpenPopover] = React.useState<string | null>(null)
-  const popoverClosed = React.useRef({ id: "", at: 0 })
+  const closedByPressOutside = React.useRef<string | null>(null)
   const [registered, setRegistered] = React.useState<
     Omit<ToolbeltToolInfo, "shown">[]
   >([])
@@ -702,6 +701,22 @@ function ToolbeltRoot({
       return () =>
         setRegistered((previous) => previous.filter((tool) => tool.id !== id))
     },
+    []
+  )
+
+  const updateTool = React.useCallback(
+    (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) =>
+      setRegistered((previous) =>
+        previous.some(
+          (tool) =>
+            tool.id === id &&
+            (tool.label !== info.label ||
+              tool.icon !== info.icon ||
+              tool.active !== info.active)
+        )
+          ? previous.map((tool) => (tool.id === id ? { id, ...info } : tool))
+          : previous
+      ),
     []
   )
 
@@ -755,19 +770,31 @@ function ToolbeltRoot({
     setOpenTools((previous) => [...previous.filter((t) => t !== id), id])
   }
 
-  const close = (id: string) => {
+  const close = (id: string, pressedOutside = false) => {
     if (openPopover === id) {
-      popoverClosed.current = { id, at: performance.now() }
+      if (pressedOutside) closedByPressOutside.current = id
       setOpenPopover(null)
     }
     setOpenTools((previous) => previous.filter((t) => t !== id))
   }
 
+  React.useEffect(() => {
+    const pressEnded = () => {
+      closedByPressOutside.current = null
+    }
+    window.addEventListener("pointerdown", pressEnded, true)
+    window.addEventListener("keydown", pressEnded, true)
+    window.addEventListener("click", pressEnded)
+    return () => {
+      window.removeEventListener("pointerdown", pressEnded, true)
+      window.removeEventListener("keydown", pressEnded, true)
+      window.removeEventListener("click", pressEnded)
+    }
+  }, [])
+
   const open = (id: string, trigger?: Element | null) => {
     if (isPopover(id)) {
-      const closed = popoverClosed.current
-      if (closed.id === id && performance.now() - closed.at < POPOVER_REOPEN_MS)
-        return
+      if (closedByPressOutside.current === id) return
       setOpenPopover(id)
       return
     }
@@ -852,6 +879,7 @@ function ToolbeltRoot({
     windowLayer,
     tools,
     registerTool,
+    updateTool,
     configureTool,
     readouts,
     listReadouts,
@@ -1223,14 +1251,22 @@ function ToolbeltReadouts({
   const [fitting, setFitting] = React.useState({ count: -1, fit: Infinity })
   const fit = fitting.count === items.length ? fitting.fit : items.length
   const enabled = items.length > 0
+  const latestItems = React.useRef(items)
+  React.useLayoutEffect(() => {
+    latestItems.current = items
+  })
+  const itemsKey = items
+    .map((item) => (React.isValidElement(item) ? String(item.key) : ""))
+    .join("|")
 
   React.useLayoutEffect(() => {
     const element = list.current
     const bar = element?.closest<HTMLElement>("[data-slot=toolbelt-bar]")
     if (!enabled || !element || !bar) return
-    const count = items.length
 
     const measure = () => {
+      const items = latestItems.current
+      const count = items.length
       const wrappers = [...element.children].filter((child) =>
         child.matches("[data-slot=toolbelt-readouts-item]")
       )
@@ -1290,8 +1326,7 @@ function ToolbeltReadouts({
       observer.disconnect()
       window.removeEventListener("resize", measure)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, vertical, items.length, fit])
+  }, [enabled, vertical, itemsKey, fit])
 
   if (!enabled) return null
   const hidden = items.slice(fit).filter((item) => !isSeparator(item))
@@ -1365,25 +1400,25 @@ function ToolbeltReadouts({
   )
 }
 
-function useSteadyLength(vertical: boolean, element: unknown) {
-  const ref = React.useRef<HTMLElement>(null)
-  React.useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const property = vertical ? "minHeight" : "minWidth"
-    element.style.minWidth = ""
-    element.style.minHeight = ""
-    let longest = 0
-    const observer = new ResizeObserver(() => {
-      const length = vertical ? element.offsetHeight : element.offsetWidth
-      if (length <= longest) return
-      longest = length
-      element.style[property] = `${length}px`
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [vertical, element])
-  return ref
+function useSteadyLength(vertical: boolean) {
+  return React.useCallback(
+    (element: HTMLElement | null) => {
+      if (!element) return
+      const property = vertical ? "minHeight" : "minWidth"
+      element.style.minWidth = ""
+      element.style.minHeight = ""
+      let longest = 0
+      const observer = new ResizeObserver(() => {
+        const length = vertical ? element.offsetHeight : element.offsetWidth
+        if (length <= longest) return
+        longest = length
+        element.style[property] = `${length}px`
+      })
+      observer.observe(element)
+      return () => observer.disconnect()
+    },
+    [vertical]
+  )
 }
 
 /**
@@ -1409,7 +1444,7 @@ function ToolbeltReadout({
   const card = React.useContext(ReadoutsCardContext)
   const vertical = isVertical(settings.position)
   const opens = tool && isToolShown(tool)
-  const steady = useSteadyLength(vertical, opens ? "button" : "span")
+  const steady = useSteadyLength(vertical)
 
   if (card) {
     const row = (
@@ -1445,7 +1480,7 @@ function ToolbeltReadout({
 
   const content = opens ? (
     <button
-      ref={steady as React.Ref<HTMLButtonElement>}
+      ref={steady}
       type="button"
       data-slot="toolbelt-readout"
       aria-label={label}
@@ -1461,7 +1496,7 @@ function ToolbeltReadout({
     </button>
   ) : (
     <span
-      ref={steady as React.Ref<HTMLSpanElement>}
+      ref={steady}
       data-slot="toolbelt-readout"
       className={cn(
         "flex shrink-0 items-center gap-2 font-mono tabular-nums",
@@ -1749,6 +1784,7 @@ function ToolbeltTool({
   const {
     settings,
     registerTool,
+    updateTool,
     configureTool,
     isToolShown,
     isOpen,
@@ -1762,13 +1798,17 @@ function ToolbeltTool({
   } = useToolbelt()
   const layout = React.useContext(ToolsLayoutContext)
 
-  const latestIcon = React.useRef(icon)
+  const latestInfo = React.useRef({ label, icon, active })
   React.useEffect(() => {
-    latestIcon.current = icon
+    latestInfo.current = { label, icon, active }
   })
   React.useEffect(
-    () => registerTool(id, { label, icon: latestIcon.current, active }),
-    [registerTool, id, label, active]
+    () => registerTool(id, latestInfo.current),
+    [registerTool, id]
+  )
+  React.useEffect(
+    () => updateTool(id, { label, icon: latestInfo.current.icon, active }),
+    [updateTool, id, label, active]
   )
   React.useEffect(
     () => configureTool(id, { display, width, height, placement }),
@@ -1802,7 +1842,9 @@ function ToolbeltTool({
     return (
       <Popover
         open={opened}
-        onOpenChange={(next) => (next ? open(id) : close(id))}
+        onOpenChange={(next, { reason }) =>
+          next ? open(id) : close(id, reason === "outside-press")
+        }
       >
         <ToolbeltTip content={label}>
           <PopoverTrigger render={button} />
