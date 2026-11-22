@@ -213,6 +213,7 @@ type ToolbeltContextValue = {
     id: string,
     info: Omit<ToolbeltToolInfo, "id" | "shown">
   ) => () => void
+  updateTool: (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) => void
   /** How a tool's window or popover opens, read when it's opened */
   configureTool: (id: string, config: ToolConfig) => void
   /** Every readout in the bar, shown or hidden, in the bar's order */
@@ -671,6 +672,22 @@ function ToolbeltRoot({
     []
   )
 
+  const updateTool = React.useCallback(
+    (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) =>
+      setRegistered((previous) =>
+        previous.some(
+          (tool) =>
+            tool.id === id &&
+            (tool.label !== info.label ||
+              tool.icon !== info.icon ||
+              tool.active !== info.active)
+        )
+          ? previous.map((tool) => (tool.id === id ? { id, ...info } : tool))
+          : previous
+      ),
+    []
+  )
+
   const [listedReadouts, setListedReadouts] = React.useState<
     Pick<ToolbeltReadoutInfo, "id" | "label" | "tool">[]
   >([])
@@ -818,6 +835,7 @@ function ToolbeltRoot({
     windowLayer,
     tools,
     registerTool,
+    updateTool,
     configureTool,
     readouts,
     listReadouts,
@@ -1708,6 +1726,7 @@ function ToolbeltTool({
   const {
     settings,
     registerTool,
+    updateTool,
     configureTool,
     isToolShown,
     isOpen,
@@ -1721,13 +1740,17 @@ function ToolbeltTool({
   } = useToolbelt()
   const layout = React.useContext(ToolsLayoutContext)
 
-  const latestIcon = React.useRef(icon)
+  const latestInfo = React.useRef({ label, icon, active })
   React.useEffect(() => {
-    latestIcon.current = icon
+    latestInfo.current = { label, icon, active }
   })
   React.useEffect(
-    () => registerTool(id, { label, icon: latestIcon.current, active }),
-    [registerTool, id, label, active]
+    () => registerTool(id, latestInfo.current),
+    [registerTool, id]
+  )
+  React.useEffect(
+    () => updateTool(id, { label, icon: latestInfo.current.icon, active }),
+    [updateTool, id, label, active]
   )
   React.useEffect(
     () => configureTool(id, { display, width, height, placement }),
