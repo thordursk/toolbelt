@@ -1,3 +1,5 @@
+import * as React from "react"
+
 import { cn } from "@/lib/utils"
 
 export const SQUIRCLE =
@@ -5,10 +7,139 @@ export const SQUIRCLE =
 
 export const APP_TILE = "bg-linear-to-b from-zinc-700 to-zinc-900"
 
-const ART: Record<string, { tile: string; art: React.ReactNode }> = {
+function ViewportArt() {
+  const knockout = React.useId()
+  return (
+    <>
+      <mask id={knockout}>
+        <rect width="64" height="64" fill="#fff" />
+        <rect
+          x="35.03"
+          y="22.63"
+          width="18.06"
+          height="28.38"
+          rx="4.73"
+          fill="#000"
+        />
+      </mask>
+      <g mask={`url(#${knockout})`}>
+        <rect
+          x="11.38"
+          y="17.04"
+          width="32.68"
+          height="24.08"
+          rx="3.44"
+          fill="#fff"
+        />
+        <rect
+          x="13.96"
+          y="19.62"
+          width="27.52"
+          height="18.92"
+          rx="1.72"
+          fill="#3b82f6"
+        />
+        <rect
+          x="16.54"
+          y="23.06"
+          width="10.32"
+          height="2.58"
+          rx="1.29"
+          fill="#fff"
+        />
+        <rect
+          x="16.54"
+          y="28.22"
+          width="17.2"
+          height="1.72"
+          rx=".86"
+          fill="#fff"
+          fillOpacity=".5"
+        />
+        <rect
+          x="16.54"
+          y="31.66"
+          width="12.9"
+          height="1.72"
+          rx=".86"
+          fill="#fff"
+          fillOpacity=".5"
+        />
+        <rect
+          x="25.14"
+          y="41.12"
+          width="5.16"
+          height="4.3"
+          fill="#fff"
+          fillOpacity=".7"
+        />
+        <rect
+          x="19.98"
+          y="45.42"
+          width="15.48"
+          height="2.15"
+          rx="1.075"
+          fill="#fff"
+        />
+      </g>
+      <rect
+        x="36.32"
+        y="23.92"
+        width="15.48"
+        height="25.8"
+        rx="3.44"
+        fill="#fff"
+      />
+      <rect
+        x="38.04"
+        y="25.64"
+        width="12.04"
+        height="22.36"
+        rx="2.15"
+        fill="#60a5fa"
+      />
+      <rect
+        x="41.91"
+        y="27.145"
+        width="4.3"
+        height="1.505"
+        rx=".7525"
+        fill="#1e3a8a"
+      />
+      <rect
+        x="39.76"
+        y="31.66"
+        width="6.88"
+        height="2.15"
+        rx="1.075"
+        fill="#fff"
+      />
+      <rect
+        x="39.76"
+        y="35.96"
+        width="8.6"
+        height="1.72"
+        rx=".86"
+        fill="#fff"
+        fillOpacity=".55"
+      />
+      <rect
+        x="39.76"
+        y="39.4"
+        width="6.02"
+        height="1.72"
+        rx=".86"
+        fill="#fff"
+        fillOpacity=".55"
+      />
+    </>
+  )
+}
+
+const ART: Record<string, { tile: string; Art: React.ComponentType }> = {
   performance: {
     tile: "bg-linear-to-b from-zinc-700 to-zinc-900",
-    art: (
+    Art: () => (
       <>
         <rect x="9" y="12" width="46" height="40" rx="6" fill="#09090b" />
         <rect
@@ -44,74 +175,11 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
   },
   viewport: {
     tile: "bg-linear-to-b from-blue-500 to-blue-700",
-    art: (
-      <g transform="translate(4.5 5) scale(.86)">
-        <rect x="8" y="14" width="38" height="28" rx="4" fill="#fff" />
-        <rect x="11" y="17" width="32" height="22" rx="2" fill="#3b82f6" />
-        <rect x="14" y="21" width="12" height="3" rx="1.5" fill="#fff" />
-        <rect
-          x="14"
-          y="27"
-          width="20"
-          height="2"
-          rx="1"
-          fill="#fff"
-          fillOpacity=".5"
-        />
-        <rect
-          x="14"
-          y="31"
-          width="15"
-          height="2"
-          rx="1"
-          fill="#fff"
-          fillOpacity=".5"
-        />
-        <rect x="24" y="42" width="6" height="5" fill="#fff" fillOpacity=".7" />
-        <rect x="18" y="47" width="18" height="2.5" rx="1.25" fill="#fff" />
-        <rect
-          x="35.5"
-          y="20.5"
-          width="21"
-          height="33"
-          rx="5.5"
-          fill="#1d4ed8"
-        />
-        <rect x="37" y="22" width="18" height="30" rx="4" fill="#fff" />
-        <rect x="39" y="24" width="14" height="26" rx="2.5" fill="#60a5fa" />
-        <rect
-          x="43.5"
-          y="25.75"
-          width="5"
-          height="1.75"
-          rx=".875"
-          fill="#1e3a8a"
-        />
-        <rect x="41" y="31" width="8" height="2.5" rx="1.25" fill="#fff" />
-        <rect
-          x="41"
-          y="36"
-          width="10"
-          height="2"
-          rx="1"
-          fill="#fff"
-          fillOpacity=".55"
-        />
-        <rect
-          x="41"
-          y="40"
-          width="7"
-          height="2"
-          rx="1"
-          fill="#fff"
-          fillOpacity=".55"
-        />
-      </g>
-    ),
+    Art: ViewportArt,
   },
   screenshot: {
     tile: "bg-linear-to-b from-orange-400 to-orange-600",
-    art: (
+    Art: () => (
       <>
         <rect
           x="12"
@@ -135,7 +203,7 @@ const ART: Record<string, { tile: string; art: React.ReactNode }> = {
   },
   "design-tokens": {
     tile: "bg-linear-to-b from-violet-500 to-violet-700",
-    art: (
+    Art: () => (
       <>
         {[
           { rotate: -32, fill: "#34d399" },
@@ -239,7 +307,7 @@ export function AppIcon({
           aria-hidden="true"
           className="absolute inset-0 size-full"
         >
-          {art.art}
+          <art.Art />
         </svg>
       ) : (
         icon

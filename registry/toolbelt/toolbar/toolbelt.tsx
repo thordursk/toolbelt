@@ -95,7 +95,7 @@ const RESIZE_HANDLE = 16
 
 const TOOLTIP_DELAY_MS = 400
 
-const HIDDEN_NOTICE_MS = 6000
+export const HIDDEN_NOTICE_MS = 6000
 
 type ToolbeltPosition = "bottom" | "top" | "left" | "right"
 
@@ -251,8 +251,8 @@ function useToolbeltSpace() {
   return page && spaceBeside(settings.position, page)
 }
 
-const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
-const isToggleShortcut = (e: KeyboardEvent) =>
+export const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
+export const isToggleShortcut = (e: KeyboardEvent) =>
   (isMacPlatform() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) &&
   !e.shiftKey &&
   !e.altKey &&
