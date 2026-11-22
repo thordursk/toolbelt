@@ -10,36 +10,61 @@ export type PlaygroundTheme = {
   font?: string
 }
 
-function accent(
-  shades: Record<50 | 300 | 400 | 500 | 600 | 700 | 800 | 950, string>,
-  { darkText = false } = {}
+type Shade = 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950
+
+type AccentShades<S extends Shade> = {
+  lightPrimary: S
+  lightForeground: S
+  lightRing: S
+  darkPrimary: S
+  darkForeground: S
+  darkRing: S
+  charts: [S, S, S, S, S]
+}
+
+const DEFAULT_SHADES = {
+  lightPrimary: 600,
+  lightForeground: 50,
+  lightRing: 400,
+  darkPrimary: 500,
+  darkForeground: 50,
+  darkRing: 700,
+  charts: [300, 500, 600, 700, 800],
+} satisfies AccentShades<Shade>
+
+const BRIGHT_HUE_SHADES = {
+  ...DEFAULT_SHADES,
+  lightPrimary: 700,
+  darkForeground: 950,
+  darkRing: 800,
+  charts: [300, 500, 700, 800, 900],
+} satisfies AccentShades<Shade>
+
+function accent<S extends Shade>(
+  scale: Record<S, string>,
+  shades: AccentShades<NoInfer<S>>
 ): Pick<PlaygroundTheme, "light" | "dark"> {
+  const charts = Object.fromEntries(
+    shades.charts.map((shade, index) => [`--chart-${index + 1}`, scale[shade]])
+  )
   return {
     light: {
-      "--primary": shades[600],
-      "--primary-foreground": shades[50],
-      "--ring": shades[400],
-      "--chart-1": shades[300],
-      "--chart-2": shades[500],
-      "--chart-3": shades[600],
-      "--chart-4": shades[700],
-      "--chart-5": shades[800],
-      "--sidebar-primary": shades[600],
-      "--sidebar-primary-foreground": shades[50],
-      "--sidebar-ring": shades[400],
+      "--primary": scale[shades.lightPrimary],
+      "--primary-foreground": scale[shades.lightForeground],
+      "--ring": scale[shades.lightRing],
+      ...charts,
+      "--sidebar-primary": scale[shades.lightPrimary],
+      "--sidebar-primary-foreground": scale[shades.lightForeground],
+      "--sidebar-ring": scale[shades.lightRing],
     },
     dark: {
-      "--primary": shades[500],
-      "--primary-foreground": darkText ? shades[950] : shades[50],
-      "--ring": shades[700],
-      "--chart-1": shades[300],
-      "--chart-2": shades[500],
-      "--chart-3": shades[600],
-      "--chart-4": shades[700],
-      "--chart-5": shades[800],
-      "--sidebar-primary": shades[500],
-      "--sidebar-primary-foreground": darkText ? shades[950] : shades[50],
-      "--sidebar-ring": shades[700],
+      "--primary": scale[shades.darkPrimary],
+      "--primary-foreground": scale[shades.darkForeground],
+      "--ring": scale[shades.darkRing],
+      ...charts,
+      "--sidebar-primary": scale[shades.darkPrimary],
+      "--sidebar-primary-foreground": scale[shades.darkForeground],
+      "--sidebar-ring": scale[shades.darkRing],
     },
   }
 }
@@ -115,44 +140,53 @@ export const THEMES: PlaygroundTheme[] = [
   {
     name: "Blue",
     swatch: "oklch(0.546 0.245 262.881)",
-    ...accent({
-      50: "oklch(0.97 0.014 254.604)",
-      300: "oklch(0.809 0.105 251.813)",
-      400: "oklch(0.707 0.165 254.624)",
-      500: "oklch(0.623 0.214 259.815)",
-      600: "oklch(0.546 0.245 262.881)",
-      700: "oklch(0.488 0.243 264.376)",
-      800: "oklch(0.424 0.199 265.638)",
-      950: "oklch(0.282 0.091 267.935)",
-    }),
+    ...accent(
+      {
+        50: "oklch(0.97 0.014 254.604)",
+        300: "oklch(0.809 0.105 251.813)",
+        400: "oklch(0.707 0.165 254.624)",
+        500: "oklch(0.623 0.214 259.815)",
+        600: "oklch(0.546 0.245 262.881)",
+        700: "oklch(0.488 0.243 264.376)",
+        800: "oklch(0.424 0.199 265.638)",
+        950: "oklch(0.282 0.091 267.935)",
+      },
+      DEFAULT_SHADES
+    ),
   },
   {
     name: "Violet",
     swatch: "oklch(0.541 0.281 293.009)",
-    ...accent({
-      50: "oklch(0.969 0.016 293.756)",
-      300: "oklch(0.811 0.111 293.571)",
-      400: "oklch(0.702 0.183 293.541)",
-      500: "oklch(0.606 0.25 292.717)",
-      600: "oklch(0.541 0.281 293.009)",
-      700: "oklch(0.491 0.27 292.581)",
-      800: "oklch(0.432 0.232 292.759)",
-      950: "oklch(0.283 0.141 291.089)",
-    }),
+    ...accent(
+      {
+        50: "oklch(0.969 0.016 293.756)",
+        300: "oklch(0.811 0.111 293.571)",
+        400: "oklch(0.702 0.183 293.541)",
+        500: "oklch(0.606 0.25 292.717)",
+        600: "oklch(0.541 0.281 293.009)",
+        700: "oklch(0.491 0.27 292.581)",
+        800: "oklch(0.432 0.232 292.759)",
+        950: "oklch(0.283 0.141 291.089)",
+      },
+      DEFAULT_SHADES
+    ),
   },
   {
     name: "Rose",
     swatch: "oklch(0.586 0.253 17.585)",
-    ...accent({
-      50: "oklch(0.969 0.015 12.422)",
-      300: "oklch(0.81 0.117 11.638)",
-      400: "oklch(0.712 0.194 13.428)",
-      500: "oklch(0.645 0.246 16.439)",
-      600: "oklch(0.586 0.253 17.585)",
-      700: "oklch(0.514 0.222 16.935)",
-      800: "oklch(0.455 0.188 13.697)",
-      950: "oklch(0.271 0.105 12.094)",
-    }),
+    ...accent(
+      {
+        50: "oklch(0.969 0.015 12.422)",
+        300: "oklch(0.81 0.117 11.638)",
+        400: "oklch(0.712 0.194 13.428)",
+        500: "oklch(0.645 0.246 16.439)",
+        600: "oklch(0.586 0.253 17.585)",
+        700: "oklch(0.514 0.222 16.935)",
+        800: "oklch(0.455 0.188 13.697)",
+        950: "oklch(0.271 0.105 12.094)",
+      },
+      DEFAULT_SHADES
+    ),
   },
   {
     name: "Green",
@@ -163,12 +197,12 @@ export const THEMES: PlaygroundTheme[] = [
         300: "oklch(0.871 0.15 154.449)",
         400: "oklch(0.792 0.209 151.711)",
         500: "oklch(0.723 0.219 149.579)",
-        600: "oklch(0.527 0.154 150.069)",
-        700: "oklch(0.448 0.119 151.328)",
-        800: "oklch(0.393 0.095 152.535)",
+        700: "oklch(0.527 0.154 150.069)",
+        800: "oklch(0.448 0.119 151.328)",
+        900: "oklch(0.393 0.095 152.535)",
         950: "oklch(0.266 0.065 152.934)",
       },
-      { darkText: true }
+      BRIGHT_HUE_SHADES
     ),
   },
   {
@@ -180,12 +214,12 @@ export const THEMES: PlaygroundTheme[] = [
         300: "oklch(0.837 0.128 66.29)",
         400: "oklch(0.75 0.183 55.934)",
         500: "oklch(0.705 0.213 47.604)",
-        600: "oklch(0.553 0.195 38.402)",
-        700: "oklch(0.47 0.157 37.304)",
-        800: "oklch(0.408 0.123 38.172)",
+        700: "oklch(0.553 0.195 38.402)",
+        800: "oklch(0.47 0.157 37.304)",
+        900: "oklch(0.408 0.123 38.172)",
         950: "oklch(0.266 0.079 36.259)",
       },
-      { darkText: true }
+      BRIGHT_HUE_SHADES
     ),
   },
 ]

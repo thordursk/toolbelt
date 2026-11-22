@@ -268,6 +268,7 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --header-height: 4.25rem;
 }
 
 .dark {
@@ -302,6 +303,17 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+@utility dot-grid {
+  --dot: color-mix(in oklch, var(--foreground) 18%, transparent);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: center;
+
+  @variant dark {
+    --dot: var(--border);
+  }
 }
 
 @layer base {

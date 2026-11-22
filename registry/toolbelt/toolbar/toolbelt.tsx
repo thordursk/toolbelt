@@ -44,18 +44,29 @@ const DOCK_SIZE = 44
 
 const DOCK_INSET = 12
 
-/**
- * The strip along the page's edge the dock floats in, in px: what windows keep
- * clear of, matched by the window layer's inset
- */
 const BAR_SIZE = DOCK_SIZE + DOCK_INSET
 
-/**
- * What Make room pads the page by, in px: the dock with its gap on both
- * sides, so the dock sits clear of the page as it does of the window's edge.
- * Matched by the reserved strip's `h-17` or `w-17`
- */
 const RESERVED_SIZE = DOCK_SIZE + DOCK_INSET * 2
+
+const TOOL_LENGTH = 32
+
+const DOCK_GAP = 4
+
+const SEPARATOR_SIZE = 1
+
+const TITLE_HEIGHT = 32
+const TITLE_WIDTH = 128
+
+const GEOMETRY = {
+  dock: DOCK_SIZE,
+  inset: DOCK_INSET,
+  bar: BAR_SIZE,
+  reserved: RESERVED_SIZE,
+  tool: TOOL_LENGTH,
+  gap: DOCK_GAP,
+  separator: SEPARATOR_SIZE,
+  title: TITLE_HEIGHT,
+}
 
 /**
  * Marks an iframe showing the app inside the toolbelt, such as the Viewport
@@ -73,6 +84,10 @@ const ui = { [UI_ATTRIBUTE]: "" }
 
 const NO_MOTION_CSS = `[${UI_ATTRIBUTE}], [${UI_ATTRIBUTE}] * { transition: none !important; }
 :is([${UI_ATTRIBUTE}], [${UI_ATTRIBUTE}] *):is([data-open], [data-closed], [data-starting-style], [data-ending-style]) { animation: none !important; }`
+
+const GEOMETRY_CSS = `[${UI_ATTRIBUTE}] { ${Object.entries(GEOMETRY)
+  .map(([name, px]) => `--toolbelt-${name}: ${px}px;`)
+  .join(" ")} }`
 
 const isToolbeltUi = (node: Node) =>
   node instanceof Element && node.closest(`[${UI_ATTRIBUTE}]`) !== null
@@ -95,7 +110,7 @@ const RESIZE_HANDLE = 16
 
 const TOOLTIP_DELAY_MS = 400
 
-const HIDDEN_NOTICE_MS = 6000
+export const HIDDEN_NOTICE_MS = 6000
 
 type ToolbeltPosition = "bottom" | "top" | "left" | "right"
 
@@ -172,8 +187,6 @@ const TOOL_SIZE: Record<ToolDisplay, { width: number; height: number }> = {
   popover: { width: 320, height: 480 },
 }
 
-const POPOVER_REOPEN_MS = 300
-
 type ToolbeltToolInfo = {
   id: string
   label: string
@@ -213,6 +226,7 @@ type ToolbeltContextValue = {
     id: string,
     info: Omit<ToolbeltToolInfo, "id" | "shown">
   ) => () => void
+  updateTool: (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) => void
   /** How a tool's window or popover opens, read when it's opened */
   configureTool: (id: string, config: ToolConfig) => void
   /** Every readout in the bar, shown or hidden, in the bar's order */
@@ -224,7 +238,7 @@ type ToolbeltContextValue = {
   isToolShown: (id: string) => boolean
   isOpen: (id: string) => boolean
   open: (id: string, trigger?: Element | null) => void
-  close: (id: string) => void
+  close: (id: string, pressedOutside?: boolean) => void
   toggle: (id: string, trigger?: Element | null) => void
   focus: (id: string) => void
   /** Closes every window and forgets where they were dragged to */
@@ -251,8 +265,8 @@ function useToolbeltSpace() {
   return page && spaceBeside(settings.position, page)
 }
 
-const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
-const isToggleShortcut = (e: KeyboardEvent) =>
+export const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
+export const isToggleShortcut = (e: KeyboardEvent) =>
   (isMacPlatform() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) &&
   !e.shiftKey &&
   !e.altKey &&
@@ -299,9 +313,6 @@ function besideTrigger(
       return { x: Math.max(0, space.width - width - WINDOW_GAP), y }
   }
 }
-
-const TITLE_HEIGHT = 32
-const TITLE_WIDTH = 128
 
 const STEP_ASIDE: Record<
   ToolbeltPosition,
@@ -540,11 +551,15 @@ function Toolbelt(props: ToolbeltProps) {
 }
 
 const FRAME_HIDDEN_INDICATORS = [
-  {
-    host: "nextjs-portal",
-    css: "#devtools-indicator { display: none !important; }",
-  },
+  { host: "nextjs-portal", selector: "#devtools-indicator" },
 ]
+
+const FRAME_INDICATOR_CHECK_MS = 5000
+
+const warnIndicatorMissing = (host: string, selector: string) =>
+  console.warn(
+    `toolbelt: found <${host}> in a toolbelt frame but no ${selector} in it, so the framed page may show a second dev indicator. The framework's overlay markup may have changed; update FRAME_HIDDEN_INDICATORS in toolbelt.tsx.`
+  )
 
 function InFrame() {
   React.useEffect(() => {
@@ -567,22 +582,40 @@ function InFrame() {
 
   React.useEffect(() => {
     const styled = new WeakSet<ShadowRoot>()
+    const warned = new Set<string>()
+    const checks: ReturnType<typeof setTimeout>[] = []
+    const check = (root: ShadowRoot, host: string, selector: string) => {
+      if (warned.has(host) || root.querySelector(selector)) return
+      warned.add(host)
+      warnIndicatorMissing(host, selector)
+    }
     const hide = () => {
-      for (const { host, css } of FRAME_HIDDEN_INDICATORS) {
+      for (const { host, selector } of FRAME_HIDDEN_INDICATORS) {
         for (const element of document.querySelectorAll(host)) {
           const root = element.shadowRoot
           if (!root || styled.has(root)) continue
           const sheet = new CSSStyleSheet()
-          sheet.replaceSync(css)
+          sheet.replaceSync(`${selector} { display: none !important; }`)
           root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
           styled.add(root)
+          if (process.env.NODE_ENV !== "production") {
+            checks.push(
+              setTimeout(
+                () => check(root, host, selector),
+                FRAME_INDICATOR_CHECK_MS
+              )
+            )
+          }
         }
       }
     }
     hide()
     const observer = new MutationObserver(hide)
     observer.observe(document.body, { childList: true })
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      checks.forEach(clearTimeout)
+    }
   }, [])
 
   return null
@@ -605,17 +638,17 @@ const BACKDROP_STYLE: React.CSSProperties = {
 }
 
 const RESERVED_STRIP: Record<ToolbeltPosition, string> = {
-  bottom: "inset-x-0 bottom-0 h-17 border-t",
-  top: "inset-x-0 top-0 h-17 border-b",
-  left: "inset-y-0 left-0 w-17 border-r",
-  right: "inset-y-0 right-0 w-17 border-l",
+  bottom: "inset-x-0 bottom-0 h-(--toolbelt-reserved) border-t",
+  top: "inset-x-0 top-0 h-(--toolbelt-reserved) border-b",
+  left: "inset-y-0 left-0 w-(--toolbelt-reserved) border-r",
+  right: "inset-y-0 right-0 w-(--toolbelt-reserved) border-l",
 }
 
 const LAYER_INSET: Record<ToolbeltPosition, string> = {
-  bottom: "inset-x-0 top-0 bottom-14",
-  top: "inset-x-0 top-14 bottom-0",
-  left: "inset-y-0 right-0 left-14",
-  right: "inset-y-0 right-14 left-0",
+  bottom: "inset-x-0 top-0 bottom-(--toolbelt-bar)",
+  top: "inset-x-0 top-(--toolbelt-bar) bottom-0",
+  left: "inset-y-0 right-0 left-(--toolbelt-bar)",
+  right: "inset-y-0 right-(--toolbelt-bar) left-0",
 }
 
 const BODY_PADDING = {
@@ -651,7 +684,7 @@ function ToolbeltRoot({
     null
   )
   const [openPopover, setOpenPopover] = React.useState<string | null>(null)
-  const popoverClosed = React.useRef({ id: "", at: 0 })
+  const closedByPressOutside = React.useRef<string | null>(null)
   const [registered, setRegistered] = React.useState<
     Omit<ToolbeltToolInfo, "shown">[]
   >([])
@@ -668,6 +701,22 @@ function ToolbeltRoot({
       return () =>
         setRegistered((previous) => previous.filter((tool) => tool.id !== id))
     },
+    []
+  )
+
+  const updateTool = React.useCallback(
+    (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) =>
+      setRegistered((previous) =>
+        previous.some(
+          (tool) =>
+            tool.id === id &&
+            (tool.label !== info.label ||
+              tool.icon !== info.icon ||
+              tool.active !== info.active)
+        )
+          ? previous.map((tool) => (tool.id === id ? { id, ...info } : tool))
+          : previous
+      ),
     []
   )
 
@@ -721,19 +770,31 @@ function ToolbeltRoot({
     setOpenTools((previous) => [...previous.filter((t) => t !== id), id])
   }
 
-  const close = (id: string) => {
+  const close = (id: string, pressedOutside = false) => {
     if (openPopover === id) {
-      popoverClosed.current = { id, at: performance.now() }
+      if (pressedOutside) closedByPressOutside.current = id
       setOpenPopover(null)
     }
     setOpenTools((previous) => previous.filter((t) => t !== id))
   }
 
+  React.useEffect(() => {
+    const pressEnded = () => {
+      closedByPressOutside.current = null
+    }
+    window.addEventListener("pointerdown", pressEnded, true)
+    window.addEventListener("keydown", pressEnded, true)
+    window.addEventListener("click", pressEnded)
+    return () => {
+      window.removeEventListener("pointerdown", pressEnded, true)
+      window.removeEventListener("keydown", pressEnded, true)
+      window.removeEventListener("click", pressEnded)
+    }
+  }, [])
+
   const open = (id: string, trigger?: Element | null) => {
     if (isPopover(id)) {
-      const closed = popoverClosed.current
-      if (closed.id === id && performance.now() - closed.at < POPOVER_REOPEN_MS)
-        return
+      if (closedByPressOutside.current === id) return
       setOpenPopover(id)
       return
     }
@@ -818,6 +879,7 @@ function ToolbeltRoot({
     windowLayer,
     tools,
     registerTool,
+    updateTool,
     configureTool,
     readouts,
     listReadouts,
@@ -836,6 +898,9 @@ function ToolbeltRoot({
       <style href="toolbelt-no-motion" precedence="default">
         {NO_MOTION_CSS}
       </style>
+      <style href="toolbelt-geometry" precedence="default">
+        {GEOMETRY_CSS}
+      </style>
       <TooltipProvider delay={TOOLTIP_DELAY_MS}>
         {hidden ? (
           hiddenNotice && (
@@ -843,7 +908,7 @@ function ToolbeltRoot({
               role="status"
               data-slot="toolbelt-hidden-notice"
               {...ui}
-              className="fixed right-3 bottom-3 z-50 flex items-center gap-2 rounded-lg border bg-popover py-1.5 pr-1.5 pl-3 text-xs text-popover-foreground shadow-lg"
+              className="fixed right-(--toolbelt-inset) bottom-(--toolbelt-inset) z-50 flex items-center gap-2 rounded-lg border bg-popover py-1.5 pr-1.5 pl-3 text-xs text-popover-foreground shadow-lg"
             >
               Dev tools hidden
               <Kbd>{shortcutLabel}</Kbd>
@@ -885,11 +950,12 @@ function ToolbeltRoot({
 }
 
 const BAR_POSITION: Record<ToolbeltPosition, string> = {
-  bottom: "inset-x-3 bottom-3 mx-auto h-11 w-fit max-w-[calc(100%-1.5rem)]",
-  top: "inset-x-3 top-3 mx-auto h-11 w-fit max-w-[calc(100%-1.5rem)]",
-  left: "inset-y-3 left-3 my-auto h-fit max-h-[calc(100%-1.5rem)] w-11 flex-col",
+  bottom:
+    "inset-x-(--toolbelt-inset) bottom-(--toolbelt-inset) mx-auto h-(--toolbelt-dock) w-fit max-w-[calc(100%-2*var(--toolbelt-inset))]",
+  top: "inset-x-(--toolbelt-inset) top-(--toolbelt-inset) mx-auto h-(--toolbelt-dock) w-fit max-w-[calc(100%-2*var(--toolbelt-inset))]",
+  left: "inset-y-(--toolbelt-inset) left-(--toolbelt-inset) my-auto h-fit max-h-[calc(100%-2*var(--toolbelt-inset))] w-(--toolbelt-dock) flex-col",
   right:
-    "inset-y-3 right-3 my-auto h-fit max-h-[calc(100%-1.5rem)] w-11 flex-col",
+    "inset-y-(--toolbelt-inset) right-(--toolbelt-inset) my-auto h-fit max-h-[calc(100%-2*var(--toolbelt-inset))] w-(--toolbelt-dock) flex-col",
 }
 
 const DRAG_THRESHOLD = 4
@@ -908,10 +974,12 @@ function nearestEdge(x: number, y: number): ToolbeltPosition {
 }
 
 const DROP_PREVIEW: Record<ToolbeltPosition, string> = {
-  bottom: "inset-x-3 bottom-3 h-11",
-  top: "inset-x-3 top-3 h-11",
-  left: "inset-y-3 left-3 w-11",
-  right: "inset-y-3 right-3 w-11",
+  bottom:
+    "inset-x-(--toolbelt-inset) bottom-(--toolbelt-inset) h-(--toolbelt-dock)",
+  top: "inset-x-(--toolbelt-inset) top-(--toolbelt-inset) h-(--toolbelt-dock)",
+  left: "inset-y-(--toolbelt-inset) left-(--toolbelt-inset) w-(--toolbelt-dock)",
+  right:
+    "inset-y-(--toolbelt-inset) right-(--toolbelt-inset) w-(--toolbelt-dock)",
 }
 
 const ARROW_EDGES: Record<string, ToolbeltPosition> = {
@@ -998,7 +1066,7 @@ function ToolbeltBar({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         className={cn(
-          "fixed z-50 flex touch-none items-center gap-1 border bg-background/80 p-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-md select-none data-dragging:cursor-grabbing data-dragging:shadow-2xl",
+          "fixed z-50 flex touch-none items-center gap-(--toolbelt-gap) border bg-background/80 p-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-md select-none data-dragging:cursor-grabbing data-dragging:shadow-2xl",
           DOCK_SHAPE,
           BAR_POSITION[settings.position],
           className
@@ -1019,7 +1087,7 @@ function ToolbeltBar({
             }}
             className={cn(
               "flex shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground/60 outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing [&_svg]:size-3.5",
-              vertical ? "h-4 w-8" : "h-8 w-4"
+              vertical ? "h-4 w-(--toolbelt-tool)" : "h-(--toolbelt-tool) w-4"
             )}
           >
             {vertical ? (
@@ -1059,6 +1127,7 @@ function ToolbeltSeparator({
       orientation={vertical ? "horizontal" : "vertical"}
       data-slot="toolbelt-separator"
       className={cn(
+        "data-[orientation=horizontal]:h-(--toolbelt-separator) data-[orientation=vertical]:w-(--toolbelt-separator)",
         vertical ? "mx-auto data-[orientation=horizontal]:w-4" : "my-2",
         className
       )}
@@ -1095,7 +1164,7 @@ function barLength(bar: HTMLElement, vertical: boolean) {
   )
 }
 
-const MORE_READOUTS_LENGTH = 32 + 5
+const MORE_READOUTS_LENGTH = TOOL_LENGTH + SEPARATOR_SIZE + DOCK_GAP
 
 const ReadoutsCardContext = React.createContext<{
   anchor: React.RefObject<HTMLElement | null>
@@ -1182,14 +1251,22 @@ function ToolbeltReadouts({
   const [fitting, setFitting] = React.useState({ count: -1, fit: Infinity })
   const fit = fitting.count === items.length ? fitting.fit : items.length
   const enabled = items.length > 0
+  const latestItems = React.useRef(items)
+  React.useLayoutEffect(() => {
+    latestItems.current = items
+  })
+  const itemsKey = items
+    .map((item) => (React.isValidElement(item) ? String(item.key) : ""))
+    .join("|")
 
   React.useLayoutEffect(() => {
     const element = list.current
     const bar = element?.closest<HTMLElement>("[data-slot=toolbelt-bar]")
     if (!enabled || !element || !bar) return
-    const count = items.length
 
     const measure = () => {
+      const items = latestItems.current
+      const count = items.length
       const wrappers = [...element.children].filter((child) =>
         child.matches("[data-slot=toolbelt-readouts-item]")
       )
@@ -1249,8 +1326,7 @@ function ToolbeltReadouts({
       observer.disconnect()
       window.removeEventListener("resize", measure)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, vertical, items.length, fit])
+  }, [enabled, vertical, itemsKey, fit])
 
   if (!enabled) return null
   const hidden = items.slice(fit).filter((item) => !isSeparator(item))
@@ -1260,7 +1336,7 @@ function ToolbeltReadouts({
       ref={list}
       data-slot="toolbelt-readouts"
       className={cn(
-        "flex items-center gap-1 overflow-hidden whitespace-nowrap",
+        "flex items-center gap-(--toolbelt-gap) overflow-hidden whitespace-nowrap",
         isVertical(settings.position)
           ? "min-h-0 w-full [writing-mode:vertical-rl]"
           : "h-full min-w-0",
@@ -1294,7 +1370,9 @@ function ToolbeltReadouts({
                   className={cn(
                     "flex shrink-0 items-center justify-center font-mono tabular-nums outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground",
                     TRIGGER_SHAPE,
-                    vertical ? "min-h-8 w-8 py-2" : "h-8 min-w-8 px-2"
+                    vertical
+                      ? "min-h-(--toolbelt-tool) w-(--toolbelt-tool) py-2"
+                      : "h-(--toolbelt-tool) min-w-(--toolbelt-tool) px-2"
                   )}
                 />
               }
@@ -1322,25 +1400,25 @@ function ToolbeltReadouts({
   )
 }
 
-function useSteadyLength(vertical: boolean, element: unknown) {
-  const ref = React.useRef<HTMLElement>(null)
-  React.useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const property = vertical ? "minHeight" : "minWidth"
-    element.style.minWidth = ""
-    element.style.minHeight = ""
-    let longest = 0
-    const observer = new ResizeObserver(() => {
-      const length = vertical ? element.offsetHeight : element.offsetWidth
-      if (length <= longest) return
-      longest = length
-      element.style[property] = `${length}px`
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [vertical, element])
-  return ref
+function useSteadyLength(vertical: boolean) {
+  return React.useCallback(
+    (element: HTMLElement | null) => {
+      if (!element) return
+      const property = vertical ? "minHeight" : "minWidth"
+      element.style.minWidth = ""
+      element.style.minHeight = ""
+      let longest = 0
+      const observer = new ResizeObserver(() => {
+        const length = vertical ? element.offsetHeight : element.offsetWidth
+        if (length <= longest) return
+        longest = length
+        element.style[property] = `${length}px`
+      })
+      observer.observe(element)
+      return () => observer.disconnect()
+    },
+    [vertical]
+  )
 }
 
 /**
@@ -1366,7 +1444,7 @@ function ToolbeltReadout({
   const card = React.useContext(ReadoutsCardContext)
   const vertical = isVertical(settings.position)
   const opens = tool && isToolShown(tool)
-  const steady = useSteadyLength(vertical, opens ? "button" : "span")
+  const steady = useSteadyLength(vertical)
 
   if (card) {
     const row = (
@@ -1402,7 +1480,7 @@ function ToolbeltReadout({
 
   const content = opens ? (
     <button
-      ref={steady as React.Ref<HTMLButtonElement>}
+      ref={steady}
       type="button"
       data-slot="toolbelt-readout"
       aria-label={label}
@@ -1410,7 +1488,7 @@ function ToolbeltReadout({
       className={cn(
         "flex shrink-0 items-center gap-2 font-mono tabular-nums outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
         TRIGGER_SHAPE,
-        vertical ? "w-8 py-2" : "h-8 px-2",
+        vertical ? "w-(--toolbelt-tool) py-2" : "h-(--toolbelt-tool) px-2",
         className
       )}
     >
@@ -1418,11 +1496,11 @@ function ToolbeltReadout({
     </button>
   ) : (
     <span
-      ref={steady as React.Ref<HTMLSpanElement>}
+      ref={steady}
       data-slot="toolbelt-readout"
       className={cn(
         "flex shrink-0 items-center gap-2 font-mono tabular-nums",
-        vertical ? "w-8 py-2" : "h-8 px-2",
+        vertical ? "w-(--toolbelt-tool) py-2" : "h-(--toolbelt-tool) px-2",
         className
       )}
     >
@@ -1431,8 +1509,6 @@ function ToolbeltReadout({
   )
   return label ? <ToolbeltTip content={label}>{content}</ToolbeltTip> : content
 }
-
-const TOOL_LENGTH = 32
 
 const MORE_LENGTH = TOOL_LENGTH
 
@@ -1545,7 +1621,7 @@ function ToolbeltTools({
         ref={group}
         data-slot="toolbelt-tools"
         className={cn(
-          "flex shrink-0 items-center gap-1",
+          "flex shrink-0 items-center gap-(--toolbelt-gap)",
           vertical ? "mt-auto w-full flex-col" : "ml-auto h-full",
           className
         )}
@@ -1644,7 +1720,7 @@ function ToolbeltToolButton({
   return (
     <Toggle
       className={cn(
-        "relative size-8 min-w-0 p-0 aria-pressed:bg-muted aria-pressed:text-foreground",
+        "relative size-(--toolbelt-tool) min-w-0 p-0 aria-pressed:bg-muted aria-pressed:text-foreground",
         TRIGGER_SHAPE,
         className
       )}
@@ -1708,6 +1784,7 @@ function ToolbeltTool({
   const {
     settings,
     registerTool,
+    updateTool,
     configureTool,
     isToolShown,
     isOpen,
@@ -1721,13 +1798,17 @@ function ToolbeltTool({
   } = useToolbelt()
   const layout = React.useContext(ToolsLayoutContext)
 
-  const latestIcon = React.useRef(icon)
+  const latestInfo = React.useRef({ label, icon, active })
   React.useEffect(() => {
-    latestIcon.current = icon
+    latestInfo.current = { label, icon, active }
   })
   React.useEffect(
-    () => registerTool(id, { label, icon: latestIcon.current, active }),
-    [registerTool, id, label, active]
+    () => registerTool(id, latestInfo.current),
+    [registerTool, id]
+  )
+  React.useEffect(
+    () => updateTool(id, { label, icon: latestInfo.current.icon, active }),
+    [updateTool, id, label, active]
   )
   React.useEffect(
     () => configureTool(id, { display, width, height, placement }),
@@ -1761,7 +1842,9 @@ function ToolbeltTool({
     return (
       <Popover
         open={opened}
-        onOpenChange={(next) => (next ? open(id) : close(id))}
+        onOpenChange={(next, { reason }) =>
+          next ? open(id) : close(id, reason === "outside-press")
+        }
       >
         <ToolbeltTip content={label}>
           <PopoverTrigger render={button} />
@@ -2050,7 +2133,7 @@ function ToolbeltWindow({
     >
       <div
         data-slot="toolbelt-window-header"
-        className="flex h-8 shrink-0 cursor-grab touch-none items-center justify-between gap-2 border-b bg-muted/50 pr-1 pl-2 select-none active:cursor-grabbing"
+        className="flex h-(--toolbelt-title) shrink-0 cursor-grab touch-none items-center justify-between gap-2 border-b bg-muted/50 pr-1 pl-2 select-none active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -2153,6 +2236,7 @@ function ToolbeltHide(
 export {
   BAR_SIZE as TOOLBELT_BAR_SIZE,
   RESERVED_SIZE as TOOLBELT_RESERVED_SIZE,
+  GEOMETRY as TOOLBELT_GEOMETRY,
   FRAME_ATTRIBUTE as TOOLBELT_FRAME_ATTRIBUTE,
   UI_ATTRIBUTE as TOOLBELT_UI_ATTRIBUTE,
   BACKDROP_CLASS as TOOLBELT_BACKDROP_CLASS,

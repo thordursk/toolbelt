@@ -31,8 +31,11 @@ export function DocsNav({
   const picked = React.useRef<string | null>(null)
 
   React.useEffect(() => {
-    const update = () => {
-      if (picked.current) return
+    let layout: { ids: string[]; points: number[] } = { ids: [], points: [] }
+    let frame = 0
+    let stale = false
+
+    const measure = () => {
       const found = sections.flatMap((section) => {
         const element = document.getElementById(section.id)
         return element
@@ -46,16 +49,39 @@ export function DocsNav({
       })
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight
-      const points = activationPoints(
-        found.map((section) => section.top),
-        maxScroll
-      )
-      let next = found[0]?.id
-      found.forEach((section, index) => {
-        if (window.scrollY >= points[index] - 1) next = section.id
+      layout = {
+        ids: found.map((section) => section.id),
+        points: activationPoints(
+          found.map((section) => section.top),
+          maxScroll
+        ),
+      }
+    }
+
+    const update = () => {
+      if (picked.current) return
+      let next = layout.ids[0]
+      layout.ids.forEach((id, index) => {
+        if (window.scrollY >= layout.points[index] - 1) next = id
       })
       setCurrent(next)
     }
+
+    const schedule = (remeasure: boolean) => {
+      stale ||= remeasure
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (stale) {
+          stale = false
+          measure()
+        }
+        update()
+      })
+    }
+
+    const onScroll = () => schedule(false)
+    const onResize = () => schedule(true)
 
     const release = () => {
       if (!picked.current) return
@@ -63,15 +89,20 @@ export function DocsNav({
       update()
     }
 
+    measure()
     update()
-    window.addEventListener("scroll", update, { passive: true })
-    window.addEventListener("resize", update)
+    const observer = new ResizeObserver(onResize)
+    observer.observe(document.body)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onResize)
     window.addEventListener("wheel", release, { passive: true })
     window.addEventListener("touchstart", release, { passive: true })
     window.addEventListener("keydown", release)
     return () => {
-      window.removeEventListener("scroll", update)
-      window.removeEventListener("resize", update)
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onResize)
       window.removeEventListener("wheel", release)
       window.removeEventListener("touchstart", release)
       window.removeEventListener("keydown", release)

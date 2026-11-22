@@ -18,7 +18,7 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="pointer-events-none sticky top-0 z-40 px-4 pt-3">
+    <header className="pointer-events-none sticky top-0 z-40 h-(--header-height) px-4 pt-3">
       <HeaderShell>
         <Link
           href="/"
@@ -48,14 +48,11 @@ export function SiteHeader() {
 
 export function Hero() {
   return (
-    <section className="relative -mt-17 overflow-hidden pt-17">
+    <section className="relative -mt-(--header-height) overflow-hidden pt-(--header-height)">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] [--dot:color-mix(in_oklch,var(--foreground)_18%,transparent)] dark:[--dot:var(--border)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] dot-grid"
         style={{
-          backgroundImage:
-            "radial-gradient(circle, var(--dot) 1px, transparent 1.5px)",
-          backgroundSize: "20px 20px",
           backgroundPosition: "center top",
           maskImage:
             "radial-gradient(ellipse 60% 70% at 50% 0%, black, transparent)",

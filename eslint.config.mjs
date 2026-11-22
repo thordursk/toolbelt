@@ -14,7 +14,13 @@ const eslintConfig = defineConfig([
     files: ["components/icon-placeholder/icons.ts"],
     rules: { "local/no-comments": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    ".claude/worktrees/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
 ])
 
 export default eslintConfig

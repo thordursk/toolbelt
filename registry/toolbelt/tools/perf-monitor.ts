@@ -112,7 +112,7 @@ const createState = () => ({
 let state = createState()
 let running = false
 let commitsAvailable = false
-let emitting = false
+let snapshotCommitted = false
 let listeners: (() => void)[] = []
 const EMPTY: PerfSnapshot = {
   fps: null,
@@ -212,10 +212,6 @@ function buildSnapshot(): PerfSnapshot {
 
 const emit = () => {
   snapshot = buildSnapshot()
-  emitting = true
-  setTimeout(() => {
-    emitting = false
-  })
   listeners.forEach((listener) => listener())
 }
 
@@ -229,7 +225,9 @@ type DevtoolsHook = {
 }
 
 const recordCommit = (root: FiberRoot) => {
-  if (!running || emitting) return
+  const ownCommit = snapshotCommitted
+  snapshotCommitted = false
+  if (!running || ownCommit) return
   const now = performance.now()
   state.commitTimes.push(now)
   state.commitTotal += 1
@@ -433,9 +431,17 @@ export const resetPerfMonitor = () => {
 }
 
 /** The latest snapshot, refreshed once a second while anything reads it */
-export const usePerfSnapshot = () =>
-  React.useSyncExternalStore(
+export const usePerfSnapshot = () => {
+  const current = React.useSyncExternalStore(
     subscribe,
     () => snapshot,
     () => EMPTY
   )
+  const committed = React.useRef(current)
+  React.useLayoutEffect(() => {
+    if (committed.current === current) return
+    committed.current = current
+    snapshotCommitted = true
+  }, [current])
+  return current
+}

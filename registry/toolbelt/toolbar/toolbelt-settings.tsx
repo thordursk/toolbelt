@@ -112,18 +112,22 @@ function ToolbeltSettings({
           <div
             className={cn("flex min-h-0 flex-col", page !== null && "hidden")}
           >
-            <div className="flex items-center gap-1.5 px-3.5 py-2.5">
-              <PopoverTitle className="text-xs">Settings</PopoverTitle>
-              <ToolbeltInfo>
-                <p>Settings are kept in this browser.</p>
-                <p>
-                  <Kbd>{shortcutLabel}</Kbd> hides and shows the developer
-                  tools.
-                </p>
-              </ToolbeltInfo>
+            <div className={LIST_INSET}>
+              <div className={cn("flex items-center gap-1.5 py-2.5", ROW)}>
+                <PopoverTitle className="text-xs">Settings</PopoverTitle>
+                <ToolbeltInfo>
+                  <p>Settings are kept in this browser.</p>
+                  <p>
+                    <Kbd>{shortcutLabel}</Kbd> hides and shows the developer
+                    tools.
+                  </p>
+                </ToolbeltInfo>
+              </div>
             </div>
             <Separator />
-            <ScrollArea viewportClassName="flex flex-col p-1.5">
+            <ScrollArea
+              viewportClassName={cn("flex flex-col py-1.5", LIST_INSET)}
+            >
               {children ?? (
                 <>
                   <ToolbeltSettingsPosition />
@@ -150,9 +154,13 @@ function ToolbeltSettings({
   )
 }
 
+const LIST_INSET = "px-1.5"
+
 const ROW = "rounded-md px-2"
 
 const CLICKABLE_ROW = "cursor-pointer hover:bg-muted"
+
+const ROW_BUTTON = `${ROW} h-8 text-xs dark:hover:bg-muted`
 
 const missedControls = (e: React.MouseEvent) =>
   !(e.target as Element).closest(
@@ -244,7 +252,7 @@ function ToolbeltSettingsPage({
         size="sm"
         onClick={() => openPage(id)}
         data-slot="toolbelt-settings-page-link"
-        className="h-8 justify-between rounded-md px-2 text-xs font-normal dark:hover:bg-muted"
+        className={cn(ROW_BUTTON, "justify-between font-normal")}
       >
         {label}
         <span className="flex items-center gap-1 text-muted-foreground">
@@ -269,7 +277,10 @@ function ToolbeltSettingsPage({
                 size="sm"
                 aria-label={`${label}, back to settings`}
                 onClick={() => openPage(null)}
-                className="h-8 flex-1 justify-start gap-1.5 px-2 text-xs font-medium dark:hover:bg-muted"
+                className={cn(
+                  ROW_BUTTON,
+                  "flex-1 justify-start gap-1.5 font-medium"
+                )}
               >
                 <IconPlaceholder
                   lucide="ChevronLeftIcon"

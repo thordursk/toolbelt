@@ -6,31 +6,14 @@ import {
   ChevronDownIcon,
   CopyIcon,
   SparklesIcon,
+  XIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import { CopyButton } from "./copy-button"
-
-function useCopy(text: string) {
-  const [copied, setCopied] = React.useState(false)
-
-  React.useEffect(() => {
-    if (!copied) return
-    const timeout = setTimeout(() => setCopied(false), 1800)
-    return () => clearTimeout(timeout)
-  }, [copied])
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-    } catch {}
-  }
-
-  return { copied, copy }
-}
+import { useCopy } from "./use-copy"
 
 const SWAP =
   "col-start-1 row-start-1 transition-[opacity,translate,scale,filter] duration-200 ease-out motion-reduce:transition-none"
@@ -49,43 +32,55 @@ export function CopyPromptButton({
   React.ComponentProps<typeof Button>,
   "onClick" | "children"
 >) {
-  const { copied, copy } = useCopy(text)
+  const { state, copy } = useCopy(text)
+  const faces = [
+    { state: "idle", icon: CopyIcon, text: label, place: "" },
+    { state: "copied", icon: CheckIcon, text: "Copied", place: "" },
+    {
+      state: "failed",
+      icon: XIcon,
+      text: "Couldn't copy",
+      place: "absolute inset-0 justify-center whitespace-nowrap",
+    },
+  ] as const
   return (
     <Button onClick={copy} className={className} {...props}>
-      <span className="grid justify-items-center gap-[inherit]">
-        <span
-          aria-hidden={copied}
-          className={cn(
-            SWAP,
-            "inline-flex items-center gap-[inherit]",
-            copied ? cn(HIDDEN, "-translate-y-1.5") : SHOWN
-          )}
-        >
-          <CopyIcon
-            data-icon="inline-start"
-            aria-hidden="true"
-            className={cn(ICON_SWAP, copied && "scale-50")}
-          />
-          {label}
-        </span>
-        <span
-          aria-hidden={!copied}
-          className={cn(
-            SWAP,
-            "inline-flex items-center gap-[inherit]",
-            copied ? SHOWN : cn(HIDDEN, "translate-y-1.5")
-          )}
-        >
-          <CheckIcon
-            data-icon="inline-start"
-            aria-hidden="true"
-            className={cn(ICON_SWAP, !copied && "scale-50")}
-          />
-          Copied
-        </span>
+      <span className="relative grid justify-items-center gap-[inherit]">
+        {faces.map((face) => {
+          const shown = face.state === state
+          const Icon = face.icon
+          return (
+            <span
+              key={face.state}
+              aria-hidden={!shown}
+              className={cn(
+                SWAP,
+                "inline-flex items-center gap-[inherit]",
+                face.place,
+                shown
+                  ? SHOWN
+                  : cn(
+                      HIDDEN,
+                      face.state === "idle"
+                        ? "-translate-y-1.5"
+                        : "translate-y-1.5"
+                    )
+              )}
+            >
+              <Icon
+                data-icon="inline-start"
+                aria-hidden="true"
+                className={cn(ICON_SWAP, !shown && "scale-50")}
+              />
+              {face.text}
+            </span>
+          )
+        })}
       </span>
-      <span aria-live="polite" className="sr-only">
-        {copied ? "Copied" : ""}
+      <span role="status" className="sr-only">
+        {state === "idle"
+          ? ""
+          : faces.find((face) => face.state === state)?.text}
       </span>
     </Button>
   )

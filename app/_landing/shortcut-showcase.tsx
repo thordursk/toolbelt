@@ -11,19 +11,15 @@ import {
 
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { cn } from "@/lib/utils"
+import {
+  HIDDEN_NOTICE_MS,
+  isMacPlatform,
+  isToggleShortcut,
+} from "@/registry/toolbelt/toolbar/toolbelt"
 
 import { BUTTON_SHAPE, DOCK_SHAPE } from "./bar-parts"
 
-const HIDDEN_NOTICE_MS = 6000
-
 const PRESS_MS = 160
-
-const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
-const isToggleShortcut = (e: KeyboardEvent) =>
-  (isMacPlatform() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) &&
-  !e.shiftKey &&
-  !e.altKey &&
-  e.code === "Period"
 
 const noSubscription = () => () => {}
 

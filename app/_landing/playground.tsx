@@ -19,6 +19,8 @@ import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 import { FrameRateChart } from "@/registry/toolbelt/tools/performance"
 
+import { BUTTON_SHAPE, DOCK_SHAPE } from "./bar-parts"
+
 type ToolId = "viewport" | "screenshot" | "tokens" | "flags" | "settings"
 
 const TOOLS = [
@@ -56,11 +58,6 @@ const READOUTS = [
 ] as const
 
 type ReadoutId = (typeof READOUTS)[number]["id"]
-
-const DOCK_SHAPE =
-  "rounded-[22px] supports-[corner-shape:squircle]:rounded-[28px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
-const BUTTON_SHAPE =
-  "rounded-[14px] supports-[corner-shape:squircle]:rounded-[20px] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
 const DOCK_BUTTON = cn(
   "relative flex h-10 shrink-0 items-center justify-center hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground",
