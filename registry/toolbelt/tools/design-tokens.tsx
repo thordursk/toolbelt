@@ -10,7 +10,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/registry/toolbelt/primitives/collapsible"
-import { Field, FieldLabel } from "@/registry/toolbelt/primitives/field"
 import {
   Select,
   SelectContent,
@@ -476,8 +475,10 @@ function Colors() {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Field orientation="horizontal" className="gap-3">
-        <FieldLabel className="flex-1 text-xs font-normal">Copy as</FieldLabel>
+      <div className="flex w-full items-center gap-3">
+        <label className="flex w-fit flex-1 items-center gap-2 text-xs leading-snug font-normal select-none">
+          Copy as
+        </label>
         <Select
           items={COPY_FORMATS}
           value={format}
@@ -505,7 +506,7 @@ function Colors() {
             </SelectGroup>
           </SelectContent>
         </Select>
-      </Field>
+      </div>
       {groups.map(([group, tokens]) => (
         <Collapsible
           key={group}

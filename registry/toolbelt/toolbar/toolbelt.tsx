@@ -25,6 +25,7 @@ import {
   PopoverTrigger,
 } from "@/registry/toolbelt/primitives/popover"
 import { Kbd } from "@/registry/toolbelt/primitives/kbd"
+import { ScrollArea } from "@/registry/toolbelt/primitives/scroll-area"
 import { Separator } from "@/registry/toolbelt/primitives/separator"
 import { Toggle } from "@/registry/toolbelt/primitives/toggle"
 import {
@@ -2093,13 +2094,14 @@ function ToolbeltPopover({
         </>
       )}
       {/* A column, so content that scrolls parts of itself, such as a tool
-          with tabs, can take the height left and no more */}
-      <div
+          with tabs, can take the height left and no more; the rest scrolls */}
+      <ScrollArea
         data-slot="toolbelt-popover-content"
-        className="flex min-h-0 flex-1 flex-col overflow-auto"
+        className="flex-1"
+        viewportClassName="flex flex-col"
       >
         {children}
-      </div>
+      </ScrollArea>
     </ToolbeltPopoverContent>
   )
 }
@@ -2275,13 +2277,14 @@ function ToolbeltWindow({
         </Button>
       </div>
       {/* A column, so content that scrolls parts of itself, such as a tool
-          with tabs, can take the height left and no more */}
-      <div
+          with tabs, can take the height left and no more; the rest scrolls */}
+      <ScrollArea
         data-slot="toolbelt-window-content"
-        className="flex min-h-0 flex-1 flex-col overflow-auto"
+        className="flex-1"
+        viewportClassName="flex flex-col"
       >
         {children}
-      </div>
+      </ScrollArea>
       {/* The size while it's resized, beside the handle */}
       {resizing && (
         <span

@@ -5,17 +5,13 @@ import { createPortal } from "react-dom"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { Button } from "@/registry/toolbelt/primitives/button"
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "@/registry/toolbelt/primitives/field"
 import { Kbd } from "@/registry/toolbelt/primitives/kbd"
 import {
   Popover,
   PopoverTitle,
   PopoverTrigger,
 } from "@/registry/toolbelt/primitives/popover"
+import { ScrollArea } from "@/registry/toolbelt/primitives/scroll-area"
 import { Separator } from "@/registry/toolbelt/primitives/separator"
 import { Switch } from "@/registry/toolbelt/primitives/switch"
 import {
@@ -136,7 +132,7 @@ function ToolbeltSettings({
               </ToolbeltInfo>
             </div>
             <Separator />
-            <FieldGroup className="min-h-0 gap-0 overflow-y-auto p-1.5">
+            <ScrollArea viewportClassName="flex flex-col p-1.5">
               {children ?? (
                 <>
                   <ToolbeltSettingsPosition />
@@ -151,7 +147,7 @@ function ToolbeltSettings({
                   </div>
                 </>
               )}
-            </FieldGroup>
+            </ScrollArea>
           </div>
           <div
             ref={setSlot}
@@ -199,28 +195,34 @@ function ToolbeltSettingsRow({
   children: React.ReactNode
 }) {
   return (
-    <Field
-      orientation="horizontal"
+    <div
       data-slot="toolbelt-settings-row"
       // Only a row a click works is highlighted; one with controls of its
       // own, such as a dropdown, leaves the pointer to them
-      className={cn("min-h-8 gap-3", ROW, htmlFor && CLICKABLE_ROW)}
+      className={cn(
+        "flex min-h-8 w-full items-center gap-3",
+        ROW,
+        htmlFor && CLICKABLE_ROW
+      )}
       onClick={(e) => {
         if (htmlFor && missedControls(e))
           document.getElementById(htmlFor)?.click()
       }}
     >
       <div className="flex flex-1 items-center gap-1.5">
-        <FieldLabel
+        <label
           htmlFor={htmlFor}
-          className={cn("text-xs font-normal", htmlFor && "cursor-pointer")}
+          className={cn(
+            "flex w-fit items-center gap-2 text-xs leading-snug font-normal select-none",
+            htmlFor && "cursor-pointer"
+          )}
         >
           {label}
-        </FieldLabel>
+        </label>
         {info && <ToolbeltInfo>{info}</ToolbeltInfo>}
       </div>
       {children}
-    </Field>
+    </div>
   )
 }
 
@@ -309,9 +311,9 @@ function ToolbeltSettingsPage({
             </div>
             <Separator />
             {/* The header stays; the content scrolls when it's too long */}
-            <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto p-1.5">
+            <ScrollArea viewportClassName="flex flex-col gap-1.5 p-1.5">
               {children}
-            </div>
+            </ScrollArea>
           </>,
           slot
         )}

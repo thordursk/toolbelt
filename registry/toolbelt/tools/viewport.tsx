@@ -5,7 +5,6 @@ import { createPortal } from "react-dom"
 import { IconPlaceholder } from "@/components/icon-placeholder"
 
 import { cn } from "@/lib/utils"
-import { Badge } from "@/registry/toolbelt/primitives/badge"
 import { Button } from "@/registry/toolbelt/primitives/button"
 import {
   InputGroup,
@@ -364,9 +363,10 @@ function ViewportPanel({
         />
       </div>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant="secondary" className="font-mono">
+        {/* The breakpoint, as a badge */}
+        <span className="inline-flex h-5 shrink-0 items-center rounded-4xl bg-secondary px-2 font-mono text-xs font-medium whitespace-nowrap text-secondary-foreground">
           {breakpointAt(size.width, breakpoints)}
-        </Badge>
+        </span>
         {scale < 1 ? `Shown at ${Math.round(scale * 100)} %` : "Actual size"}
       </div>
     </div>

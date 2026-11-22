@@ -26,11 +26,6 @@
           "target": "@components/toolbelt/hooks/use-window-size.ts"
         },
         {
-          "path": "registry/toolbelt/primitives/badge.tsx",
-          "type": "registry:component",
-          "target": "@components/toolbelt/ui/badge.tsx"
-        },
-        {
           "path": "registry/toolbelt/primitives/button.tsx",
           "type": "registry:component",
           "target": "@components/toolbelt/ui/button.tsx"
@@ -44,11 +39,6 @@
           "path": "registry/toolbelt/primitives/dropdown-menu.tsx",
           "type": "registry:component",
           "target": "@components/toolbelt/ui/dropdown-menu.tsx"
-        },
-        {
-          "path": "registry/toolbelt/primitives/field.tsx",
-          "type": "registry:component",
-          "target": "@components/toolbelt/ui/field.tsx"
         },
         {
           "path": "registry/toolbelt/primitives/hover-card.tsx",
@@ -69,11 +59,6 @@
           "path": "registry/toolbelt/primitives/kbd.tsx",
           "type": "registry:component",
           "target": "@components/toolbelt/ui/kbd.tsx"
-        },
-        {
-          "path": "registry/toolbelt/primitives/label.tsx",
-          "type": "registry:component",
-          "target": "@components/toolbelt/ui/label.tsx"
         },
         {
           "path": "registry/toolbelt/primitives/popover.tsx",
@@ -104,11 +89,6 @@
           "path": "registry/toolbelt/primitives/tabs.tsx",
           "type": "registry:component",
           "target": "@components/toolbelt/ui/tabs.tsx"
-        },
-        {
-          "path": "registry/toolbelt/primitives/textarea.tsx",
-          "type": "registry:component",
-          "target": "@components/toolbelt/ui/textarea.tsx"
         },
         {
           "path": "registry/toolbelt/primitives/toggle.tsx",

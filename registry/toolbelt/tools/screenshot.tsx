@@ -5,7 +5,6 @@ import { IconPlaceholder } from "@/components/icon-placeholder"
 import { domToCanvas } from "modern-screenshot"
 
 import { Button } from "@/registry/toolbelt/primitives/button"
-import { Field, FieldLabel } from "@/registry/toolbelt/primitives/field"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -282,9 +281,11 @@ function ScreenshotPanel() {
 
   return (
     <div className="flex flex-col gap-3 p-3">
-      <Field orientation="horizontal" className="min-h-7 gap-3">
+      <div className="flex min-h-7 w-full items-center gap-3">
         <div className="flex flex-1 items-center gap-1.5">
-          <FieldLabel className="text-xs font-normal">Area</FieldLabel>
+          <label className="flex w-fit items-center gap-2 text-xs leading-snug font-normal select-none">
+            Area
+          </label>
           <ToolbeltInfo>
             <p>
               Screen is what&apos;s scrolled into view; full page is all of it.
@@ -319,7 +320,7 @@ function ScreenshotPanel() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </Field>
+      </div>
       <div className="flex gap-2">
         <Button
           size="sm"
