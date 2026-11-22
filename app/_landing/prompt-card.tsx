@@ -41,10 +41,15 @@ const SWAP =
 const SHOWN = "opacity-100 blur-none"
 const HIDDEN = "opacity-0 blur-[2px]"
 
+/** A state's icon, which pops in and out as the states swap */
+const ICON_SWAP =
+  "shrink-0 transition-[scale] duration-200 ease-out motion-reduce:transition-none"
+
 /**
- * A button that copies a prompt, with its label. Both states are laid out on
- * top of each other, so the button keeps the width of the longer one, and
- * they cross-fade when it copies: the icon swaps with a pop, the label slides
+ * A button that copies a prompt, with its label. Its two states, each an
+ * icon and a label centred together, are laid out on top of each other, so
+ * the button keeps the width of the longer one, and they cross-fade when it
+ * copies: the icon pops, the whole state slides. The gap is the button's
  */
 export function CopyPromptButton({
   text,
@@ -58,31 +63,35 @@ export function CopyPromptButton({
   const { copied, copy } = useCopy(text)
   return (
     <Button onClick={copy} className={className} {...props}>
-      <span
-        data-icon="inline-start"
-        className="grid shrink-0 place-items-center"
-      >
-        <CopyIcon
-          aria-hidden="true"
-          className={cn(SWAP, copied ? cn(HIDDEN, "scale-50") : SHOWN)}
-        />
-        <CheckIcon
-          aria-hidden="true"
-          className={cn(SWAP, copied ? SHOWN : cn(HIDDEN, "scale-50"))}
-        />
-      </span>
-      {/* Each label centred in the space of the longer one */}
-      <span className="grid justify-items-center">
+      <span className="grid justify-items-center gap-[inherit]">
         <span
           aria-hidden={copied}
-          className={cn(SWAP, copied ? cn(HIDDEN, "-translate-y-1.5") : SHOWN)}
+          className={cn(
+            SWAP,
+            "inline-flex items-center gap-[inherit]",
+            copied ? cn(HIDDEN, "-translate-y-1.5") : SHOWN
+          )}
         >
+          <CopyIcon
+            data-icon="inline-start"
+            aria-hidden="true"
+            className={cn(ICON_SWAP, copied && "scale-50")}
+          />
           {label}
         </span>
         <span
           aria-hidden={!copied}
-          className={cn(SWAP, copied ? SHOWN : cn(HIDDEN, "translate-y-1.5"))}
+          className={cn(
+            SWAP,
+            "inline-flex items-center gap-[inherit]",
+            copied ? SHOWN : cn(HIDDEN, "translate-y-1.5")
+          )}
         >
+          <CheckIcon
+            data-icon="inline-start"
+            aria-hidden="true"
+            className={cn(ICON_SWAP, !copied && "scale-50")}
+          />
           Copied
         </span>
       </span>
