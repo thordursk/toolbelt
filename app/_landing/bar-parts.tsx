@@ -123,11 +123,6 @@ export function BarParts() {
             <span className="size-2 rounded-full bg-emerald-500" />
             <span className="text-foreground">60</span> fps
           </span>
-          <span className="mx-1.5 hidden h-5 w-px bg-border sm:inline-block" />
-          <span className="hidden items-center gap-2 sm:flex">
-            <span className="size-2 rounded-full bg-muted-foreground/40" />
-            <span className="text-foreground">1440 × 900</span>
-          </span>
           <Note side="bottom">{readouts.note}</Note>
         </div>
         <Divider />
