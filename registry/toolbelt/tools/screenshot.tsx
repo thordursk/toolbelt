@@ -66,6 +66,108 @@ function fileName(location: Location, width: number, height: number) {
   return `${location.hostname}${path}_${width}x${height}_${time}.png`
 }
 
+type Point = { x: number; y: number }
+
+type PinnedPosition = "fixed" | "sticky"
+
+const SHIFT_ATTRIBUTE = "data-toolbelt-shift"
+
+const UNSTICK_ATTRIBUTE = "data-toolbelt-unstick"
+
+const UNSTICK_CSS = `[${UNSTICK_ATTRIBUTE}] { position: relative !important; inset: auto !important; transition: none !important; }`
+
+const OVERFLOWS_THAT_SHOW = ["visible", "clip"]
+
+function pinnedShift(
+  position: PinnedPosition,
+  live: Point,
+  still: Point,
+  scroll: Point
+): Point {
+  if (position === "fixed") return { x: scroll.x, y: scroll.y }
+  return { x: live.x - still.x, y: live.y - still.y }
+}
+
+function applyPinnedShift(
+  style: CSSStyleDeclaration,
+  position: PinnedPosition,
+  shift: Point
+) {
+  if (position === "fixed") {
+    style.top = `${(parseFloat(style.top) || 0) + shift.y}px`
+    style.left = `${(parseFloat(style.left) || 0) + shift.x}px`
+  } else {
+    style.position = "relative"
+    style.top = `${shift.y}px`
+    style.left = `${shift.x}px`
+  }
+  style.bottom = "auto"
+  style.right = "auto"
+}
+
+const pointOf = (rect: DOMRect): Point => ({ x: rect.left, y: rect.top })
+
+function unstuckPoint(element: HTMLElement) {
+  element.setAttribute(UNSTICK_ATTRIBUTE, "")
+  const point = pointOf(element.getBoundingClientRect())
+  element.removeAttribute(UNSTICK_ATTRIBUTE)
+  return point
+}
+
+function scrollsWithPage(element: Element, view: Window) {
+  const root = element.ownerDocument
+  for (
+    let parent = element.parentElement;
+    parent && parent !== root.body && parent !== root.documentElement;
+    parent = parent.parentElement
+  ) {
+    const style = view.getComputedStyle(parent)
+    if (
+      !OVERFLOWS_THAT_SHOW.includes(style.overflowX) ||
+      !OVERFLOWS_THAT_SHOW.includes(style.overflowY)
+    )
+      return false
+  }
+  return true
+}
+
+function markPinned(doc: Document, scroll: Point) {
+  const view = doc.defaultView ?? window
+  const marked: Element[] = []
+  const unstick = doc.createElement("style")
+  unstick.textContent = UNSTICK_CSS
+  doc.head.append(unstick)
+  for (const element of doc.body.querySelectorAll("*")) {
+    if (!(element instanceof view.HTMLElement) || isToolbeltUi(element))
+      continue
+    const position = view.getComputedStyle(element).position
+    if (position !== "fixed" && position !== "sticky") continue
+    if (position === "fixed" && element.offsetParent !== null) continue
+    if (position === "sticky" && !scrollsWithPage(element, view)) continue
+    const live = pointOf(element.getBoundingClientRect())
+    const still = position === "sticky" ? unstuckPoint(element) : live
+    const shift = pinnedShift(position, live, still, scroll)
+    if (shift.x === 0 && shift.y === 0) continue
+    element.setAttribute(SHIFT_ATTRIBUTE, `${shift.x} ${shift.y}`)
+    marked.push(element)
+  }
+  unstick.remove()
+  return () =>
+    marked.forEach((element) => element.removeAttribute(SHIFT_ATTRIBUTE))
+}
+
+function shiftPinnedClone(cloned: Node) {
+  if (cloned.nodeType !== Node.ELEMENT_NODE) return
+  const element = cloned as HTMLElement
+  const mark = element.getAttribute(SHIFT_ATTRIBUTE)
+  if (mark === null) return
+  element.removeAttribute(SHIFT_ATTRIBUTE)
+  const style = element.style
+  const [x, y] = mark.split(" ").map(Number)
+  const position = style.position === "fixed" ? "fixed" : "sticky"
+  applyPinnedShift(style, position, { x, y })
+}
+
 function reservedInsets(settings: ToolbeltSettings) {
   const insets = { top: 0, right: 0, bottom: 0, left: 0 }
   if (settings.reserveSpace) insets[settings.position] = TOOLBELT_RESERVED_SIZE
@@ -86,13 +188,18 @@ async function capture(
   }
   const scale = window.devicePixelRatio
 
+  const unmark =
+    area === "screen"
+      ? markPinned(doc, { x: view.scrollX, y: view.scrollY })
+      : () => {}
   const canvas = await domToCanvas(root, {
     width: page.width,
     height: page.height,
     scale,
     backgroundColor: backgroundOf(doc),
     filter: (node) => !isToolbeltUi(node),
-  })
+    onCloneEachNode: area === "screen" ? shiftPinnedClone : null,
+  }).finally(unmark)
 
   const insets = frame
     ? { top: 0, right: 0, bottom: 0, left: 0 }
@@ -395,17 +502,25 @@ function ScreenshotPanel({
   )
 }
 
+function watchFrame(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.body, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}
+
+const isFramed = () => findFrame() !== null
+
+function useFramed() {
+  return React.useSyncExternalStore(watchFrame, isFramed, () => false)
+}
+
 function ScreenshotInfo() {
-  const [framed] = React.useState(() => findFrame() !== null)
+  const framed = useFramed()
   return (
     <>
       <p>
         Screen is what&apos;s scrolled into view; full page is all of it;
         element is one you pick on the page.
-      </p>
-      <p>
-        The page is redrawn rather than read off the screen, so fixed and sticky
-        elements show where they sit at the top of the page.
       </p>
       {framed && (
         <p>The app is framed, so the frame&apos;s page is captured.</p>
@@ -475,4 +590,12 @@ function ScreenshotTool({
   )
 }
 
-export { ScreenshotTool, ScreenshotPanel, type ScreenshotArea }
+export {
+  ScreenshotTool,
+  ScreenshotPanel,
+  ScreenshotInfo,
+  pinnedShift,
+  applyPinnedShift,
+  markPinned,
+  type ScreenshotArea,
+}
