@@ -1,5 +1,5 @@
 import * as React from "react"
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import {
@@ -37,12 +37,14 @@ const observersOf = (element: Element) =>
 beforeEach(() => {
   StubResizeObserver.all = []
   vi.stubGlobal("ResizeObserver", StubResizeObserver)
+  Element.prototype.getAnimations ??= () => []
   localStorage.clear()
 })
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 function RegisteredTools() {
@@ -151,4 +153,55 @@ test("a readout never gets shorter, and is watched again when its element or axi
   resizeTo(span, 32, 70)
   expect(span.style.minHeight).toBe("70px")
   expect(span.style.minWidth).toBe("")
+})
+
+function PopoverWithReadout() {
+  return (
+    <Toolbelt storageKey="test">
+      <ToolbeltTool id="panel" label="Panel" icon={<span />} display="popover">
+        panel content
+      </ToolbeltTool>
+      <ToolbeltReadout tool="panel" label="Panel readout">
+        42
+      </ToolbeltReadout>
+    </Toolbelt>
+  )
+}
+
+test("pressing a readout closes its open popover, and the click that follows doesn't reopen it however late", async () => {
+  const realNow = performance.now.bind(performance)
+  let elapsed = 0
+  vi.spyOn(performance, "now").mockImplementation(() => realNow() + elapsed)
+
+  render(<PopoverWithReadout />)
+  const toolButton = screen.getByRole("button", { name: "Panel" })
+  const readoutButton = screen.getByRole("button", { name: "Panel readout" })
+
+  await act(async () => fireEvent.click(toolButton))
+  expect(toolButton.getAttribute("aria-pressed")).toBe("true")
+  expect(screen.getByText("panel content")).toBeDefined()
+
+  await act(async () => {
+    fireEvent.pointerDown(readoutButton, { pointerType: "touch", button: 0 })
+    fireEvent.touchStart(readoutButton, {
+      touches: [{ clientX: 0, clientY: 0 }],
+    })
+    fireEvent.pointerUp(readoutButton, { pointerType: "touch", button: 0 })
+    fireEvent.touchEnd(readoutButton, { touches: [] })
+    fireEvent.mouseDown(readoutButton)
+  })
+  expect(toolButton.getAttribute("aria-pressed")).toBe("false")
+
+  elapsed += 1000
+  await act(async () => {
+    fireEvent.mouseUp(readoutButton)
+    fireEvent.click(readoutButton)
+  })
+  expect(toolButton.getAttribute("aria-pressed")).toBe("false")
+
+  await act(async () => {
+    fireEvent.pointerDown(readoutButton, { pointerType: "mouse", button: 0 })
+    fireEvent.click(readoutButton, { detail: 1 })
+  })
+  expect(toolButton.getAttribute("aria-pressed")).toBe("true")
 })

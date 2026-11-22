@@ -172,8 +172,6 @@ const TOOL_SIZE: Record<ToolDisplay, { width: number; height: number }> = {
   popover: { width: 320, height: 480 },
 }
 
-const POPOVER_REOPEN_MS = 300
-
 type ToolbeltToolInfo = {
   id: string
   label: string
@@ -225,7 +223,7 @@ type ToolbeltContextValue = {
   isToolShown: (id: string) => boolean
   isOpen: (id: string) => boolean
   open: (id: string, trigger?: Element | null) => void
-  close: (id: string) => void
+  close: (id: string, pressedOutside?: boolean) => void
   toggle: (id: string, trigger?: Element | null) => void
   focus: (id: string) => void
   /** Closes every window and forgets where they were dragged to */
@@ -652,7 +650,7 @@ function ToolbeltRoot({
     null
   )
   const [openPopover, setOpenPopover] = React.useState<string | null>(null)
-  const popoverClosed = React.useRef({ id: "", at: 0 })
+  const closedByPressOutside = React.useRef<string | null>(null)
   const [registered, setRegistered] = React.useState<
     Omit<ToolbeltToolInfo, "shown">[]
   >([])
@@ -738,19 +736,31 @@ function ToolbeltRoot({
     setOpenTools((previous) => [...previous.filter((t) => t !== id), id])
   }
 
-  const close = (id: string) => {
+  const close = (id: string, pressedOutside = false) => {
     if (openPopover === id) {
-      popoverClosed.current = { id, at: performance.now() }
+      if (pressedOutside) closedByPressOutside.current = id
       setOpenPopover(null)
     }
     setOpenTools((previous) => previous.filter((t) => t !== id))
   }
 
+  React.useEffect(() => {
+    const pressEnded = () => {
+      closedByPressOutside.current = null
+    }
+    window.addEventListener("pointerdown", pressEnded, true)
+    window.addEventListener("keydown", pressEnded, true)
+    window.addEventListener("click", pressEnded)
+    return () => {
+      window.removeEventListener("pointerdown", pressEnded, true)
+      window.removeEventListener("keydown", pressEnded, true)
+      window.removeEventListener("click", pressEnded)
+    }
+  }, [])
+
   const open = (id: string, trigger?: Element | null) => {
     if (isPopover(id)) {
-      const closed = popoverClosed.current
-      if (closed.id === id && performance.now() - closed.at < POPOVER_REOPEN_MS)
-        return
+      if (closedByPressOutside.current === id) return
       setOpenPopover(id)
       return
     }
@@ -1791,7 +1801,9 @@ function ToolbeltTool({
     return (
       <Popover
         open={opened}
-        onOpenChange={(next) => (next ? open(id) : close(id))}
+        onOpenChange={(next, { reason }) =>
+          next ? open(id) : close(id, reason === "outside-press")
+        }
       >
         <ToolbeltTip content={label}>
           <PopoverTrigger render={button} />
