@@ -2,6 +2,7 @@ import { DatabaseIcon, FlagIcon, PlusIcon, UserRoundIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+import { BuiltInToolSheet } from "./built-in-tools"
 import { AgentationLogo, ReactQueryLogo, ReactScanLogo } from "./logos"
 import { BUILT_IN_TOOLS, Container, SectionHeading } from "./site"
 
@@ -91,7 +92,8 @@ export function BentoCard({
  */
 const TOOL_GROUPS: {
   label: string
-  tools: { name: string; icon: React.ReactNode }[]
+  /** `sheet` names a built-in tool, whose row opens a sheet about it */
+  tools: { name: string; icon: React.ReactNode; sheet?: string }[]
   /** A last row, for a list that's only a sample */
   more?: string
 }[] = [
@@ -100,6 +102,7 @@ const TOOL_GROUPS: {
     tools: BUILT_IN_TOOLS.map((tool) => ({
       name: tool.title,
       icon: tool.icon,
+      sheet: tool.name,
     })),
   },
   {
@@ -140,17 +143,30 @@ export function WhatItIs() {
             >
               <h3 className="text-sm text-muted-foreground">{group.label}</h3>
               <ul className="flex flex-col gap-3">
-                {group.tools.map((tool) => (
-                  <li
-                    key={tool.name}
-                    className="flex items-center gap-3 font-medium"
-                  >
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border text-muted-foreground [&>svg]:size-4">
-                      {tool.icon}
-                    </span>
-                    {tool.name}
-                  </li>
-                ))}
+                {group.tools.map((tool) => {
+                  const row = (
+                    <>
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border text-muted-foreground [&>svg]:size-4">
+                        {tool.icon}
+                      </span>
+                      {tool.name}
+                    </>
+                  )
+                  return (
+                    <li
+                      key={tool.name}
+                      className="flex items-center gap-3 font-medium"
+                    >
+                      {tool.sheet ? (
+                        <BuiltInToolSheet name={tool.sheet}>
+                          {row}
+                        </BuiltInToolSheet>
+                      ) : (
+                        row
+                      )}
+                    </li>
+                  )
+                })}
                 {group.more && (
                   <li className="flex items-center gap-3 text-muted-foreground">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-dashed [&>svg]:size-4">
