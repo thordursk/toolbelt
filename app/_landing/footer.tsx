@@ -15,7 +15,7 @@ export function Footer() {
         <div className="flex items-center gap-5">
           <Link
             href="/"
-            className="flex items-center gap-2 font-semibold tracking-tight text-foreground"
+            className="flex items-center gap-2 font-wordmark font-semibold tracking-tight text-foreground"
           >
             <Logo className="size-4" />
             toolbelt

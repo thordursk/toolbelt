@@ -24,7 +24,7 @@ export function SiteHeader() {
       <HeaderShell>
         <Link
           href="/"
-          className="flex items-center gap-2 font-semibold tracking-tight"
+          className="flex items-center gap-2 font-wordmark font-semibold tracking-tight"
         >
           <Logo className="size-5" />
           toolbelt

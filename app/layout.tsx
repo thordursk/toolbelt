@@ -1,11 +1,14 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Inter } from "next/font/google"
+import { Geist_Mono, Inter, Outfit } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+
+// For the toolbelt wordmark only, whose round bowls suit the mark's dots
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -31,7 +34,8 @@ export default function RootLayout({
         "antialiased",
         fontMono.variable,
         "font-sans",
-        inter.variable
+        inter.variable,
+        outfit.variable
       )}
     >
       <body>
