@@ -67,11 +67,14 @@ const GROUPS: Record<string, string> = {
 const OTHER = "Surface and text"
 
 /** Every custom property the theme rules declare, in source order */
-function themeTokenNames() {
+function themeTokenNames(doc: Document = document) {
   const names = new Set<string>()
+  // The document's own rule classes: a framed page's rules aren't
+  // instances of this window's
+  const view = (doc.defaultView ?? window) as typeof window
   const visit = (rules: CSSRuleList) => {
     for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) {
+      if (rule instanceof view.CSSStyleRule) {
         const selectors = rule.selectorText.split(",").map((s) => s.trim())
         if (!selectors.some((selector) => THEME_SELECTORS.has(selector))) {
           continue
@@ -82,7 +85,7 @@ function themeTokenNames() {
           }
         }
       } else if (
-        rule instanceof CSSLayerBlockRule &&
+        rule instanceof view.CSSLayerBlockRule &&
         rule.name === TAILWIND_LAYER
       ) {
         continue
@@ -91,7 +94,7 @@ function themeTokenNames() {
       }
     }
   }
-  for (const sheet of Array.from(document.styleSheets)) {
+  for (const sheet of Array.from(doc.styleSheets)) {
     try {
       visit(sheet.cssRules)
     } catch {
@@ -112,10 +115,15 @@ type ColorToken = {
 const foregroundOf = (name: string) =>
   name === "--background" ? "--foreground" : `${name}-foreground`
 
-function readColorTokens() {
-  const computed = getComputedStyle(document.documentElement)
+/**
+ * The colour tokens as `doc` resolves them: this page, or the Viewport
+ * tool's framed page, which can be in another mode
+ */
+function readColorTokens(doc: Document = document) {
+  const view = doc.defaultView ?? window
+  const computed = view.getComputedStyle(doc.documentElement)
   const values = new Map<string, string>()
-  for (const name of themeTokenNames()) {
+  for (const name of themeTokenNames(doc)) {
     const value = computed.getPropertyValue(name).trim()
     if (value && CSS.supports("color", value)) values.set(name, value)
   }
@@ -850,9 +858,9 @@ function pageRect(element: Element) {
 
 type InspectToken = ColorToken & { rgb: number[] | null }
 
-/** Every colour token, flat, with its sRGB to match colours against */
-const readInspectTokens = (): InspectToken[] =>
-  readColorTokens()
+/** Every colour token in `doc`, flat, with its sRGB to match colours against */
+const readInspectTokens = (doc: Document): InspectToken[] =>
+  readColorTokens(doc)
     .flatMap(([, tokens]) => tokens)
     .map((token) => ({ ...token, rgb: toRgb(token.value) }))
 
@@ -1071,8 +1079,12 @@ function ElementInspector({ onStop }: { onStop: () => void }) {
   const pinnedRef = React.useRef(false)
   const box = React.useRef<HTMLDivElement>(null)
   const card = React.useRef<HTMLDivElement>(null)
-  // Read once a mode: the panel keys the inspector on it
-  const [tokens] = React.useState(readInspectTokens)
+  // Read once a mode for each document an element is inspected in: the
+  // panel keys the inspector on the mode, and a framed page can be in
+  // another mode than this one
+  const [tokensByDocument] = React.useState(
+    () => new Map<Document, InspectToken[]>()
+  )
   const [scales] = React.useState(readScaleTokens)
   const stop = React.useEffectEvent(onStop)
 
@@ -1165,10 +1177,16 @@ function ElementInspector({ onStop }: { onStop: () => void }) {
     return () => cancelAnimationFrame(frame)
   }, [target])
 
-  const rows = React.useMemo(
-    () => target && inspectElement(target, tokens, scales),
-    [target, tokens, scales]
-  )
+  const rows = React.useMemo(() => {
+    if (!target) return null
+    const doc = target.ownerDocument
+    let tokens = tokensByDocument.get(doc)
+    if (!tokens) {
+      tokens = readInspectTokens(doc)
+      tokensByDocument.set(doc, tokens)
+    }
+    return inspectElement(target, tokens, scales)
+  }, [target, tokensByDocument, scales])
   const rect = target?.getBoundingClientRect()
 
   return createPortal(
