@@ -27,10 +27,14 @@ const TOOL_ICONS: Record<string, React.ReactNode> = {
 
 /** A line each for the page; the registry's descriptions are for installing */
 const TOOL_TAGLINES: Record<string, string> = {
-  performance: "FPS, React commits and Web Vitals, live",
-  viewport: "Any device size, with real media queries",
-  screenshot: "A PNG of the screen, the page or one element",
-  "design-tokens": "Every colour token, and the ones any element uses",
+  performance:
+    "Catch jank, slow renders and layout shifts while you build, not after you ship",
+  viewport:
+    "See your app at every screen size without resizing the window or leaving the page",
+  screenshot:
+    "Grab a clean shot of any page or component for a pull request, issue or review",
+  "design-tokens":
+    "Keep the UI on your design system by seeing which tokens it really uses",
 }
 
 /** The built-in tools, from the registry, in the order the bar shows them */

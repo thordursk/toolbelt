@@ -30,8 +30,8 @@ const IMAGES: Record<
 // Captured at 2x; shown at one scale, so every tool's text is the same size
 const SCALE = 0.7 / 2
 
-/** How much of a tall tool shows, in px: the top, fading out (`max-h-56`) */
-const SHOWN_HEIGHT = 224
+/** The most of a tool a card holds, in px: a taller one shows its top */
+const SHOWN_HEIGHT = 200
 
 export function BuiltInToolDetails() {
   return (
@@ -42,27 +42,31 @@ export function BuiltInToolDetails() {
           return (
             <article key={tool.name} className="flex flex-col gap-3">
               {images && (
-                // The tool as it is, or the top of a tall one, fading out
-                <div
-                  className={cn(
-                    "flex max-h-56 overflow-hidden",
-                    images.light.height * SCALE > SHOWN_HEIGHT &&
-                      "[mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
-                  )}
-                >
-                  {(["light", "dark"] as const).map((mode) => (
-                    <Image
-                      key={mode}
-                      src={images[mode]}
-                      alt={`The ${tool.title} tool`}
-                      style={{ width: images[mode].width * SCALE }}
-                      className={
-                        mode === "light"
-                          ? "h-auto max-w-full self-start dark:hidden"
-                          : "hidden h-auto max-w-full self-start dark:block"
-                      }
-                    />
-                  ))}
+                // A card of the tool as it is, or the top of a tall one,
+                // fading out inside the card
+                <div className="flex h-60 justify-center overflow-hidden rounded-xl border px-4">
+                  <div
+                    className={cn(
+                      "flex",
+                      images.light.height * SCALE > SHOWN_HEIGHT
+                        ? "max-h-full self-start overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)] pt-5"
+                        : "self-center"
+                    )}
+                  >
+                    {(["light", "dark"] as const).map((mode) => (
+                      <Image
+                        key={mode}
+                        src={images[mode]}
+                        alt={`The ${tool.title} tool`}
+                        style={{ width: images[mode].width * SCALE }}
+                        className={
+                          mode === "light"
+                            ? "h-auto max-w-full dark:hidden"
+                            : "hidden h-auto max-w-full dark:block"
+                        }
+                      />
+                    ))}
+                  </div>
                 </div>
               )}
               <div className="flex flex-col gap-0.5">
