@@ -119,8 +119,10 @@ export function BuiltInToolDocs() {
                 <CopyPromptButton
                   text={toolPrompt(tool.name, tool.title, doc)}
                   label="Copy setup prompt"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
+                  // Quiet beside the heading, its text lined up with the rows' end
+                  className="-mr-2.5 text-muted-foreground"
                   aria-label={`Copy setup prompt for ${tool.title}`}
                 />
               </div>
@@ -153,12 +155,6 @@ export function BuiltInToolDocs() {
           </section>
         )
       })}
-
-      <p className="text-sm text-pretty text-muted-foreground">
-        Every tool takes <Code>id</Code>, <Code>label</Code>, <Code>icon</Code>{" "}
-        and <Code>display</Code>: <Code>&quot;window&quot;</Code> or{" "}
-        <Code>&quot;popover&quot;</Code>.
-      </p>
     </div>
   )
 }
