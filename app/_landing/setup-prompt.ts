@@ -1,6 +1,4 @@
-import registry from "@/registry.json"
-
-const REGISTRY_URL = `${registry.homepage}/r/{name}.json`
+import { REGISTRY_URL } from "./site"
 
 export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from a shadcn registry that gathers every devtool into one bar.
 

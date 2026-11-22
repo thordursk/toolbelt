@@ -1,0 +1,19 @@
+import { expect, test } from "vitest"
+
+import registry from "@/registry.json"
+
+import { SETUP_PROMPT } from "./setup-prompt"
+import { REGISTRY_URL } from "./site"
+import { TOOL_DOCS, toolPrompt } from "./tool-docs"
+
+test("the registry URL is the homepage's /r/{name}.json", () => {
+  expect(REGISTRY_URL).toBe(`${registry.homepage}/r/{name}.json`)
+})
+
+test("the setup prompt and the tool prompts point at the same registry", () => {
+  const entry = `"@toolbelt": "${REGISTRY_URL}"`
+  expect(SETUP_PROMPT).toContain(entry)
+  expect(toolPrompt("viewport", "Viewport", TOOL_DOCS.viewport)).toContain(
+    entry
+  )
+})
