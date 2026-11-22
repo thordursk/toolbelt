@@ -27,11 +27,65 @@ const IMAGES: Record<
   "design-tokens": { light: designTokensLight, dark: designTokensDark },
 }
 
-// Captured at 2x; shown at one scale, so every tool's text is the same size
-const SCALE = 0.7 / 2
+// Captured at 2x, and shown at the tool's own size: never scaled
+const DENSITY = 2
 
-/** The most of a tool a card holds, in px: a taller one shows its top */
-const SHOWN_HEIGHT = 200
+/**
+ * About the room a card has inside its padding, in px (`h-60`, a grid
+ * column): a tool larger than that is cropped, fading out where it's cut
+ */
+const ROOM = { width: 280, height: 200 }
+
+const FADE_DOWN = "linear-gradient(to bottom, black 75%, transparent)"
+const FADE_RIGHT = "linear-gradient(to right, black 80%, transparent)"
+
+/**
+ * A tool in a card, at its own size: centred where it fits, from its top
+ * left where it doesn't, cropped by the card and fading out where it's cut
+ */
+function ToolFigure({
+  images,
+  alt,
+}: {
+  images: { light: StaticImageData; dark: StaticImageData }
+  alt: string
+}) {
+  const width = images.light.width / DENSITY
+  const height = images.light.height / DENSITY
+  const fades = [
+    height > ROOM.height && FADE_DOWN,
+    width > ROOM.width && FADE_RIGHT,
+  ].filter(Boolean)
+  const mask = fades.length
+    ? {
+        maskImage: fades.join(", "),
+        maskComposite: "intersect",
+        WebkitMaskComposite: "source-in",
+      }
+    : undefined
+  return (
+    <div className="h-60 overflow-hidden rounded-xl border">
+      <div
+        className="flex size-full items-center-safe justify-center-safe p-5"
+        style={mask}
+      >
+        {(["light", "dark"] as const).map((mode) => (
+          <Image
+            key={mode}
+            src={images[mode]}
+            alt={alt}
+            width={width}
+            height={height}
+            className={cn(
+              "max-w-none shrink-0",
+              mode === "light" ? "dark:hidden" : "hidden dark:block"
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function BuiltInToolDetails() {
   return (
@@ -42,32 +96,7 @@ export function BuiltInToolDetails() {
           return (
             <article key={tool.name} className="flex flex-col gap-3">
               {images && (
-                // A card of the tool as it is, or the top of a tall one,
-                // fading out inside the card
-                <div className="flex h-60 justify-center overflow-hidden rounded-xl border px-4">
-                  <div
-                    className={cn(
-                      "flex",
-                      images.light.height * SCALE > SHOWN_HEIGHT
-                        ? "max-h-full self-start overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)] pt-5"
-                        : "self-center"
-                    )}
-                  >
-                    {(["light", "dark"] as const).map((mode) => (
-                      <Image
-                        key={mode}
-                        src={images[mode]}
-                        alt={`The ${tool.title} tool`}
-                        style={{ width: images[mode].width * SCALE }}
-                        className={
-                          mode === "light"
-                            ? "h-auto max-w-full dark:hidden"
-                            : "hidden h-auto max-w-full dark:block"
-                        }
-                      />
-                    ))}
-                  </div>
-                </div>
+                <ToolFigure images={images} alt={`The ${tool.title} tool`} />
               )}
               <div className="flex flex-col gap-0.5">
                 <h3 className="flex items-center gap-2 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">
