@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { BuiltInTools } from "./_landing/built-in-tools"
 import { Devtools } from "./_landing/devtools"
 import { Footer } from "./_landing/footer"
 import { Hero, SiteHeader } from "./_landing/hero"
@@ -20,6 +21,7 @@ export default function Page() {
         <Hero />
         <WhatItIs />
         <Devtools />
+        <BuiltInTools />
         <QuickInstall />
       </main>
       <Footer />

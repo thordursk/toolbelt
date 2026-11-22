@@ -1,117 +1,172 @@
-import Image, { type StaticImageData } from "next/image"
-
-import { cn } from "@/lib/utils"
-
-import { BUILT_IN_TOOLS, QuietLink } from "../_landing/site"
-import designTokensDark from "./images/design-tokens-dark.png"
-import designTokensLight from "./images/design-tokens-light.png"
-import performanceDark from "./images/performance-dark.png"
-import performanceLight from "./images/performance-light.png"
-import screenshotDark from "./images/screenshot-dark.png"
-import screenshotLight from "./images/screenshot-light.png"
-import viewportDark from "./images/viewport-dark.png"
-import viewportLight from "./images/viewport-light.png"
+import { CopyPromptButton } from "../_landing/prompt-card"
+import { BUILT_IN_TOOLS, ItemList, REGISTRY_URL } from "../_landing/site"
 
 /**
- * The built-in tools for the docs: each one's window or popover, captured
- * from the demo in light and dark, with its name and line from the registry
+ * The built-in tools for the docs: what each is for, what's in it, the
+ * props it takes beyond every tool's, and a prompt that adds it to a
+ * project whose toolbelt doesn't have it yet
  */
 
-const IMAGES: Record<
-  string,
-  { light: StaticImageData; dark: StaticImageData }
-> = {
-  performance: { light: performanceLight, dark: performanceDark },
-  viewport: { light: viewportLight, dark: viewportDark },
-  screenshot: { light: screenshotLight, dark: screenshotDark },
-  "design-tokens": { light: designTokensLight, dark: designTokensDark },
+type ToolDoc = {
+  /** What it does and what it solves, in a line */
+  overview: string
+  /** What's in it, a short row each */
+  parts: { title: string; description: string }[]
+  /** The props it takes beyond every tool's */
+  props?: string[]
+  /** The tool as the bar renders it */
+  element: string
+  /** What its prompt adds once the tool is in the bar */
+  setup?: string
 }
 
-// Captured at 2x, and shown at the tool's own size: never scaled
-const DENSITY = 2
+const readoutSetup = (id: string, label: string, readout: string) =>
+  `For a live value in the bar, add <ToolbeltReadout tool="${id}" label="${label}"><${readout} /></ToolbeltReadout> to the bar's ToolbeltReadouts, before ToolbeltTools, adding ToolbeltReadouts if it has none.`
+
+const TOOL_DOCS: Record<string, ToolDoc> = {
+  performance: {
+    overview:
+      "Catch jank, slow renders and layout shifts while you build, not after you ship.",
+    parts: [
+      {
+        title: "Frame rate",
+        description: "Live, with a chart of the last minute",
+      },
+      { title: "Main thread", description: "Blocking time and React commits" },
+      { title: "Web Vitals", description: "INP, LCP and CLS, rated" },
+      {
+        title: "Slow events",
+        description: "The slowest interactions and tasks",
+      },
+    ],
+    element: "<PerformanceTool />",
+    setup: readoutSetup("performance", "Performance", "PerformanceReadout"),
+  },
+  viewport: {
+    overview:
+      "See your app at any screen size, with real media queries, without resizing the window.",
+    parts: [
+      { title: "Devices", description: "Phones, tablets and desktops" },
+      { title: "Any size", description: "Type it, or drag the frame's grips" },
+      { title: "Breakpoints", description: "Which one the width reaches" },
+    ],
+    props: ["devices", "breakpoints", "defaultFrame"],
+    element: "<ViewportTool />",
+    setup: readoutSetup("viewport", "Viewport", "ViewportReadout"),
+  },
+  screenshot: {
+    overview:
+      "A PNG of the page without the toolbelt on it, for a pull request, issue or review.",
+    parts: [
+      { title: "Screen", description: "What's scrolled into view" },
+      { title: "Full page", description: "Top to bottom" },
+      { title: "Element", description: "Any one, picked on the page" },
+    ],
+    element: "<ScreenshotTool />",
+  },
+  "design-tokens": {
+    overview:
+      "Keep the UI on your design system by seeing which tokens it really uses.",
+    parts: [
+      {
+        title: "Tokens",
+        description: "Colours, radius and type, copied in any format",
+      },
+      {
+        title: "Inspect",
+        description: "Hover an element for the tokens it uses",
+      },
+      { title: "Mode", description: "Switch light and dark" },
+    ],
+    props: ["mode", "onModeChange"],
+    element: "<DesignTokensTool />",
+    setup:
+      "If the project uses next-themes, give it mode={resolvedTheme} onModeChange={setTheme}, so its light and dark switch goes through the theme library.",
+  },
+}
 
 /**
- * About the room a card has inside its padding, in px (`h-60`, a grid
- * column): a tool larger than that is cropped, fading out where it's cut
+ * A prompt that adds one tool: the registry and the toolbelt first, where
+ * the project has neither, and nothing where it has the tool already
  */
-const ROOM = { width: 280, height: 200 }
+const toolPrompt = (name: string, title: string, doc: ToolDoc) =>
+  `Add toolbelt's ${title} tool to this project, unless its toolbelt has it already.
 
-const FADE_DOWN = "linear-gradient(to bottom, black 75%, transparent)"
-const FADE_RIGHT = "linear-gradient(to right, black 80%, transparent)"
+1. It needs shadcn/ui: with no components.json, run \`shadcn@latest init\`. If components.json has no @toolbelt registry, add "registries": { "@toolbelt": "${REGISTRY_URL}" }.
+2. With the project's package manager, run shadcn@latest add @toolbelt/${name}. It lands in toolbelt/ in the components folder.
+3. If the project has no toolbelt yet, add @toolbelt/toolbelt @toolbelt/toolbelt-settings the same way. Create a client component, DevToolbelt, in that toolbelt/ folder: <Toolbelt><ToolbeltBar><ToolbeltTools><ToolbeltSeparator /><ToolbeltSettings /></ToolbeltTools></ToolbeltBar></Toolbelt>. Render it last in the root layout's <body>, in development only: {process.env.NODE_ENV === "development" && <DevToolbelt />}
+4. Render ${doc.element} in the bar's ToolbeltTools, before the separator, taking exports and import paths from the installed files.${doc.setup ? ` ${doc.setup}` : ""}
+5. Run the typecheck and lint, then tell me what you changed.`
 
-/**
- * A tool in a card, at its own size: centred where it fits, from its top
- * left where it doesn't, cropped by the card and fading out where it's cut
- */
-function ToolFigure({
-  images,
-  alt,
-}: {
-  images: { light: StaticImageData; dark: StaticImageData }
-  alt: string
-}) {
-  const width = images.light.width / DENSITY
-  const height = images.light.height / DENSITY
-  const fades = [
-    height > ROOM.height && FADE_DOWN,
-    width > ROOM.width && FADE_RIGHT,
-  ].filter(Boolean)
-  const mask = fades.length
-    ? {
-        maskImage: fades.join(", "),
-        maskComposite: "intersect",
-        WebkitMaskComposite: "source-in",
-      }
-    : undefined
+export function BuiltInToolDocs() {
   return (
-    <div className="h-60 overflow-hidden rounded-xl border">
-      <div
-        className="flex size-full items-center-safe justify-center-safe p-5"
-        style={mask}
-      >
-        {(["light", "dark"] as const).map((mode) => (
-          <Image
-            key={mode}
-            src={images[mode]}
-            alt={alt}
-            width={width}
-            height={height}
-            className={cn(
-              "max-w-none shrink-0",
-              mode === "light" ? "dark:hidden" : "hidden dark:block"
+    <div className="flex flex-col gap-12">
+      {BUILT_IN_TOOLS.map((tool) => {
+        const doc = TOOL_DOCS[tool.name]
+        if (!doc) return null
+        return (
+          <section
+            key={tool.name}
+            id={`built-in-${tool.name}`}
+            className="flex scroll-mt-20 flex-col gap-4"
+          >
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="flex items-center gap-2 font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">
+                  {tool.icon}
+                  {tool.title}
+                </h3>
+                <CopyPromptButton
+                  text={toolPrompt(tool.name, tool.title, doc)}
+                  label="Copy setup prompt"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Copy setup prompt for ${tool.title}`}
+                />
+              </div>
+              <p className="text-pretty text-muted-foreground">
+                {doc.overview}
+              </p>
+            </div>
+
+            <ItemList
+              titleClassName="sm:w-28"
+              items={doc.parts.map((part) => ({
+                key: part.title,
+                title: part.title,
+                description: part.description,
+              }))}
+            />
+
+            {doc.props && (
+              <p className="text-sm text-muted-foreground">
+                Also takes{" "}
+                {doc.props.map((prop, index) => (
+                  <span key={prop}>
+                    {index > 0 &&
+                      (index === doc.props!.length - 1 ? " and " : ", ")}
+                    <Code>{prop}</Code>
+                  </span>
+                ))}
+              </p>
             )}
-          />
-        ))}
-      </div>
+          </section>
+        )
+      })}
+
+      <p className="text-sm text-pretty text-muted-foreground">
+        Every tool takes <Code>id</Code>, <Code>label</Code>, <Code>icon</Code>{" "}
+        and <Code>display</Code>: <Code>&quot;window&quot;</Code> or{" "}
+        <Code>&quot;popover&quot;</Code>.
+      </p>
     </div>
   )
 }
 
-export function BuiltInToolDetails() {
+function Code({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {BUILT_IN_TOOLS.map((tool) => {
-          const images = IMAGES[tool.name]
-          return (
-            <article key={tool.name} className="flex flex-col gap-3">
-              {images && (
-                <ToolFigure images={images} alt={`The ${tool.title} tool`} />
-              )}
-              <div className="flex flex-col gap-0.5">
-                <h3 className="flex items-center gap-2 text-sm font-medium [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                  {tool.icon}
-                  {tool.title}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {tool.description}
-                </p>
-              </div>
-            </article>
-          )
-        })}
-      </div>
-      <QuietLink href="/demo">Try them in the demo</QuietLink>
-    </>
+    <code className="font-mono text-[0.8125rem] text-foreground">
+      {children}
+    </code>
   )
 }
