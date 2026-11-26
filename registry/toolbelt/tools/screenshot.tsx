@@ -24,7 +24,6 @@ import {
   describeElement,
 } from "@/registry/toolbelt/toolbar/toolbelt-picker"
 
-/** What's on screen, the whole page, or one element picked on it */
 type ScreenshotArea = "screen" | "page" | "element"
 
 const AREAS: { value: ScreenshotArea; label: string }[] = [
@@ -340,11 +339,6 @@ function StatusIcon({
   return idle
 }
 
-/**
- * Picks the area and copies or downloads it. Element is offered when
- * `onPickElement` is given, to pick one on the page; `element` is the one
- * picked, kept by whatever renders the panel, since picking closes it
- */
 function ScreenshotPanel({
   element = null,
   onPickElement,
@@ -529,10 +523,6 @@ function ScreenshotInfo() {
   )
 }
 
-/**
- * The Screenshot tool for the toolbelt's bar: a popover by default, since a
- * capture is quick, or a window with `display="window"`
- */
 function ScreenshotTool({
   id = "screenshot",
   label = "Screenshot",

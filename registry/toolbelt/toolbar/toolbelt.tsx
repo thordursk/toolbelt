@@ -68,17 +68,8 @@ const GEOMETRY = {
   title: TITLE_HEIGHT,
 }
 
-/**
- * Marks an iframe showing the app inside the toolbelt, such as the Viewport
- * tool's. The page in it renders no toolbelt of its own.
- */
 const FRAME_ATTRIBUTE = "data-toolbelt-frame"
 
-/**
- * Marks the toolbelt's own UI on the page: the bar, its windows, popovers,
- * tooltips and notices. Tools that look at the page, such as Screenshot,
- * leave it out with `isToolbeltUi`
- */
 const UI_ATTRIBUTE = "data-toolbelt-ui"
 const ui = { [UI_ATTRIBUTE]: "" }
 
@@ -92,12 +83,6 @@ const GEOMETRY_CSS = `[${UI_ATTRIBUTE}] { ${Object.entries(GEOMETRY)
 const isToolbeltUi = (node: Node) =>
   node instanceof Element && node.closest(`[${UI_ATTRIBUTE}]`) !== null
 
-/**
- * The corners of the dock's triggers, from the theme's `--radius`: 12px at
- * shadcn's 0.625rem, square at 0. Where the browser draws corner shapes, a
- * squircle, like an app icon; a rounded square elsewhere. A length, not a
- * percentage, so a wide readout's ends match a square button's
- */
 const TRIGGER_SHAPE =
   "rounded-[calc(var(--radius,0.625rem)*1.2)] supports-[corner-shape:squircle]:rounded-[calc(var(--radius,0.625rem)*1.6)] supports-[corner-shape:squircle]:[corner-shape:squircle]"
 
@@ -169,10 +154,6 @@ type Position = { x: number; y: number }
 
 type ToolPlacement = "trigger" | "top-center"
 
-/**
- * How a tool shows its content: in a draggable window that stays open, or in
- * a popover off its button that closes when you click away
- */
 type ToolDisplay = "window" | "popover"
 
 type ToolConfig = {
@@ -191,7 +172,6 @@ type ToolbeltToolInfo = {
   id: string
   label: string
   icon: React.ReactNode
-  /** Changing the page, which earns it a dot */
   active: boolean
   shown: boolean
 }
@@ -200,7 +180,6 @@ type ToolbeltReadoutInfo = {
   /** Its `id`, or the tool it opens */
   id: string
   label: string
-  /** The tool it opens, whose icon the settings show beside it */
   tool?: string
   /** Shown in the bar, rather than hidden in the settings, whether or not its tool is */
   shown: boolean
@@ -215,7 +194,6 @@ type ToolbeltContextValue = {
   popupSide: Side
   /** Open windows, least-recently-focused first: also their stacking order */
   openTools: string[]
-  /** The tool whose popover is open; only one is at a time */
   openPopover: string | null
   openedAt: Partial<Record<string, Position>>
   windowLayer: HTMLDivElement | null
@@ -227,11 +205,9 @@ type ToolbeltContextValue = {
     info: Omit<ToolbeltToolInfo, "id" | "shown">
   ) => () => void
   updateTool: (id: string, info: Omit<ToolbeltToolInfo, "id" | "shown">) => void
-  /** How a tool's window or popover opens, read when it's opened */
   configureTool: (id: string, config: ToolConfig) => void
   /** Every readout in the bar, shown or hidden, in the bar's order */
   readouts: ToolbeltReadoutInfo[]
-  /** Lists the bar's readouts in the settings, in the order rendered */
   listReadouts: (
     readouts: Pick<ToolbeltReadoutInfo, "id" | "label" | "tool">[]
   ) => void
@@ -248,7 +224,6 @@ type ToolbeltContextValue = {
 
 const ToolbeltContext = React.createContext<ToolbeltContextValue | null>(null)
 
-/** The toolbelt's state, for custom parts and tools: settings, and tools by id */
 function useToolbelt() {
   const context = React.useContext(ToolbeltContext)
   if (!context) throw new Error("useToolbelt must be used within <Toolbelt>")
@@ -411,7 +386,6 @@ type ToolbeltTipProps = {
   delay?: number
 }
 
-/** A short tooltip on a control, opening away from the page's edge */
 function ToolbeltTip(props: ToolbeltTipProps) {
   return props.delay === undefined ? (
     <GroupTip {...props} />
@@ -477,10 +451,6 @@ function DelayedTip({
   )
 }
 
-/**
- * An info icon that explains something on hover or focus, so tool windows and
- * settings can show values and controls rather than prose
- */
 function ToolbeltInfo({
   label = "More information",
   className,
@@ -536,11 +506,6 @@ type ToolbeltProps = {
   children: React.ReactNode
 }
 
-/**
- * The root: holds the settings, which tools are open, where their windows are
- * and whether the toolbelt is hidden, all remembered in localStorage under
- * `storageKey`. Compose the bar inside it.
- */
 function Toolbelt(props: ToolbeltProps) {
   const inFrame = React.useSyncExternalStore(
     noSubscription,
@@ -621,13 +586,6 @@ function InFrame() {
   return null
 }
 
-/**
- * The toolbelt's backdrop, for room it takes from the page: muted, under a
- * dot grid, so it reads as the toolbelt's rather than the page's. Put the
- * class and the style on an element that fills that room. The dots are the
- * border colour in dark mode, and darker in light mode, where the border
- * colour all but vanishes against the muted fill
- */
 const BACKDROP_CLASS =
   "bg-muted [--toolbelt-dot:color-mix(in_oklch,var(--foreground)_18%,transparent)] dark:[--toolbelt-dot:var(--border)]"
 const BACKDROP_STYLE: React.CSSProperties = {
@@ -994,14 +952,6 @@ const onControl = (target: EventTarget) =>
   !target.closest("[data-slot=toolbelt-grip]") &&
   target.closest("button, a, input, select, textarea, [role=switch]") !== null
 
-/**
- * The dock: a rounded bar floating off the edge of the page that the settings
- * put it at, as long as what's in it. Put readouts and tools in it.
- *
- * Drag it, by its grip or anywhere that isn't a control, to another edge: it
- * follows the pointer, the nearest edge lights up, and it lands there on
- * release. The grip's arrow keys do the same from the keyboard
- */
 function ToolbeltBar({
   className,
   children,
@@ -1212,11 +1162,6 @@ function shownReadouts(
   )
 }
 
-/**
- * The live readouts at the start of the bar, and down a bar along the side.
- * Those that don't fit beside the tools go in a hover card behind a +N
- * button, so the tools stay reachable
- */
 function ToolbeltReadouts({
   className,
   children,
@@ -1421,11 +1366,6 @@ function useSteadyLength(vertical: boolean) {
   )
 }
 
-/**
- * A live value in the bar. With `tool`, clicking it opens that tool. In the
- * readouts' hover card it's a row, with its label beside it. In the bar it
- * never gets shorter, so the dock doesn't shift as its value changes
- */
 function ToolbeltReadout({
   tool,
   label,
@@ -1569,11 +1509,6 @@ const ToolsLayoutContext = React.createContext<
   (ToolsLayout & { moreButton: HTMLElement | null }) | null
 >(null)
 
-/**
- * The tool buttons and actions at the end of the bar. Tools come first, in
- * the settings' order; those that don't fit go in a More menu after them, so
- * the other controls, such as Settings, always stay in reach
- */
 function ToolbeltTools({
   className,
   children,
@@ -1706,13 +1641,6 @@ function ToolbeltTools({
   )
 }
 
-/**
- * The button every tool has in the bar: an icon toggle, on a muted fill
- * while what it opens is open, as a design tool's toolbar shows the tool in
- * hand. Other
- * controls that open something, such as Settings, use it too, so the bar's
- * controls match
- */
 function ToolbeltToolButton({
   className,
   ...props
@@ -1738,11 +1666,6 @@ function ActiveDot() {
   )
 }
 
-/**
- * A tool: a button in the bar that opens its children in a draggable window,
- * or with `display="popover"` in a popover off the button. This is how every
- * tool is built, the built-in ones included.
- */
 function ToolbeltTool({
   id,
   label,
@@ -1890,14 +1813,6 @@ function ToolbeltTool({
   )
 }
 
-/**
- * The toolbelt's popover surface, off the bar and away from the page's edge,
- * for popover tools and the settings. It keeps that side even when there's
- * little room, getting shorter instead, so it never covers the bar; its
- * content scrolls. Built on Base UI rather than shadcn's PopoverContent for
- * that, and for `anchor`: a tool in the More menu opens off the More button,
- * its own being out of the bar
- */
 function ToolbeltPopoverContent({
   anchor,
   align = "center",
@@ -1940,10 +1855,6 @@ function ToolbeltPopoverContent({
   )
 }
 
-/**
- * A popover tool's content: a title row over the content, which scrolls past
- * `height` or the room the popover has, whichever is less
- */
 function ToolbeltPopover({
   title,
   icon,
@@ -2002,11 +1913,6 @@ function ToolbeltPopover({
   )
 }
 
-/**
- * A floating window, dragged by its title bar within the page beside the bar
- * and resized from its bottom-right corner. Once dragged it keeps that
- * position, across reloads too; until then it opens at `defaultPosition`.
- */
 function ToolbeltWindow({
   id,
   title,
@@ -2186,7 +2092,6 @@ function ToolbeltWindow({
   )
 }
 
-/** An icon button in the bar for a one-off action, such as a screenshot */
 function ToolbeltAction({
   label,
   ...props
@@ -2205,7 +2110,6 @@ function ToolbeltAction({
   )
 }
 
-/** Hides the toolbelt until its shortcut is pressed again */
 function ToolbeltHide(
   props: Omit<React.ComponentProps<typeof ToolbeltAction>, "label">
 ) {

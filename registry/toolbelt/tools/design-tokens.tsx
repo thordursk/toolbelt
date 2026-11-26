@@ -1065,10 +1065,6 @@ type InspectProps = {
   onInspectingChange?: (inspecting: boolean) => void
 }
 
-/**
- * The tokens, by kind, under a light and dark switch, and a way to inspect
- * an element on the page for the tokens it uses
- */
 function DesignTokensPanel({
   inspecting: ownerInspecting,
   onInspectingChange,
@@ -1170,18 +1166,11 @@ function DesignTokensPanel({
   )
 }
 
-/** The page's mode in the bar */
 function DesignTokensReadout(props: ModeProps) {
   const [mode] = useMode(props)
   return <>{mode}</>
 }
 
-/**
- * The Design tokens tool for the toolbelt's bar. Pass `mode` and
- * `onModeChange` if a theme library owns the mode, such as next-themes'
- * `resolvedTheme` and `setTheme`. Inspecting goes on once its window
- * closes, with a dot on its button, until Escape or the toggle stops it
- */
 function DesignTokensTool({
   id = "tokens",
   label = "Tokens",

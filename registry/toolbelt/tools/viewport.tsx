@@ -123,7 +123,6 @@ function useViewportFrame(defaultFrame: ViewportFrame | null = null) {
   )
 }
 
-/** The app's size as the bar shows it: the frame, or the page beside the bar */
 function ViewportReadout({
   defaultFrame = null,
 }: {
@@ -201,7 +200,6 @@ const CUSTOM = "custom"
 const deviceKey = (device: ViewportDevice) =>
   `${device.name}:${device.width}x${device.height}`
 
-/** Picks a device or size, and shows where the frame stands */
 function ViewportPanel({
   devices = VIEWPORT_DEVICES,
   breakpoints = VIEWPORT_BREAKPOINTS,
@@ -555,12 +553,6 @@ function ViewportStage({
   )
 }
 
-/**
- * The Viewport tool for the toolbelt's bar: its button and window, and the
- * framed app while a size is picked. Pass `devices` and `breakpoints` to match
- * your project, and `defaultFrame` to open framed at a size (pass it to
- * `ViewportReadout` too).
- */
 function ViewportTool({
   id = "viewport",
   label = "Viewport",

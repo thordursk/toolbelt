@@ -41,6 +41,12 @@ Never touch functional comments: `eslint-disable*`, `@ts-expect-error`, `@ts-ign
 
 For files under `registry/toolbelt/**`, keep in mind that they ship into users' projects through the shadcn CLI. JSDoc on the exported API (props of exported components, exported hooks, functions and types) shows in users' editors. Keep it when it tells a user something the name and type don't. Delete it when it is tautological or stale. Report what you kept and why.
 
+Where to draw the line:
+
+- **Keep** JSDoc on a prop, field or hook that users set or read, when it gives a unit, an order, a default, what `null` means or how two props relate. Examples: `width` in px, `toolOrder` listing ids not in it after the rest, `defaultFrame` having to match the readout's.
+- **Delete** a component's or constant's overview paragraph. Its behaviour belongs in the README and `/docs`, and its decisions in an ADR. Move any decision that no ADR has yet before deleting it.
+- Check each kept comment against the code. A kept comment that no longer matches is stale.
+
 ## 4. Act
 
 - **Tautology or stale:** delete it.

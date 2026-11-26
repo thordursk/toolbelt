@@ -75,13 +75,6 @@ function Rated({
   )
 }
 
-/**
- * The bar's live readout: a status dot for how the page is running right now
- * (the worst of the frame rate, the last 10 s of blocking time and the commit
- * rate), then the frame rate. The rest is in the tool. It keeps one length
- * along the text, room for three digits, so the bar doesn't shift as the
- * number changes; a shorter number leaves that room on both sides, centred
- */
 function PerformanceReadout() {
   const { fps, longTasks, commits } = usePerfSnapshot()
   const status =
@@ -378,10 +371,6 @@ function SlowEvents() {
   )
 }
 
-/**
- * How the page is running, on one screen: the frame rate now and over the
- * last minute, then the few measurements worth watching while you work
- */
 function PerformancePanel() {
   const {
     fps,

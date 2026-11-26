@@ -36,7 +36,6 @@ function subscribe(onChange: () => void) {
   }
 }
 
-/** Forgets every key starting with `prefix`, for every hook reading one */
 export function clearPersistedState(prefix: string) {
   try {
     for (const key of Object.keys(localStorage)) {
@@ -49,11 +48,6 @@ export function clearPersistedState(prefix: string) {
   listeners.forEach((listener) => listener())
 }
 
-/**
- * State remembered across reloads in localStorage, shared by every component
- * reading the same key. The server render and hydration use `fallback`; the
- * stored value takes over right after, so the markup always matches.
- */
 export function usePersistedState<T>(key: string, fallback: T) {
   const [initial] = React.useState(fallback)
 

@@ -22,7 +22,6 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener("resize", onChange)
 }
 
-/** The browser window's inner size, or null on the server and while hydrating */
 export function useWindowSize() {
   return React.useSyncExternalStore(subscribe, getSize, () => null)
 }

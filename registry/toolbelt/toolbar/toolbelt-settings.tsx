@@ -46,13 +46,6 @@ const SettingsPagesContext = React.createContext<SettingsPages>({
   slot: null,
 })
 
-/**
- * The toolbelt's settings: a button in the bar that opens them in a popover,
- * rather than a window like a tool's. With no children it shows every
- * built-in setting; pass children to choose which, in what order, and to add
- * your own as `ToolbeltSettingsRow`s and `ToolbeltSettingsPage`s, reading and
- * writing through `useToolbelt`.
- */
 function ToolbeltSettings({
   label = "Settings",
   children,
@@ -167,11 +160,6 @@ const missedControls = (e: React.MouseEvent) =>
     "button, a, input, label, [role=switch], [data-slot=toolbelt-info]"
   )
 
-/**
- * One setting: its label, with an optional info hover, and its control at
- * the end of the row. With `htmlFor`, a click anywhere on the row works the
- * control. Use it for settings of your own
- */
 function ToolbeltSettingsRow({
   label,
   info,
@@ -214,10 +202,6 @@ function ToolbeltSettingsRow({
   )
 }
 
-/**
- * A row that opens a page of its own in the settings popover, in place of the
- * main list, with a back button. `summary` sits at the end of the row
- */
 function ToolbeltSettingsPage({
   id,
   label,
@@ -364,7 +348,6 @@ const POSITIONS: {
   },
 ]
 
-/** The edge of the page the dock floats at, picked from a dropdown */
 function ToolbeltSettingsPosition() {
   const { settings, updateSettings } = useToolbelt()
   return (
@@ -404,7 +387,6 @@ function ToolbeltSettingsPosition() {
   )
 }
 
-/** Whether the page makes room for the bar or lies under it */
 function ToolbeltSettingsReserveSpace() {
   const { settings, updateSettings } = useToolbelt()
   return (
@@ -602,7 +584,6 @@ function ReadoutList() {
   )
 }
 
-/** Which readouts the bar shows, and in what order, on a page of its own */
 function ToolbeltSettingsReadouts() {
   const { readouts } = useToolbelt()
   const shown = readouts.filter((readout) => readout.shown).length
@@ -617,7 +598,6 @@ function ToolbeltSettingsReadouts() {
   )
 }
 
-/** Which tools the bar shows, and in what order, on a page of its own */
 function ToolbeltSettingsTools() {
   const { tools } = useToolbelt()
   const shown = tools.filter((tool) => tool.shown).length
@@ -632,7 +612,6 @@ function ToolbeltSettingsTools() {
   )
 }
 
-/** Resets the windows or the settings, as two small buttons after a label */
 function ToolbeltSettingsReset() {
   const { resetWindows, resetSettings } = useToolbelt()
   return (
@@ -652,7 +631,6 @@ function ToolbeltSettingsReset() {
   )
 }
 
-/** Hides the toolbelt until its shortcut is pressed again */
 function ToolbeltSettingsHide() {
   const { hide } = useToolbelt()
   const shortcutLabel = useToggleShortcutLabel()

@@ -14,22 +14,12 @@ const framedPage = () =>
     `iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`
   )
 
-/**
- * Whether a node can be picked: an element on the page, not the toolbelt's
- * own UI, nor the frame the Viewport tool shows the page in, whose page is
- * picked from instead. Duck-typed, since an element in the frame isn't an
- * instance of this window's `Element`
- */
 const isPickable = (node: EventTarget | null): node is Element =>
   node !== null &&
   typeof (node as Element).closest === "function" &&
   (node as Element).closest(`[${TOOLBELT_UI_ATTRIBUTE}]`) === null &&
   !(node as Element).matches(`iframe[${TOOLBELT_FRAME_ATTRIBUTE}]`)
 
-/**
- * Where an element is on this page. One in the framed page is offset by
- * the frame and scaled as the frame is
- */
 function pageRect(element: Element) {
   const rect = element.getBoundingClientRect()
   const view = element.ownerDocument.defaultView
@@ -48,7 +38,6 @@ function pageRect(element: Element) {
   )
 }
 
-/** The element as the browser's inspector names it */
 function describeElement(element: Element) {
   const classes = Array.from(element.classList)
   return (
@@ -104,12 +93,6 @@ type ToolbeltPickerProps = {
   hint?: React.ReactNode
 }
 
-/**
- * While it's rendered, the page is for picking: the element under the
- * pointer, or `held`, is outlined with a card beside it; a click calls
- * `onPick` and Escape `onCancel`. Clicks on the page don't reach it, and the
- * pointer is a crosshair, on this page and in the Viewport tool's frame
- */
 function ToolbeltPicker({
   onPick,
   onCancel,

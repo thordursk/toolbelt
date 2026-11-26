@@ -3,13 +3,6 @@
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { cn } from "@/lib/utils"
 
-/**
- * shadcn's ScrollArea, laid out as a column: the viewport takes the height
- * the area has and scrolls what's taller, so it works in a window of a set
- * height and in a popover that only has a maximum one. `viewportClassName`
- * lays out what scrolls, such as a column whose parts can take the height
- * left and no more
- */
 function ScrollArea({
   className,
   viewportClassName,
