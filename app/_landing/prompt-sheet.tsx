@@ -59,6 +59,7 @@ export function PromptSheet({
             title={promptTitle}
             collapsed
             copyButton={false}
+            className="shrink-0"
           />
         </div>
         <SheetFooter className="flex-row items-center justify-between border-t px-6">
