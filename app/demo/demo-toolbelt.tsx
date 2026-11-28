@@ -29,6 +29,7 @@ import {
   ViewportTool,
 } from "@/registry/toolbelt/tools/viewport"
 
+import { DemoTour, useDemoTour } from "./demo-tour"
 import { FeatureFlagsTool } from "./feature-flags"
 
 const DESKTOP = VIEWPORT_DEVICES.find((device) => device.name === "Desktop")!
@@ -52,15 +53,40 @@ function useThemeMode() {
   }
 }
 
+const PILL =
+  "h-10 rounded-full bg-background/80 text-sm shadow-lg backdrop-blur-md"
+
+function DemoCorner({ onTour }: { onTour: () => void }) {
+  return (
+    <div
+      {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
+      className="fixed top-3 left-3 z-[60] flex gap-2"
+    >
+      <BackToSite />
+      <button
+        type="button"
+        onClick={onTour}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "lg" }),
+          PILL,
+          "px-4"
+        )}
+      >
+        Tour
+      </button>
+    </div>
+  )
+}
+
 function BackToSite() {
   return (
     <Link
       href="/"
       aria-label="Back to the toolbelt site"
-      {...{ [TOOLBELT_UI_ATTRIBUTE]: "" }}
       className={cn(
         buttonVariants({ variant: "outline", size: "lg" }),
-        "fixed top-3 left-3 z-[60] h-10 rounded-full bg-background/80 pr-4 pl-2.5 text-sm shadow-lg backdrop-blur-md"
+        PILL,
+        "pr-4 pl-2.5"
       )}
     >
       <IconPlaceholder
@@ -78,13 +104,15 @@ function BackToSite() {
 
 export function DemoToolbelt() {
   const themeMode = useThemeMode()
+  const tour = useDemoTour()
 
   return (
     <Toolbelt
       storageKey="toolbelt-demo"
       defaultSettings={{ hiddenReadouts: ["viewport"] }}
     >
-      <BackToSite />
+      <DemoCorner onTour={tour.start} />
+      <DemoTour step={tour.step} onStep={tour.setStep} onClose={tour.close} />
       <ToolbeltBar>
         <ToolbeltReadouts>
           <ToolbeltReadout tool="performance" label="Performance">
