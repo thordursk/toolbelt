@@ -149,7 +149,7 @@ function Sidebar({ page, open }: { page: PageId; open: number }) {
 function TopBar({ page }: { page: PageId }) {
   const current = PAGES.find((item) => item.id === page)!
   return (
-    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur sm:px-6 md:rounded-t-xl">
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur sm:px-6 md:rounded-t-md">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -208,7 +208,7 @@ export function DemoApp() {
   return (
     <div className="flex min-h-svh bg-background text-foreground md:bg-sidebar md:dark:bg-[color-mix(in_oklch,var(--background),black_25%)]">
       <Sidebar page={page} open={open} />
-      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-xl md:border md:shadow-xs">
+      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-md md:border md:shadow-xs">
         <TopBar page={page} />
         <main
           className={cn(
