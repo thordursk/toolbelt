@@ -153,7 +153,7 @@ export function PromptCard({
             <Button
               variant="outline"
               size="xs"
-              className="rounded-full bg-background"
+              className="rounded-full bg-background shadow-sm hover:bg-muted dark:bg-background dark:hover:bg-muted"
               onClick={() => setOpen((previous) => !previous)}
             >
               {open ? "Show less" : "Show the whole prompt"}
