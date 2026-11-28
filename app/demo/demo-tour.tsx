@@ -47,31 +47,31 @@ const STEPS: Step[] = [
     find: visible("[data-slot=toolbelt-bar]"),
     title: "Every devtool, one bar",
     body: () =>
-      "The toolbelt keeps your devtools in one place. Drag the grip to move it to any edge.",
+      "The toolbelt keeps your devtools in one place, docked to whichever edge of the page suits you.",
   },
   {
     find: visible("[data-slot=toolbelt-readouts]"),
     title: "Live readouts",
     body: () =>
-      "Numbers worth watching stay in the bar. Click one to open its tool.",
+      "Numbers worth watching stay in the bar, each one a shortcut to its tool.",
   },
   {
     find: tools("Performance", "Viewport", "Screenshot", "Tokens"),
     title: "Built-in tools",
     body: () =>
-      "Each opens in a window you can move. Viewport is framing this page right now: try a phone.",
+      "Performance, Viewport, Screenshot and Design tokens, each in a window of its own. Viewport is what frames this page.",
   },
   {
     find: tools("Flags"),
     title: "Tools of your own",
     body: () =>
-      "This app's feature flags are a tool too. Turn on Issue board, then open Issues.",
+      "This app's feature flags are a tool too. Anything your app needs can live in the bar.",
   },
   {
     find: visible("[data-slot=toolbelt-settings-trigger]"),
     title: "Make it yours",
     body: (shortcut) =>
-      `Pick which tools show and in what order. Press ${shortcut} to hide the bar.`,
+      `Which tools show, and in what order, is up to you. ${shortcut} hides and shows the bar.`,
   },
 ]
 
