@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 import { BuiltInToolSheet } from "./built-in-tools"
 import { CUSTOM_TOOLS, CustomToolSheet } from "./custom-tools"
-import { AgentationLogo, ReactQueryLogo, ReactScanLogo } from "./logos"
+import { LIBRARY_TOOLS, LibraryToolSheet } from "./library-tools"
 import { BUILT_IN_TOOLS, Container, SectionHeading } from "./site"
 
 const JOINED =
@@ -40,11 +40,16 @@ const TOOL_GROUPS: {
   },
   {
     label: "From popular libraries",
-    tools: [
-      { name: "TanStack Query", icon: <ReactQueryLogo /> },
-      { name: "React Scan", icon: <ReactScanLogo /> },
-      { name: "Agentation", icon: <AgentationLogo /> },
-    ],
+    tools: ["TanStack Query", "React Scan", "Agentation"]
+      .map((name) => LIBRARY_TOOLS.find((tool) => tool.name === name))
+      .filter((tool) => tool !== undefined)
+      .map((tool) => ({
+        name: tool.name,
+        icon: tool.icon,
+        sheet: (row) => (
+          <LibraryToolSheet name={tool.name}>{row}</LibraryToolSheet>
+        ),
+      })),
     more: "Any other",
   },
 ]

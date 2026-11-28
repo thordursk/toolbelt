@@ -3,14 +3,8 @@ import { BarParts } from "../_landing/bar-parts"
 import { CodeBlock } from "../_landing/code-block"
 import { CopyButton } from "../_landing/copy-button"
 import { Footer } from "../_landing/footer"
-import {
-  AgentationLogo,
-  MockServiceWorkerLogo,
-  ReactQueryLogo,
-  ReactScanLogo,
-  TanStackLogo,
-} from "../_landing/logos"
 import { SiteHeader } from "../_landing/hero"
+import { LIBRARY_TOOLS, libraryToolPrompt } from "../_landing/library-tools"
 import { BuiltInToolDocs } from "./built-in-tools"
 import { DocsNav } from "./docs-nav"
 import { PromptCard } from "../_landing/prompt-card"
@@ -64,47 +58,6 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
   </ToolbeltTool>
   {/* …the built-in tools and yours */}
 </ToolbeltTools>`
-
-const DEVTOOLS = [
-  {
-    name: "TanStack Query",
-    pkg: "@tanstack/react-query-devtools",
-    icon: <ReactQueryLogo />,
-    description: "Queries, their cache and their state",
-    how: `Render <ReactQueryDevtoolsPanel /> in a ToolbeltTool (id "query", label "Query"). It needs the app's QueryClient: render the toolbelt inside the QueryClientProvider, or pass the client to the panel.`,
-  },
-  {
-    name: "TanStack Router",
-    pkg: "@tanstack/react-router-devtools",
-    icon: <TanStackLogo />,
-    description: "Routes, matches and loader data",
-    how: `Render <TanStackRouterDevtoolsPanel /> in a ToolbeltTool (id "router", label "Router"), passing the app's router if the toolbelt renders outside the RouterProvider.`,
-  },
-  {
-    name: "React Scan",
-    pkg: "react-scan",
-    icon: <ReactScanLogo />,
-    description: "Outlines the components that re-render",
-    how: `Add a ToolbeltAction (label "Scan") that turns it on and off with setOptions({ enabled }), and start it with showToolbar: false so its own toolbar stays hidden.`,
-  },
-  {
-    name: "Agentation",
-    pkg: "agentation",
-    icon: <AgentationLogo />,
-    description: "Notes on the page for your agent",
-    how: `Render <Agentation /> in a ToolbeltTool (id "annotate", label "Annotate").`,
-  },
-  {
-    name: "Mock Service Worker",
-    pkg: "msw",
-    icon: <MockServiceWorkerLogo />,
-    description: "Mocked API responses, switched on and off",
-    how: `Add a ToolbeltTool (id "mocks", label "Mocks") that starts and stops the worker, and lists its handlers, each with a switch.`,
-  },
-]
-
-const devtoolPrompt = (devtool: (typeof DEVTOOLS)[number]) =>
-  `Add ${devtool.name} to the toolbelt in this project. If ${devtool.pkg} isn't installed, install it with the project's package manager. ${devtool.how} If it's already rendered somewhere, take it out of there, floating button and all, so it only opens from the bar. Development only, like the rest of the toolbelt.`
 
 const INTRO =
   "toolbelt is a developer toolbar you own: one bar for every devtool, installed into your project with shadcn, so you and your agent can read it and change it."
@@ -185,14 +138,14 @@ export default function DocsPage() {
 
           <Section id="existing">
             <ItemList
-              items={DEVTOOLS.map((devtool) => ({
+              items={LIBRARY_TOOLS.map((devtool) => ({
                 key: devtool.name,
                 icon: devtool.icon,
                 title: devtool.name,
                 description: devtool.description,
                 action: (
                   <CopyButton
-                    text={devtoolPrompt(devtool)}
+                    text={libraryToolPrompt(devtool)}
                     label={`Copy prompt to add ${devtool.name}`}
                   />
                 ),

@@ -3,6 +3,7 @@ import { expect, test } from "vitest"
 import registry from "@/registry.json"
 
 import { CUSTOM_TOOLS, customToolPrompt } from "./custom-tools"
+import { LIBRARY_TOOLS, libraryToolPrompt } from "./library-tools"
 import { BUILDING_A_TOOL, SETUP_PROMPT } from "./setup-prompt"
 import { REGISTRY_URL } from "./site"
 import { TOOL_DOCS, toolPrompt } from "./tool-docs"
@@ -24,5 +25,13 @@ test("every made-by-you prompt sets up the toolbelt from the same registry", () 
     const prompt = customToolPrompt(tool)
     expect(prompt).toContain(`"@toolbelt": "${REGISTRY_URL}"`)
     expect(prompt).toContain(BUILDING_A_TOOL)
+  }
+})
+
+test("every library prompt installs its package and sets up the toolbelt", () => {
+  for (const tool of LIBRARY_TOOLS) {
+    const prompt = libraryToolPrompt(tool)
+    expect(prompt).toContain(`"@toolbelt": "${REGISTRY_URL}"`)
+    expect(prompt).toContain(tool.pkg)
   }
 })

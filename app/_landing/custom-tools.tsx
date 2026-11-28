@@ -1,18 +1,7 @@
 import { DatabaseIcon, FlagIcon, UserRoundIcon } from "lucide-react"
 
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
-
-import { TOOL_SHEET, ToolRowTrigger } from "./built-in-tools"
-import { CopyPromptButton, PromptCard } from "./prompt-card"
+import { PromptSheet } from "./prompt-sheet"
 import { BUILDING_A_TOOL } from "./setup-prompt"
-import { ItemList, QuietLink } from "./site"
 import { NEEDS_SHADCN, NEEDS_TOOLBELT } from "./tool-docs"
 
 type CustomTool = {
@@ -83,48 +72,18 @@ export function CustomToolSheet({
   tool: CustomTool
   children: React.ReactNode
 }) {
-  const prompt = customToolPrompt(tool)
   return (
-    <Sheet>
-      <ToolRowTrigger label={`Make a ${tool.title} tool`}>
-        {children}
-      </ToolRowTrigger>
-      <SheetContent className={TOOL_SHEET}>
-        <SheetHeader className="gap-1.5 p-6 pr-14">
-          <SheetTitle className="flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
-            {tool.icon}
-            {tool.title}
-          </SheetTitle>
-          <SheetDescription className="text-pretty">
-            {tool.overview}
-          </SheetDescription>
-        </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6">
-          <ItemList
-            titleClassName="sm:w-28"
-            items={tool.parts.map((part) => ({
-              key: part.title,
-              title: part.title,
-              description: part.description,
-            }))}
-          />
-          <PromptCard
-            prompt={prompt}
-            title="Ask your agent to make it"
-            collapsed
-            copyButton={false}
-          />
-        </div>
-        <SheetFooter className="flex-row items-center justify-between border-t px-6">
-          <QuietLink href="/docs#your-own">Read the docs</QuietLink>
-          <CopyPromptButton
-            text={prompt}
-            label="Copy prompt"
-            variant="outline"
-            size="sm"
-          />
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+    <PromptSheet
+      label={`Make a ${tool.title} tool`}
+      title={tool.title}
+      icon={tool.icon}
+      overview={tool.overview}
+      parts={tool.parts}
+      prompt={customToolPrompt(tool)}
+      promptTitle="Ask your agent to make it"
+      docsHref="/docs#your-own"
+    >
+      {children}
+    </PromptSheet>
   )
 }
