@@ -153,10 +153,10 @@ export function PromptCard({
             <Button
               variant="outline"
               size="xs"
-              className="rounded-full bg-background/80 shadow-sm backdrop-blur-sm hover:bg-muted/80 dark:bg-background/80 dark:hover:bg-muted/80"
+              className="rounded-full bg-background/80 shadow-sm backdrop-blur-sm hover:bg-muted/80 dark:bg-muted/80 dark:hover:bg-muted"
               onClick={() => setOpen((previous) => !previous)}
             >
-              {open ? "Show less" : "Show the whole prompt"}
+              {open ? "Show less" : "Show all"}
               <ChevronDownIcon
                 data-icon="inline-end"
                 className={cn("transition-transform", open && "rotate-180")}
