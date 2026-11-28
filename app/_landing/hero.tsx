@@ -90,7 +90,7 @@ export function Hero() {
         </div>
 
         <div className="mt-16 w-full sm:mt-24">
-          <BarParts />
+          <BarParts glow />
         </div>
       </Container>
     </section>

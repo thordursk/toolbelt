@@ -72,10 +72,16 @@ function Note({
   )
 }
 
-export function BarParts() {
+export function BarParts({ glow = false }: { glow?: boolean }) {
   const [grip, readouts, tools, settings] = BAR_PARTS
   return (
-    <div className="flex justify-center py-16">
+    <div className="relative isolate flex justify-center py-16">
+      {glow && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 hidden h-20 w-[min(24rem,100%)] -translate-1/2 rounded-[50%] bg-foreground/5 blur-2xl dark:block"
+        />
+      )}
       <ul className="sr-only">
         {BAR_PARTS.map((part) => (
           <li key={part.name}>
