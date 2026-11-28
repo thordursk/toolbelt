@@ -83,7 +83,8 @@ export function ToolRowTrigger({
   return (
     <SheetTrigger
       aria-label={label}
-      className="group/row -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 pr-3 text-left font-medium transition-[background-color,box-shadow] duration-200 ease-out outline-none hover:bg-muted/60 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:duration-0"
+      data-hover-row
+      className="group/row relative -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 pr-3 text-left font-medium transition-shadow duration-200 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:duration-0"
     >
       {children}
       <ChevronRightIcon

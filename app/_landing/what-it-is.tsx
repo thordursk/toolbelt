@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 
 import { BuiltInToolSheet } from "./built-in-tools"
 import { CUSTOM_TOOLS, CustomToolSheet } from "./custom-tools"
+import { HoverList } from "./hover-list"
 import { LIBRARY_TOOLS, LibraryToolSheet } from "./library-tools"
 import { BUILT_IN_TOOLS, Container, SectionHeading } from "./site"
 
@@ -75,7 +76,7 @@ export function WhatItIs() {
               className="flex flex-col gap-4 bg-background p-5 sm:p-6"
             >
               <h3 className="text-sm text-muted-foreground">{group.label}</h3>
-              <ul className="flex flex-col gap-3">
+              <HoverList className="flex flex-col gap-3">
                 {group.tools.map((tool) => {
                   const row = (
                     <>
@@ -100,7 +101,7 @@ export function WhatItIs() {
                     {group.more}
                   </li>
                 )}
-              </ul>
+              </HoverList>
             </div>
           ))}
         </div>
