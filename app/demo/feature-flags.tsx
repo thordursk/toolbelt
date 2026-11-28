@@ -11,20 +11,20 @@ const FLAGS = [
   {
     id: "announcement",
     label: "Announcement bar",
-    description: "A banner above the page",
+    description: "A banner above the app",
     default: false,
   },
   {
-    id: "annual-pricing",
-    label: "Annual pricing",
-    description: "Prices billed yearly",
+    id: "issue-board",
+    label: "Issue board",
+    description: "Issues in columns by status",
     default: false,
   },
   {
-    id: "new-onboarding",
-    label: "New onboarding",
-    description: "The redesigned sign-up flow",
-    default: true,
+    id: "compact-rows",
+    label: "Compact rows",
+    description: "Denser tables and lists",
+    default: false,
   },
 ] as const
 
@@ -33,7 +33,7 @@ type FlagId = (typeof FLAGS)[number]["id"]
 type Overrides = Partial<Record<FlagId, boolean>>
 
 function useOverrides() {
-  return usePersistedState<Overrides>("acme:flags", {})
+  return usePersistedState<Overrides>("acme:app-flags", {})
 }
 
 function useFlag(id: FlagId) {
@@ -133,4 +133,4 @@ function AnnouncementBar() {
   )
 }
 
-export { AnnouncementBar, FeatureFlagsTool }
+export { AnnouncementBar, FeatureFlagsTool, useFlag }

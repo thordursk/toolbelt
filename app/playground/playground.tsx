@@ -45,7 +45,7 @@ import {
 } from "@/registry/toolbelt/tools/viewport"
 
 import { AnnouncementBar, FeatureFlagsTool } from "../demo/feature-flags"
-import { Landing } from "../demo/landing"
+import { DemoApp } from "../demo/demo-app"
 import { Logo } from "../_landing/site"
 import registry from "@/registry.json"
 
@@ -439,7 +439,7 @@ export function Playground() {
       </aside>
       <div className="md:pl-72">
         <AnnouncementBar />
-        <Landing />
+        <DemoApp />
       </div>
       <PlaygroundToolbelt display={options.display} />
     </>

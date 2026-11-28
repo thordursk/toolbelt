@@ -17,7 +17,7 @@ The codebase had grown a heavy prose comment style: doc comments above most func
 ## Consequences
 
 - JSDoc on the exported API of `registry/toolbelt/**` (component props, exported hooks and types) shows in the editors of people who install the toolbar through the shadcn CLI. Deleting it makes their experience worse. For now, such JSDoc is kept when it says something the name and type don't, and it stays under the ratchet. Whether to drop it for good, or to let the rule allow JSDoc on exports in `registry/`, is an open question.
-- ESLint doesn't lint CSS, so the rule doesn't cover `app/globals.css` or `app/demo/demo.css`. Comments there are checked by hand in `/delete-comment`.
+- ESLint doesn't lint CSS, so the rule doesn't cover `app/globals.css`. Comments there are checked by hand in `/delete-comment`.
 - Suppressions are counted per file, not per comment. Within a file that is still under its count, an old comment can be swapped for a new one without lint noticing.
 
 ## Where
