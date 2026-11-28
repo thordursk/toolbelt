@@ -70,11 +70,15 @@ export const TOOL_DOCS: Record<string, ToolDoc> = {
   },
 }
 
+export const NEEDS_SHADCN = `It needs shadcn/ui: with no components.json, run \`shadcn@latest init\`. If components.json has no @toolbelt registry, add "registries": { "@toolbelt": "${REGISTRY_URL}" }.`
+
+export const NEEDS_TOOLBELT = `If the project has no toolbelt yet, run shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings with the project's package manager. Create a client component, DevToolbelt, in the toolbelt/ folder that lands in the components folder: <Toolbelt><ToolbeltBar><ToolbeltTools><ToolbeltSeparator /><ToolbeltSettings /></ToolbeltTools></ToolbeltBar></Toolbelt>. Render it last in the root layout's <body>, in development only: {process.env.NODE_ENV === "development" && <DevToolbelt />}`
+
 export const toolPrompt = (name: string, title: string, doc: ToolDoc) =>
   `Add toolbelt's ${title} tool to this project, unless its toolbelt has it already.
 
-1. It needs shadcn/ui: with no components.json, run \`shadcn@latest init\`. If components.json has no @toolbelt registry, add "registries": { "@toolbelt": "${REGISTRY_URL}" }.
+1. ${NEEDS_SHADCN}
 2. With the project's package manager, run shadcn@latest add @toolbelt/${name}. It lands in toolbelt/ in the components folder.
-3. If the project has no toolbelt yet, add @toolbelt/toolbelt @toolbelt/toolbelt-settings the same way. Create a client component, DevToolbelt, in that toolbelt/ folder: <Toolbelt><ToolbeltBar><ToolbeltTools><ToolbeltSeparator /><ToolbeltSettings /></ToolbeltTools></ToolbeltBar></Toolbelt>. Render it last in the root layout's <body>, in development only: {process.env.NODE_ENV === "development" && <DevToolbelt />}
+3. ${NEEDS_TOOLBELT}
 4. Render ${doc.element} in the bar's ToolbeltTools, before the separator, taking exports and import paths from the installed files.${doc.setup ? ` ${doc.setup}` : ""}
 5. Run the typecheck and lint, then tell me what you changed.`

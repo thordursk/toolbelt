@@ -73,6 +73,30 @@ function ToolFigure({
   )
 }
 
+export function ToolRowTrigger({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <SheetTrigger
+      aria-label={label}
+      className="group/row -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 text-left font-medium transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      {children}
+      <ChevronRightIcon
+        aria-hidden="true"
+        className="ml-auto size-4 text-muted-foreground/50 transition-[color,translate] group-hover/row:translate-x-0.5 group-hover/row:text-muted-foreground"
+      />
+    </SheetTrigger>
+  )
+}
+
+export const TOOL_SHEET =
+  "gap-0 data-[side=right]:w-[calc(100%-3rem)] data-[side=right]:sm:max-w-lg"
+
 export function BuiltInToolSheet({
   name,
   children,
@@ -86,17 +110,10 @@ export function BuiltInToolSheet({
   if (!tool || !doc) return children
   return (
     <Sheet>
-      <SheetTrigger
-        aria-label={`About the ${tool.title} tool`}
-        className="group/row -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 text-left font-medium transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
+      <ToolRowTrigger label={`About the ${tool.title} tool`}>
         {children}
-        <ChevronRightIcon
-          aria-hidden="true"
-          className="ml-auto size-4 text-muted-foreground/50 transition-[color,translate] group-hover/row:translate-x-0.5 group-hover/row:text-muted-foreground"
-        />
-      </SheetTrigger>
-      <SheetContent className="gap-0 data-[side=right]:w-[calc(100%-3rem)] data-[side=right]:sm:max-w-lg">
+      </ToolRowTrigger>
+      <SheetContent className={TOOL_SHEET}>
         <SheetHeader className="gap-1.5 p-6 pr-14">
           <SheetTitle className="flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
             {tool.icon}

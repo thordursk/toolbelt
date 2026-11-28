@@ -1,5 +1,7 @@
 import { REGISTRY_URL } from "./site"
 
+export const BUILDING_A_TOOL = `Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. The panel's content can be anything: the project's own components, or the toolbelt's in toolbelt/ui/ with text-xs to match the built-in tools. Use the project's icon library (iconLibrary in components.json) and theme tokens, never fixed colours, radii or fonts.`
+
 export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from a shadcn registry that gathers every devtool into one bar.
 
 1. It needs shadcn/ui: with no components.json, run \`shadcn@latest init\`.
@@ -27,4 +29,4 @@ export const SETUP_PROMPT = `Set up toolbelt in this project: a dev toolbar from
 9. Suggest a few tools for this app, a line each: feature flags, the user or their role, mock data, the API it talks to, locale… Build none until I pick.
 10. Run the typecheck and lint, then tell me what you installed, moved and suggest.
 
-Building a tool, in toolbelt/tools/: <ToolbeltTool id label icon>{content}</ToolbeltTool> gets a button, a window that remembers where it was (display="popover" for quick ones), a place in the settings and the More menu when the bar is full. width and height size it; active dots its button while it changes the page. usePersistedState(key, fallback) keeps state across reloads. A ToolbeltReadout shows a live value in the bar and opens its tool. The panel's content can be anything: the project's own components, or the toolbelt's in toolbelt/ui/ with text-xs to match the built-in tools. Use the project's icon library (iconLibrary in components.json) and theme tokens, never fixed colours, radii or fonts.`
+${BUILDING_A_TOOL}`

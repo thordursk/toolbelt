@@ -1,8 +1,9 @@
-import { DatabaseIcon, FlagIcon, PlusIcon, UserRoundIcon } from "lucide-react"
+import { PlusIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 import { BuiltInToolSheet } from "./built-in-tools"
+import { CUSTOM_TOOLS, CustomToolSheet } from "./custom-tools"
 import { AgentationLogo, ReactQueryLogo, ReactScanLogo } from "./logos"
 import { BUILT_IN_TOOLS, Container, SectionHeading } from "./site"
 
@@ -11,7 +12,11 @@ const JOINED =
 
 const TOOL_GROUPS: {
   label: string
-  tools: { name: string; icon: React.ReactNode; sheet?: string }[]
+  tools: {
+    name: string
+    icon: React.ReactNode
+    sheet?: (row: React.ReactNode) => React.ReactNode
+  }[]
   more?: string
 }[] = [
   {
@@ -19,16 +24,18 @@ const TOOL_GROUPS: {
     tools: BUILT_IN_TOOLS.map((tool) => ({
       name: tool.title,
       icon: tool.icon,
-      sheet: tool.name,
+      sheet: (row) => (
+        <BuiltInToolSheet name={tool.name}>{row}</BuiltInToolSheet>
+      ),
     })),
   },
   {
     label: "Made by you",
-    tools: [
-      { name: "Feature flags", icon: <FlagIcon /> },
-      { name: "Role switcher", icon: <UserRoundIcon /> },
-      { name: "Mock data", icon: <DatabaseIcon /> },
-    ],
+    tools: CUSTOM_TOOLS.map((tool) => ({
+      name: tool.title,
+      icon: tool.icon,
+      sheet: (row) => <CustomToolSheet tool={tool}>{row}</CustomToolSheet>,
+    })),
     more: "Whatever you need",
   },
   {
@@ -72,13 +79,7 @@ export function WhatItIs() {
                       key={tool.name}
                       className="flex items-center gap-3 font-medium"
                     >
-                      {tool.sheet ? (
-                        <BuiltInToolSheet name={tool.sheet}>
-                          {row}
-                        </BuiltInToolSheet>
-                      ) : (
-                        row
-                      )}
+                      {tool.sheet ? tool.sheet(row) : row}
                     </li>
                   )
                 })}
