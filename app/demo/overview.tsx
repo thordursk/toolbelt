@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import {
   Card,
   CardAction,
@@ -13,16 +11,8 @@ import {
 
 import { LineChart, StackedBarChart } from "./charts"
 import { CustomerTable } from "./customers"
-import {
-  CUSTOMERS,
-  PLAN_SERIES,
-  RANGES,
-  STATS,
-  revenueSeries,
-  signupSeries,
-  type RangeId,
-} from "./data"
-import { ICONS, Segmented, Toolbar } from "./parts"
+import { CUSTOMERS, PLAN_SERIES, REVENUE, SIGNUPS, STATS } from "./data"
+import { ICONS } from "./parts"
 
 const dollars = (value: number) =>
   value >= 1000 ? `$${(value / 1000).toFixed(1)}k` : `$${Math.round(value)}`
@@ -59,30 +49,12 @@ function Stat({
 }
 
 export function Overview({ compact }: { compact: boolean }) {
-  const [range, setRange] = React.useState<RangeId>("30d")
-  const revenue = React.useMemo(() => revenueSeries(range), [range])
-  const signups = React.useMemo(() => signupSeries(range), [range])
-  const rangeLabel = RANGES.find((item) => item.id === range)!.label
   const top = [...CUSTOMERS].sort((a, b) => b.mrr - a.mrr).slice(0, 5)
 
   return (
     <div className="flex flex-col gap-6">
-      <Toolbar>
-        <span className="text-sm text-muted-foreground">
-          The last {rangeLabel}
-        </span>
-        <div className="ml-auto">
-          <Segmented
-            label="Range"
-            value={range}
-            options={RANGES.map((item) => ({ id: item.id, label: item.id }))}
-            onChange={setRange}
-          />
-        </div>
-      </Toolbar>
-
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {STATS[range].map((stat) => (
+        {STATS.map((stat) => (
           <Stat key={stat.label} {...stat} />
         ))}
       </div>
@@ -91,20 +63,20 @@ export function Overview({ compact }: { compact: boolean }) {
         <Card className="xl:col-span-3">
           <CardHeader>
             <CardTitle>Revenue</CardTitle>
-            <CardDescription>Daily, the last {rangeLabel}</CardDescription>
+            <CardDescription>Daily, the last 30 days</CardDescription>
           </CardHeader>
           <CardContent>
-            <LineChart data={revenue} format={dollars} label="Revenue" />
+            <LineChart data={REVENUE} format={dollars} label="Revenue" />
           </CardContent>
         </Card>
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>Signups by plan</CardTitle>
-            <CardDescription>The last {rangeLabel}</CardDescription>
+            <CardDescription>The last 30 days</CardDescription>
           </CardHeader>
           <CardContent>
             <StackedBarChart
-              data={signups}
+              data={SIGNUPS}
               series={PLAN_SERIES}
               format={count}
               label="Signups by plan"

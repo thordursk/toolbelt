@@ -13,11 +13,11 @@ import {
 import { cn } from "@/lib/utils"
 
 import { Customers } from "./customers"
-import { ISSUES, PEOPLE, type Issue } from "./data"
+import { ISSUES, type Issue } from "./data"
 import { useFlag } from "./feature-flags"
 import { Issues } from "./issues"
 import { Overview } from "./overview"
-import { ICONS, Person } from "./parts"
+import { ICONS } from "./parts"
 
 const PAGES = [
   { id: "overview", label: "Overview", icon: ICONS.overview },
@@ -42,8 +42,6 @@ function usePage() {
     () => "overview" as const
   )
 }
-
-const ME = PEOPLE.maya
 
 const ITEM =
   "flex h-8 items-center gap-2.5 rounded-md px-2 text-sm [&>svg]:size-4 [&>svg]:shrink-0"
@@ -141,20 +139,11 @@ function Sidebar({ page, open }: { page: PageId; open: number }) {
           />
         ))}
       </Group>
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto">
         <Group>
           <FakeItem icon={ICONS.settings} label="Settings" />
           <FakeItem icon={ICONS.help} label="Help" />
         </Group>
-        <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <Person name={ME.name} />
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-medium">{ME.name}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              {ME.email}
-            </span>
-          </div>
-        </div>
       </div>
     </aside>
   )

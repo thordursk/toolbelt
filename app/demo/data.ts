@@ -1,13 +1,7 @@
-export const RANGES = [
-  { id: "7d", label: "7 days", days: 7, buckets: 7 },
-  { id: "30d", label: "30 days", days: 30, buckets: 15 },
-  { id: "90d", label: "90 days", days: 90, buckets: 13 },
-] as const
-
-export type RangeId = (typeof RANGES)[number]["id"]
-
 const TODAY = Date.UTC(2026, 10, 28)
 const DAY = 24 * 60 * 60 * 1000
+const DAYS = 30
+const BARS = 15
 
 const dayLabel = (daysAgo: number) =>
   new Date(TODAY - daysAgo * DAY).toLocaleDateString("en-US", {
@@ -22,57 +16,34 @@ const wobble = (index: number, seed: number) =>
   Math.sin(index * 0.11 + seed * 0.7) * 0.03
 
 const series = (count: number, base: number, growth: number, seed: number) =>
-  Array.from({ length: count }, (_, index) => {
-    const progress = count === 1 ? 1 : index / (count - 1)
-    return Math.round(base * (1 + growth * progress + wobble(index, seed)))
-  })
+  Array.from({ length: count }, (_, index) =>
+    Math.round(
+      base * (1 + (growth * index) / (count - 1) + wobble(index, seed))
+    )
+  )
 
-export function revenueSeries(range: RangeId) {
-  const { days } = RANGES.find((item) => item.id === range)!
-  const values = series(days, 1600, days / 300, days)
-  return values.map((value, index) => ({
-    label: dayLabel(days - 1 - index),
-    value,
-  }))
-}
+export const REVENUE = series(DAYS, 1600, 0.1, DAYS).map((value, index) => ({
+  label: dayLabel(DAYS - 1 - index),
+  value,
+}))
 
 export const PLAN_SERIES = ["Free", "Pro", "Team"] as const
 
-export function signupSeries(range: RangeId) {
-  const { days, buckets } = RANGES.find((item) => item.id === range)!
-  const size = days / buckets
-  const free = series(buckets, 38 * size, 0.3, 1)
-  const pro = series(buckets, 14 * size, 0.45, 2)
-  const team = series(buckets, 5 * size, 0.6, 3)
-  return free.map((value, index) => ({
-    label: dayLabel(Math.round(days - 1 - index * size)),
-    values: [value, pro[index], team[index]],
-  }))
-}
+const perBar = DAYS / BARS
+const team = series(BARS, 5 * perBar, 0.6, 3)
+const pro = series(BARS, 14 * perBar, 0.45, 2)
 
-export const STATS: Record<
-  RangeId,
-  { label: string; value: string; change: number }[]
-> = {
-  "7d": [
-    { label: "Revenue", value: "$12,480", change: 4.2 },
-    { label: "Active users", value: "2,841", change: 1.8 },
-    { label: "New signups", value: "418", change: -3.1 },
-    { label: "Churn", value: "0.4%", change: -0.1 },
-  ],
-  "30d": [
-    { label: "Revenue", value: "$54,920", change: 12.4 },
-    { label: "Active users", value: "3,912", change: 6.3 },
-    { label: "New signups", value: "1,734", change: 8.9 },
-    { label: "Churn", value: "1.8%", change: -0.4 },
-  ],
-  "90d": [
-    { label: "Revenue", value: "$158,300", change: 21.7 },
-    { label: "Active users", value: "5,206", change: 14.2 },
-    { label: "New signups", value: "4,980", change: 11.5 },
-    { label: "Churn", value: "5.1%", change: 0.6 },
-  ],
-}
+export const SIGNUPS = series(BARS, 38 * perBar, 0.3, 1).map((free, index) => ({
+  label: dayLabel(DAYS - 1 - index * perBar),
+  values: [free, pro[index], team[index]],
+}))
+
+export const STATS = [
+  { label: "Revenue", value: "$54,920", change: 12.4 },
+  { label: "Active users", value: "3,912", change: 6.3 },
+  { label: "New signups", value: "1,734", change: 8.9 },
+  { label: "Churn", value: "1.8%", change: -0.4 },
+]
 
 export const PEOPLE = {
   maya: { name: "Maya Chen", email: "maya@acme.dev" },

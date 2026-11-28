@@ -11,11 +11,11 @@ import { initials } from "./data"
 export const ICONS = {
   overview: (
     <IconPlaceholder
-      lucide="HouseIcon"
-      tabler="IconHome"
-      hugeicons="Home01Icon"
-      phosphor="HouseIcon"
-      remixicon="RiHome5Line"
+      lucide="ChartPieIcon"
+      tabler="IconChartPie"
+      hugeicons="PieChartIcon"
+      phosphor="ChartPieIcon"
+      remixicon="RiPieChartLine"
     />
   ),
   issues: (
