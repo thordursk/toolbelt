@@ -222,6 +222,11 @@ export function DemoTour({
       <div
         aria-hidden="true"
         {...ui}
+        className="pointer-events-none fixed inset-0 z-50 bg-black/50 transition-opacity duration-300 ease-out motion-reduce:transition-none starting:opacity-0"
+      />
+      <div
+        aria-hidden="true"
+        {...ui}
         className="pointer-events-none fixed z-[70] rounded-xl ring-2 ring-foreground/70 ring-offset-2 ring-offset-background transition-[top,left,width,height] duration-300 ease-out motion-reduce:transition-none"
         style={{
           top: box.top - 4,
