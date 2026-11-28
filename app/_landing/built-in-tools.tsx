@@ -83,12 +83,12 @@ export function ToolRowTrigger({
   return (
     <SheetTrigger
       aria-label={label}
-      className="group/row -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 text-left font-medium transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group/row -m-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-3 rounded-lg p-1.5 pr-3 text-left font-medium transition-[background-color,box-shadow] duration-200 ease-out outline-none hover:bg-muted/60 hover:duration-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:duration-0"
     >
       {children}
       <ChevronRightIcon
         aria-hidden="true"
-        className="ml-auto size-4 text-muted-foreground/50 transition-[color,translate] group-hover/row:translate-x-0.5 group-hover/row:text-muted-foreground"
+        className="ml-auto size-4 text-muted-foreground/50 transition-[color,translate] duration-200 ease-out group-hover/row:translate-x-0.5 group-hover/row:text-muted-foreground group-hover/row:duration-0 group-focus-visible/row:text-muted-foreground group-focus-visible/row:duration-0"
       />
     </SheetTrigger>
   )

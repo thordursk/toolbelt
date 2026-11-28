@@ -8,9 +8,9 @@ import { LIBRARY_TOOLS, LibraryToolSheet } from "./library-tools"
 import { BUILT_IN_TOOLS, Container, SectionHeading } from "./site"
 
 const ICON_BOX = cn(
-  "flex size-8 shrink-0 items-center justify-center rounded-lg border text-muted-foreground transition-colors [&>svg]:size-4",
-  "group-hover/row:border-foreground/15 group-hover/row:bg-background group-hover/row:text-foreground dark:group-hover/row:bg-muted",
-  "group-focus-visible/row:border-foreground/15 group-focus-visible/row:bg-background group-focus-visible/row:text-foreground dark:group-focus-visible/row:bg-muted"
+  "flex size-8 shrink-0 items-center justify-center rounded-lg border text-muted-foreground transition-colors duration-200 ease-out [&>svg]:size-4",
+  "group-hover/row:border-foreground/15 group-hover/row:bg-background group-hover/row:text-foreground group-hover/row:duration-0 dark:group-hover/row:bg-muted",
+  "group-focus-visible/row:border-foreground/15 group-focus-visible/row:bg-background group-focus-visible/row:text-foreground group-focus-visible/row:duration-0 dark:group-focus-visible/row:bg-muted"
 )
 
 const JOINED =
