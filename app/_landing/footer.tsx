@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Container, Logo } from "./site"
 
 const LINKS = [
+  { label: "Why", href: "/why" },
   { label: "Docs", href: "/docs" },
   { label: "Demo", href: "/demo" },
 ]

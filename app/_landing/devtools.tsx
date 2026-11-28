@@ -123,6 +123,19 @@ function With() {
   )
 }
 
+export function DevtoolsCompare() {
+  return (
+    <Compare
+      before={<Without />}
+      after={<With />}
+      beforeLabel="Without toolbelt"
+      afterLabel="With toolbelt"
+      url="localhost:3000"
+      className="h-[26rem] sm:aspect-[16/10] sm:h-auto"
+    />
+  )
+}
+
 export function Devtools() {
   return (
     <section id="devtools" className="scroll-mt-14 py-16 sm:py-24">
@@ -131,14 +144,7 @@ export function Devtools() {
           No more devtools fighting over the corners of your page.
         </SectionHeading>
 
-        <Compare
-          before={<Without />}
-          after={<With />}
-          beforeLabel="Without toolbelt"
-          afterLabel="With toolbelt"
-          url="localhost:3000"
-          className="h-[26rem] sm:aspect-[16/10] sm:h-auto"
-        />
+        <DevtoolsCompare />
       </Container>
     </section>
   )

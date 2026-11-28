@@ -12,6 +12,7 @@ import { Container, Logo } from "./site"
 import { ThemeToggle } from "./theme-toggle"
 
 const NAV = [
+  { label: "Why", href: "/why" },
   { label: "Docs", href: "/docs" },
   { label: "Demo", href: "/demo" },
 ]
