@@ -69,9 +69,17 @@ function DemoCorner({ onTour }: { onTour: () => void }) {
         className={cn(
           buttonVariants({ variant: "outline", size: "lg" }),
           PILL,
-          "px-4"
+          "pr-4 pl-3"
         )}
       >
+        <IconPlaceholder
+          lucide="SparklesIcon"
+          tabler="IconSparkles"
+          hugeicons="SparklesIcon"
+          phosphor="SparkleIcon"
+          remixicon="RiSparklingLine"
+          data-icon="inline-start"
+        />
         Tour
       </button>
     </div>
