@@ -507,11 +507,12 @@ type ToolbeltProps = {
 }
 
 function Toolbelt(props: ToolbeltProps) {
-  const inFrame = React.useSyncExternalStore(
+  const inFrame = React.useSyncExternalStore<boolean | null>(
     noSubscription,
     isInToolbeltFrame,
-    () => false
+    () => null
   )
+  if (inFrame === null) return null
   return inFrame ? <InFrame /> : <ToolbeltRoot {...props} />
 }
 

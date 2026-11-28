@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-The toolbelt remembers settings, window positions and tool state in `localStorage`, under a `storageKey` prefix. It's server-rendered inside apps that hydrate, and many hooks read the same keys at once. Storage can be blocked (private modes, sandboxed frames) or full.
+The toolbelt remembers settings, window positions and tool state in `localStorage`, under a `storageKey` prefix. It lives inside apps that render on the server and hydrate, and many hooks read the same keys at once. Storage can be blocked (private modes, sandboxed frames) or full.
 
 ## Decision
 
