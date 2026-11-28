@@ -203,29 +203,10 @@ const initials = (name: string) =>
     .map((part) => part[0])
     .join("")
 
-function Logo() {
-  return (
-    <a href="#" className="flex items-center gap-2 font-semibold">
-      <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-        <IconPlaceholder
-          lucide="SparklesIcon"
-          tabler="IconSparkles"
-          hugeicons="SparklesIcon"
-          phosphor="SparkleIcon"
-          remixicon="RiSparklingLine"
-          className="size-4"
-        />
-      </span>
-      Acme
-    </a>
-  )
-}
-
 function Header() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-6">
-        <Logo />
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
           {NAV.map((item) => (
             <a key={item} href="#" className="hover:text-foreground">
@@ -296,7 +277,7 @@ function ProductShot() {
               key={index}
               className={cn(
                 "flex-1 rounded-t-sm",
-                index === bars.length - 1 ? "bg-chart-1" : "bg-chart-2"
+                index === bars.length - 1 ? "bg-primary" : "bg-chart-2"
               )}
               style={{ height: `${height}%` }}
             />
@@ -558,7 +539,6 @@ function Footer() {
     <footer className="border-t">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-3">
-          <Logo />
           <p className="text-sm text-muted-foreground">
             Live product analytics for teams that ship.
           </p>
@@ -591,7 +571,7 @@ export function Landing() {
   return (
     <>
       <Header />
-      <main data-demo-app="">
+      <main>
         <Hero />
         <Logos />
         <Features />
