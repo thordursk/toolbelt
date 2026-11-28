@@ -22,7 +22,7 @@ import {
   signupSeries,
   type RangeId,
 } from "./data"
-import { ICONS, PageTitle, Segmented } from "./parts"
+import { ICONS, Segmented, Toolbar } from "./parts"
 
 const dollars = (value: number) =>
   value >= 1000 ? `$${(value / 1000).toFixed(1)}k` : `$${Math.round(value)}`
@@ -67,17 +67,19 @@ export function Overview({ compact }: { compact: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageTitle
-        title="Overview"
-        description="How Acme is doing across every workspace."
-      >
-        <Segmented
-          label="Range"
-          value={range}
-          options={RANGES.map((item) => ({ id: item.id, label: item.id }))}
-          onChange={setRange}
-        />
-      </PageTitle>
+      <Toolbar>
+        <span className="text-sm text-muted-foreground">
+          The last {rangeLabel}
+        </span>
+        <div className="ml-auto">
+          <Segmented
+            label="Range"
+            value={range}
+            options={RANGES.map((item) => ({ id: item.id, label: item.id }))}
+            onChange={setRange}
+          />
+        </div>
+      </Toolbar>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {STATS[range].map((stat) => (

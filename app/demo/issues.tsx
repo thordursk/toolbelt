@@ -15,7 +15,7 @@ import {
   type IssueStatus,
   type Priority,
 } from "./data"
-import { ICONS, PageTitle, Person, Segmented } from "./parts"
+import { ICONS, Person, Segmented, Toolbar } from "./parts"
 
 const CYCLE: IssueStatus[] = ["backlog", "todo", "in-progress", "done"]
 
@@ -393,17 +393,14 @@ export function Issues({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageTitle
-        title="Issues"
-        description="What the engineering team is working on."
-      >
+      <Toolbar>
         <Segmented
           label="Show"
           value={view}
           options={VIEWS}
           onChange={setView}
         />
-        <Button size="sm" onClick={create}>
+        <Button size="sm" onClick={create} className="ml-auto">
           <IconPlaceholder
             lucide="PlusIcon"
             tabler="IconPlus"
@@ -414,7 +411,7 @@ export function Issues({
           />
           New issue
         </Button>
-      </PageTitle>
+      </Toolbar>
       {board ? (
         <IssueBoard issues={shown} compact={compact} onAdvance={advance} />
       ) : (

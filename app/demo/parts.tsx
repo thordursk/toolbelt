@@ -45,6 +45,51 @@ export const ICONS = {
       remixicon="RiSettings3Line"
     />
   ),
+  inbox: (
+    <IconPlaceholder
+      lucide="InboxIcon"
+      tabler="IconInbox"
+      hugeicons="InboxIcon"
+      phosphor="TrayIcon"
+      remixicon="RiInboxLine"
+    />
+  ),
+  me: (
+    <IconPlaceholder
+      lucide="CircleUserIcon"
+      tabler="IconUserCircle"
+      hugeicons="UserCircleIcon"
+      phosphor="UserCircleIcon"
+      remixicon="RiUserLine"
+    />
+  ),
+  reports: (
+    <IconPlaceholder
+      lucide="BarChart3Icon"
+      tabler="IconChartBar"
+      hugeicons="ChartBarLineIcon"
+      phosphor="ChartBarIcon"
+      remixicon="RiBarChartLine"
+    />
+  ),
+  billing: (
+    <IconPlaceholder
+      lucide="CreditCardIcon"
+      tabler="IconCreditCard"
+      hugeicons="CreditCardIcon"
+      phosphor="CreditCardIcon"
+      remixicon="RiBankCardLine"
+    />
+  ),
+  help: (
+    <IconPlaceholder
+      lucide="CircleHelpIcon"
+      tabler="IconHelpCircle"
+      hugeicons="HelpCircleIcon"
+      phosphor="QuestionIcon"
+      remixicon="RiQuestionLine"
+    />
+  ),
   search: (
     <IconPlaceholder
       lucide="SearchIcon"
@@ -110,26 +155,8 @@ export const ICONS = {
   ),
 }
 
-export function PageTitle({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children?: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      {children && (
-        <div className="flex flex-wrap items-center gap-2">{children}</div>
-      )}
-    </div>
-  )
+export function Toolbar({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-2">{children}</div>
 }
 
 export function Segmented<T extends string>({

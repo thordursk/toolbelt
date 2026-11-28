@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 import { CUSTOMERS, type CustomerStatus, type Plan } from "./data"
-import { ICONS, PageTitle, Segmented, Table } from "./parts"
+import { ICONS, Segmented, Table } from "./parts"
 
 const money = (value: number) =>
   value === 0 ? "—" : `$${value.toLocaleString("en-US")}`
@@ -100,10 +100,6 @@ export function Customers({ compact }: { compact: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageTitle
-        title="Customers"
-        description="Every workspace on Acme, their plan and what they pay."
-      />
       <Card className="gap-0 py-0">
         <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex h-8 w-full items-center gap-2 rounded-lg border bg-transparent px-2.5 text-muted-foreground focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 sm:w-64 dark:bg-input/30 [&>svg]:size-4">
