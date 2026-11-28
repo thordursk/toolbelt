@@ -93,9 +93,6 @@ const TEAMS = ["Engineering", "Design", "Growth"]
 function Sidebar({ page, open }: { page: PageId; open: number }) {
   return (
     <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col gap-5 overflow-y-auto p-3 text-sidebar-foreground md:flex">
-      <div className="flex h-8 items-center px-2 text-sm font-semibold">
-        Acme
-      </div>
       <Group>
         <FakeItem icon={ICONS.inbox} label="Inbox" count={3} />
         <FakeItem icon={ICONS.me} label="My issues" />
@@ -180,8 +177,6 @@ function TopBar({ page }: { page: PageId }) {
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <span className="text-sm text-muted-foreground">Acme</span>
-      <span className="text-sm text-muted-foreground/50">/</span>
       <span className="text-sm font-medium">{current.label}</span>
       <div className="ml-auto flex items-center gap-1">
         <Button variant="ghost" size="icon-sm" aria-label="Search">

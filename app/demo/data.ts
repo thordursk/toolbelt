@@ -46,11 +46,11 @@ export const STATS = [
 ]
 
 export const PEOPLE = {
-  maya: { name: "Maya Chen", email: "maya@acme.dev" },
-  leo: { name: "Leo Park", email: "leo@acme.dev" },
-  sara: { name: "Sara Okafor", email: "sara@acme.dev" },
-  jonas: { name: "Jonas Weber", email: "jonas@acme.dev" },
-  ines: { name: "Inês Duarte", email: "ines@acme.dev" },
+  maya: { name: "Maya Chen" },
+  leo: { name: "Leo Park" },
+  sara: { name: "Sara Okafor" },
+  jonas: { name: "Jonas Weber" },
+  ines: { name: "Inês Duarte" },
 } as const
 
 export type PersonId = keyof typeof PEOPLE

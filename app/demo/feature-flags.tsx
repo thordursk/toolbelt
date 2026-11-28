@@ -33,7 +33,7 @@ type FlagId = (typeof FLAGS)[number]["id"]
 type Overrides = Partial<Record<FlagId, boolean>>
 
 function useOverrides() {
-  return usePersistedState<Overrides>("acme:app-flags", {})
+  return usePersistedState<Overrides>("demo:flags", {})
 }
 
 function useFlag(id: FlagId) {
