@@ -222,7 +222,7 @@ export function DemoApp() {
   ).length
 
   return (
-    <div className="flex min-h-svh bg-background text-foreground md:bg-sidebar">
+    <div className="flex min-h-svh bg-background text-foreground md:bg-sidebar md:dark:bg-[color-mix(in_oklch,var(--background),black_25%)]">
       <Sidebar page={page} open={open} />
       <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-xl md:border md:shadow-xs">
         <TopBar page={page} />

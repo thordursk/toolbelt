@@ -15,7 +15,7 @@ const money = (value: number) =>
 const STATUS_DOT: Record<CustomerStatus, string> = {
   Active: "bg-foreground",
   Trial: "bg-foreground/35",
-  "Past due": "bg-destructive",
+  "Past due": "border border-foreground",
 }
 
 export function CustomerTable({
