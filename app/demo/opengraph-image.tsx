@@ -51,6 +51,7 @@ function DemoWindow() {
           flexDirection: "column",
           width: 440,
           height: 380,
+          opacity: 0.4,
           borderRadius: 20,
           border: `1px solid ${COLOR.border}`,
           background: COLOR.surface,
