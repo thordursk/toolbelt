@@ -26,7 +26,7 @@ function Row({ width, locked = false }: { width: number; locked?: boolean }) {
 
 function Message({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-1.5 text-muted-foreground">
+    <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-4 text-center text-muted-foreground">
       <Icon className="size-4" />
       <span className="text-[0.625rem]">{text}</span>
     </div>
@@ -95,7 +95,7 @@ export function StatesFigure() {
       <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10">
         {STATES.map((state) => (
           <div key={state.label} className="flex flex-col gap-3.5">
-            <div className="flex h-36 items-center justify-center">
+            <div className="flex flex-1 items-end justify-center">
               <div
                 className={cn(
                   "flex flex-col overflow-hidden rounded-lg border bg-background shadow-xs",
