@@ -11,6 +11,9 @@ import { SETUP_PROMPT } from "./setup-prompt"
 import { Container, Logo } from "./site"
 import { ThemeToggle } from "./theme-toggle"
 
+const ENTER =
+  "animate-in fade-in slide-in-from-bottom-3 blur-in-[6px] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] fill-mode-backwards motion-reduce:animate-none"
+
 const NAV = [
   { label: "Why", href: "/why" },
   { label: "Docs", href: "/docs" },
@@ -52,7 +55,7 @@ export function Hero() {
     <section className="relative -mt-(--header-height) overflow-hidden pt-(--header-height)">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] dot-grid"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] animate-in dot-grid duration-1000 fill-mode-backwards fade-in motion-reduce:animate-none"
         style={{
           backgroundPosition: "center top",
           maskImage:
@@ -61,14 +64,31 @@ export function Hero() {
       />
 
       <Container className="flex flex-col items-center pt-20 pb-16 text-center sm:pt-32 sm:pb-24">
-        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+        <h1
+          className={cn(
+            "max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl",
+            ENTER
+          )}
+        >
           All your devtools in one place
         </h1>
-        <p className="mt-6 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
+        <p
+          className={cn(
+            "mt-6 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg",
+            ENTER,
+            "delay-100"
+          )}
+        >
           One bar, all your tools, one click away.
         </p>
 
-        <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
+        <div
+          className={cn(
+            "mt-10 flex flex-col items-center gap-3 sm:flex-row",
+            ENTER,
+            "delay-200"
+          )}
+        >
           <CopyPromptButton
             text={SETUP_PROMPT}
             label="Copy setup prompt"
@@ -90,7 +110,7 @@ export function Hero() {
           </Link>
         </div>
 
-        <div className="mt-16 w-full sm:mt-24">
+        <div className={cn("mt-16 w-full sm:mt-24", ENTER, "delay-350")}>
           <BarParts glow />
         </div>
       </Container>
