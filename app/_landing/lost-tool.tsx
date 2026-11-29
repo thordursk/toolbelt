@@ -35,14 +35,14 @@ function Row({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+    <div className="flex items-center justify-between gap-4 px-3.5 py-2.5 text-xs">
       <span className="text-muted-foreground">{label}</span>
       {children}
     </div>
   )
 }
 
-const Divider = () => <span className="h-5 w-px shrink-0 bg-border" />
+const Divider = () => <span className="h-4 w-px shrink-0 bg-border" />
 
 export function LostTool() {
   const pathname = usePathname()
@@ -59,10 +59,10 @@ export function LostTool() {
   }, [on])
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="w-full max-w-xs overflow-hidden rounded-2xl border bg-popover text-left text-popover-foreground shadow-lg">
-        <div className="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium">
-          <RouteIcon className="size-4 text-muted-foreground" />
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="w-full max-w-60 overflow-hidden rounded-xl border bg-popover text-left text-popover-foreground shadow-lg">
+        <div className="flex items-center gap-2 border-b px-3.5 py-2.5 text-xs font-medium">
+          <RouteIcon className="size-3.5 text-muted-foreground" />
           Route
         </div>
         <Row label="Path">
@@ -72,13 +72,14 @@ export function LostTool() {
         </Row>
         <Row label="Status">
           <span className="flex items-center gap-2 font-mono text-xs text-foreground">
-            <span className="size-2 rounded-full bg-red-500" />
+            <span className="size-1.5 rounded-full bg-red-500" />
             404
           </span>
         </Row>
         <div className="border-t">
           <Row label="Page exists">
             <Switch
+              size="sm"
               checked={on}
               onCheckedChange={(checked) => checked && setOn(true)}
               aria-label="Page exists"
@@ -86,7 +87,7 @@ export function LostTool() {
           </Row>
           <p
             aria-live="polite"
-            className="px-4 pb-3 text-xs text-muted-foreground"
+            className="px-3.5 pb-2.5 text-[0.6875rem] text-muted-foreground"
           >
             {on ? "Flipping…" : EXCUSES[tries]}
           </p>
@@ -96,16 +97,16 @@ export function LostTool() {
       <div
         aria-hidden="true"
         className={cn(
-          "flex h-14 items-center gap-1.5 border bg-background p-2 font-mono text-sm text-muted-foreground shadow-lg",
+          "flex h-11 items-center gap-1 border bg-background p-1.5 font-mono text-xs text-muted-foreground shadow-lg",
           DOCK_SHAPE
         )}
       >
-        <span className="flex h-10 w-5 shrink-0 items-center justify-center text-muted-foreground/60 [&>svg]:size-4">
+        <span className="flex h-8 w-4 shrink-0 items-center justify-center text-muted-foreground/60 [&>svg]:size-3.5">
           <GripVerticalIcon />
         </span>
         <Divider />
-        <span className="flex h-10 items-center gap-2 px-3 whitespace-nowrap">
-          <span className="size-2 rounded-full bg-red-500" />
+        <span className="flex h-8 items-center gap-1.5 px-2.5 whitespace-nowrap">
+          <span className="size-1.5 rounded-full bg-red-500" />
           <span className="text-foreground">404</span>
         </span>
         <Divider />
@@ -115,18 +116,18 @@ export function LostTool() {
               <span
                 key={index}
                 className={cn(
-                  "flex size-[2.375rem] items-center justify-center",
+                  "flex size-8 items-center justify-center",
                   index === 3 && "bg-muted text-foreground",
                   BUTTON_SHAPE
                 )}
               >
-                <Icon className="size-5" />
+                <Icon className="size-4" />
               </span>
             )
           )}
         </div>
         <Divider />
-        <span className="flex size-[2.375rem] shrink-0 items-center justify-center [&>svg]:size-5">
+        <span className="flex size-8 shrink-0 items-center justify-center [&>svg]:size-4">
           <EllipsisVerticalIcon />
         </span>
       </div>
