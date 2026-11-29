@@ -100,7 +100,7 @@ export function StatesFigure() {
                 className={cn(
                   "flex flex-col overflow-hidden rounded-lg border bg-background shadow-xs",
                   state.phone
-                    ? "h-32 w-16 rounded-xl"
+                    ? "aspect-[1/2] w-[37.5%] max-w-[66px] rounded-xl"
                     : "aspect-[4/3] w-full max-w-44"
                 )}
               >
