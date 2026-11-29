@@ -19,7 +19,7 @@ function Toggle({ on }: { on: boolean }) {
         height: 20,
         padding: 2,
         borderRadius: 999,
-        background: on ? COLOR.foreground : "#d4d4d4",
+        background: on ? COLOR.foreground : COLOR.raised,
       }}
     >
       <div
@@ -53,8 +53,7 @@ function DemoWindow() {
           height: 380,
           borderRadius: 20,
           border: `1px solid ${COLOR.border}`,
-          background: COLOR.background,
-          boxShadow: "0 10px 15px -3px rgba(0,0,0,0.08)",
+          background: COLOR.surface,
           overflow: "hidden",
         }}
       >
@@ -136,9 +135,8 @@ function DemoWindow() {
           padding: 18,
           borderRadius: 18,
           border: `1px solid ${COLOR.border}`,
-          background: COLOR.background,
-          boxShadow:
-            "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)",
+          background: COLOR.surface,
+          boxShadow: "0 20px 40px -12px rgba(0,0,0,0.8)",
         }}
       >
         <span style={{ fontSize: 16, fontWeight: 500 }}>Feature flags</span>
@@ -175,11 +173,5 @@ function DemoWindow() {
 }
 
 export default function Image() {
-  return renderPageImage({
-    eyebrow: "Live demo",
-    title: "Try the live demo",
-    description:
-      "The built-in tools and a feature flags tool of the app's own.",
-    visual: <DemoWindow />,
-  })
+  return renderPageImage({ title: "Live demo", visual: <DemoWindow /> })
 }

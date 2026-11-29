@@ -32,9 +32,8 @@ function States() {
                 justifyContent: "center",
                 padding: "8px 0",
                 borderRadius: 999,
-                background: index === 0 ? COLOR.background : "transparent",
+                background: index === 0 ? COLOR.raised : "transparent",
                 color: index === 0 ? COLOR.foreground : COLOR.mutedForeground,
-                boxShadow: index === 0 ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
               }}
             >
               {state}
@@ -65,10 +64,5 @@ function States() {
 }
 
 export default function Image() {
-  return renderPageImage({
-    eyebrow: "Why toolbelt",
-    title: "Agents write the code. You still have to check it.",
-    description: "Every state, every flow, one click away.",
-    visual: <States />,
-  })
+  return renderPageImage({ title: "Why toolbelt", visual: <States /> })
 }

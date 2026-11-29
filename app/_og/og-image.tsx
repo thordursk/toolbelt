@@ -4,16 +4,18 @@ export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
 const COLOR = {
-  background: "#ffffff",
-  foreground: "#0a0a0a",
-  muted: "#f5f5f5",
-  mutedForeground: "#737373",
-  border: "#e5e5e5",
+  background: "#0a0a0a",
+  surface: "#171717",
+  raised: "#3a3a3a",
+  foreground: "#fafafa",
+  muted: "#262626",
+  mutedForeground: "#a1a1a1",
+  faint: "#525252",
+  border: "rgba(255,255,255,0.1)",
   green: "#10b981",
 }
 
-const SHADOW =
-  "0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.08)"
+const SHADOW = "0 20px 40px -12px rgba(0,0,0,0.8), 0 0 0 1px rgba(0,0,0,0.4)"
 
 const FONT_CSS =
   "https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;500&family=Geist+Mono:wght@400"
@@ -238,7 +240,7 @@ export function Bar({
         padding: 8 * scale,
         borderRadius: 22 * scale,
         border: `1px solid ${COLOR.border}`,
-        background: COLOR.background,
+        background: COLOR.surface,
         boxShadow: SHADOW,
         fontFamily: "Geist Mono",
         fontSize: 14 * scale,
@@ -248,7 +250,7 @@ export function Bar({
       <div
         style={{ display: "flex", width: 20 * scale, justifyContent: "center" }}
       >
-        <Icon name="grip" size={16 * scale} color="#a3a3a3" />
+        <Icon name="grip" size={16 * scale} color={COLOR.faint} />
       </div>
       <Divider scale={scale} />
       <div
@@ -330,7 +332,7 @@ export function Card({
         padding,
         borderRadius: 24,
         border: `1px solid ${COLOR.border}`,
-        background: COLOR.background,
+        background: COLOR.surface,
         boxShadow: SHADOW,
       }}
     >
@@ -355,7 +357,7 @@ export function Skeleton({
         width,
         height,
         borderRadius: 999,
-        background: strong ? "#d4d4d4" : COLOR.muted,
+        background: strong ? COLOR.raised : COLOR.muted,
       }}
     />
   )
@@ -373,7 +375,7 @@ function Backdrop() {
     >
       <defs>
         <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-          <circle cx="12" cy="12" r="1.5" fill="rgba(10,10,10,0.16)" />
+          <circle cx="12" cy="12" r="1.5" fill="rgba(255,255,255,0.1)" />
         </pattern>
         <radialGradient id="fade" cx="50%" cy="0%" r="75%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
@@ -453,59 +455,24 @@ export function renderHomeImage({
 }
 
 export function renderPageImage({
-  eyebrow,
   title,
-  description,
   visual,
 }: {
-  eyebrow: string
   title: string
-  description: string
   visual: React.ReactNode
 }) {
   return render(
     <div
       style={{
         display: "flex",
+        alignItems: "center",
         width: "100%",
-        padding: "64px 72px",
-        gap: 56,
+        padding: "0 72px",
+        gap: 48,
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: 560,
-          flexShrink: 0,
-        }}
-      >
-        <Wordmark />
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <span
-            style={{
-              fontWeight: 500,
-              fontSize: 26,
-              color: COLOR.mutedForeground,
-            }}
-          >
-            {eyebrow}
-          </span>
-          <div style={{ display: "flex", marginTop: 16 }}>
-            <Headline text={title} size={64} />
-          </div>
-          <span
-            style={{
-              marginTop: 24,
-              fontSize: 28,
-              lineHeight: 1.35,
-              color: COLOR.mutedForeground,
-            }}
-          >
-            {description}
-          </span>
-        </div>
+      <div style={{ display: "flex", width: 420, flexShrink: 0 }}>
+        <Headline text={title} size={88} />
       </div>
       <div
         style={{

@@ -4,7 +4,7 @@ export { contentType, size } from "../_og/og-image"
 
 export const alt = "toolbelt docs: how toolbelt works"
 
-const FILES = ["toolbelt.tsx", "performance.tsx", "viewport.tsx"]
+const FILES = ["toolbelt.tsx", "viewport.tsx"]
 
 function Install() {
   return (
@@ -44,10 +44,5 @@ function Install() {
 }
 
 export default function Image() {
-  return renderPageImage({
-    eyebrow: "Docs",
-    title: "How toolbelt works",
-    description: "The built-in tools, your own, and the ones you already use.",
-    visual: <Install />,
-  })
+  return renderPageImage({ title: "Docs", visual: <Install /> })
 }
