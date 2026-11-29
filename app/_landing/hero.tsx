@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 
 import { BarParts } from "./bar-parts"
 import { HeaderShell } from "./header-shell"
+import { GitHubLink } from "./github-link"
 import { CopyPromptButton } from "./prompt-card"
 import { SETUP_PROMPT } from "./setup-prompt"
 import { Container, Logo } from "./site"
@@ -40,7 +41,10 @@ export function SiteHeader() {
               </Link>
             ))}
           </div>
-          <ThemeToggle />
+          <div className="flex items-center">
+            <GitHubLink />
+            <ThemeToggle />
+          </div>
         </nav>
       </HeaderShell>
     </header>

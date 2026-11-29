@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { GITHUB_URL } from "./github-link"
 import { Container, Logo } from "./site"
 
 const LINKS = [
@@ -30,6 +31,14 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-foreground"
+          >
+            GitHub
+          </a>
         </div>
         <p className="flex items-center gap-2">
           Made by
