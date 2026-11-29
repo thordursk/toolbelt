@@ -61,6 +61,9 @@ export function Hero() {
       />
 
       <Container className="flex flex-col items-center pt-20 pb-16 text-center sm:pt-32 sm:pb-24">
+        <span className="mb-6 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground sm:text-sm">
+          A shadcn registry for React
+        </span>
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
           All your devtools in one place
         </h1>
