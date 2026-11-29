@@ -64,7 +64,7 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
   },
   {
     label: "Something broke",
-    screen: <Message icon={CircleAlertIcon} text="Couldn't load projects" />,
+    screen: <Message icon={CircleAlertIcon} text="Couldn't load" />,
   },
   {
     label: "Signed in as a guest",
