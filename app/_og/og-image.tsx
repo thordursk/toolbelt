@@ -467,12 +467,26 @@ export function renderPageImage({
     <div
       style={{
         display: "flex",
+        position: "relative",
         alignItems: "center",
         width: "100%",
         padding: "0 72px",
         gap: 48,
       }}
     >
+      <span
+        style={{
+          position: "absolute",
+          top: 56,
+          left: 72,
+          fontFamily: "Outfit",
+          fontWeight: 600,
+          fontSize: 28,
+          color: COLOR.faint,
+        }}
+      >
+        toolbelt
+      </span>
       <div
         style={{
           display: "flex",
