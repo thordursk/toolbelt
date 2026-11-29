@@ -91,15 +91,15 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
 
 export function StatesFigure() {
   return (
-    <figure className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/30 dot-grid p-3 sm:grid-cols-3 sm:p-4">
+    <figure className="flex flex-col gap-8 sm:gap-10">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10">
         {STATES.map((state) => (
-          <div key={state.label} className="flex flex-col gap-2">
+          <div key={state.label} className="flex flex-col gap-3.5">
             <div className="flex h-32 justify-center">
               <div
                 className={cn(
                   "flex flex-col overflow-hidden rounded-lg border bg-background shadow-xs",
-                  state.phone ? "w-16 rounded-xl" : "w-full"
+                  state.phone ? "w-16 rounded-xl" : "w-full max-w-40"
                 )}
               >
                 <div className="flex h-5 shrink-0 items-center gap-1 border-b px-2">
