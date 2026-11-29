@@ -95,11 +95,13 @@ export function StatesFigure() {
       <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-10">
         {STATES.map((state) => (
           <div key={state.label} className="flex flex-col gap-3.5">
-            <div className="flex h-32 justify-center">
+            <div className="flex h-36 items-center justify-center">
               <div
                 className={cn(
                   "flex flex-col overflow-hidden rounded-lg border bg-background shadow-xs",
-                  state.phone ? "w-16 rounded-xl" : "w-full max-w-40"
+                  state.phone
+                    ? "h-32 w-16 rounded-xl"
+                    : "aspect-[4/3] w-full max-w-44"
                 )}
               >
                 <div className="flex h-5 shrink-0 items-center gap-1 border-b px-2">
