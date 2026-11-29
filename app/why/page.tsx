@@ -44,9 +44,10 @@ export default function WhyPage() {
 
             <p>
               Coding agents can build a feature in minutes and even click
-              through it themselves. But someone still has to use the app the
-              way your users will. That&apos;s you, and there&apos;s more to
-              check than ever.
+              through it themselves. But someone still has to use it the way
+              your users will: go through every state and every flow, and
+              judge whether it actually feels right. That&apos;s you, and
+              there&apos;s more to check than ever.
             </p>
 
             <H2>One feature, many states</H2>
