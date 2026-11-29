@@ -43,10 +43,10 @@ export default function WhyPage() {
             </header>
 
             <p>
-              Coding agents can build a feature in minutes, but they can&apos;t
-              see the screen the way your users do. Someone still has to open
-              the app and check it. That&apos;s you, and there&apos;s more to
-              check than ever.
+              Coding agents can build a feature in minutes and open it in a
+              browser to check their own work. You should still look too: you
+              use the app the way your users do, so you catch things an agent
+              won&apos;t. And there&apos;s more to check than ever.
             </p>
 
             <H2>One feature, many states</H2>
