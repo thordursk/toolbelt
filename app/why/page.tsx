@@ -89,7 +89,10 @@ export default function WhyPage() {
             <div className="my-8 sm:my-12">
               <ReviewFigure />
             </div>
-            <p>Every step is a click, not a detour.</p>
+            <p>
+              Every step is a click, not a detour. This is just one way to
+              work. Your team&apos;s tools and steps will look different.
+            </p>
 
             <aside className="mt-12 flex flex-col gap-5">
               <div className="flex flex-col gap-2">
