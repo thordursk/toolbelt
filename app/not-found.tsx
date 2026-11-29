@@ -24,7 +24,7 @@ export default function NotFound() {
             404
           </span>
           <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-            This page isn&apos;t in the belt
+            This page isn&apos;t in your toolbelt
           </h1>
           <p className="mt-6 max-w-md text-base text-pretty text-muted-foreground sm:text-lg">
             We checked every state. This one&apos;s just missing.
