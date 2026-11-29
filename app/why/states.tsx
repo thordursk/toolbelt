@@ -11,22 +11,42 @@ function Row({
   width,
   locked = false,
   bare = false,
+  dense = false,
 }: {
   width: number
   locked?: boolean
   bare?: boolean
+  dense?: boolean
 }) {
   return (
-    <div className="flex items-center gap-1.5 border-t px-2 py-1.5 first:border-t-0">
-      <span className="size-2 shrink-0 rounded-full bg-muted-foreground/25" />
+    <div
+      className={cn(
+        "flex items-center gap-1.5 border-t px-2 first:border-t-0",
+        dense ? "py-0.5" : "py-1.5"
+      )}
+    >
       <span
-        className="h-1 rounded-full bg-foreground/25"
+        className={cn(
+          "shrink-0 rounded-full bg-muted-foreground/25",
+          dense ? "size-1" : "size-2"
+        )}
+      />
+      <span
+        className={cn(
+          "rounded-full bg-foreground/25",
+          dense ? "h-[3px]" : "h-1"
+        )}
         style={{ width: `${width}%` }}
       />
       {bare ? null : locked ? (
         <LockIcon className="ml-auto size-2.5 shrink-0 text-muted-foreground/60" />
       ) : (
-        <span className="ml-auto h-1 w-5 shrink-0 rounded-full bg-muted-foreground/20" />
+        <span
+          className={cn(
+            "ml-auto w-5 shrink-0 rounded-full bg-muted-foreground/20",
+            dense ? "h-[3px]" : "h-1"
+          )}
+        />
       )}
     </div>
   )
@@ -64,9 +84,11 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
     label: "Lots of data",
     screen: (
       <div>
-        {[55, 40, 62, 48, 35, 58, 44, 52].map((width) => (
-          <Row key={width} width={width} />
-        ))}
+        {[55, 40, 62, 48, 35, 58, 44, 52, 66, 38, 50, 60, 42, 56, 46, 64].map(
+          (width) => (
+            <Row key={width} width={width} dense />
+          )
+        )}
       </div>
     ),
   },
