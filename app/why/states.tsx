@@ -10,33 +10,23 @@ import { cn } from "@/lib/utils"
 function Row({
   width,
   locked = false,
-  compact = false,
+  bare = false,
 }: {
   width: number
   locked?: boolean
-  compact?: boolean
+  bare?: boolean
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-center border-t first:border-t-0",
-        compact ? "gap-1 px-1.5 py-1.5" : "gap-2 px-2.5 py-2"
-      )}
-    >
+    <div className="flex items-center gap-1.5 border-t px-2 py-1.5 first:border-t-0">
+      <span className="size-2 shrink-0 rounded-full bg-muted-foreground/25" />
       <span
-        className={cn(
-          "shrink-0 rounded-full bg-muted-foreground/25",
-          compact ? "size-2" : "size-3"
-        )}
-      />
-      <span
-        className="h-1.5 rounded-full bg-foreground/25"
+        className="h-1 rounded-full bg-foreground/25"
         style={{ width: `${width}%` }}
       />
-      {compact ? null : locked ? (
-        <LockIcon className="ml-auto size-3 shrink-0 text-muted-foreground/60" />
+      {bare ? null : locked ? (
+        <LockIcon className="ml-auto size-2.5 shrink-0 text-muted-foreground/60" />
       ) : (
-        <span className="ml-auto h-1.5 w-6 shrink-0 rounded-full bg-muted-foreground/20" />
+        <span className="ml-auto h-1 w-5 shrink-0 rounded-full bg-muted-foreground/20" />
       )}
     </div>
   )
@@ -59,11 +49,11 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
   {
     label: "Loading",
     screen: (
-      <div className="flex flex-col gap-2 p-2.5">
-        {[70, 50, 60].map((width) => (
+      <div className="flex flex-col gap-1.5 p-2">
+        {[70, 50, 60, 40].map((width) => (
           <span
             key={width}
-            className="h-3 animate-pulse rounded bg-muted motion-reduce:animate-none"
+            className="h-2 animate-pulse rounded bg-muted motion-reduce:animate-none"
             style={{ width: `${width}%` }}
           />
         ))}
@@ -74,7 +64,7 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
     label: "Lots of data",
     screen: (
       <div>
-        {[55, 40, 62, 48, 35, 58].map((width) => (
+        {[55, 40, 62, 48, 35, 58, 44, 52].map((width) => (
           <Row key={width} width={width} />
         ))}
       </div>
@@ -100,7 +90,7 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
     screen: (
       <div>
         {[70, 55, 80, 60, 45, 65].map((width) => (
-          <Row key={width} width={width} compact />
+          <Row key={width} width={width} bare />
         ))}
       </div>
     ),
