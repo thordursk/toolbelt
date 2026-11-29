@@ -7,15 +7,33 @@ import {
 
 import { cn } from "@/lib/utils"
 
-function Row({ width, locked = false }: { width: number; locked?: boolean }) {
+function Row({
+  width,
+  locked = false,
+  compact = false,
+}: {
+  width: number
+  locked?: boolean
+  compact?: boolean
+}) {
   return (
-    <div className="flex items-center gap-2 border-t px-2.5 py-2 first:border-t-0">
-      <span className="size-3 shrink-0 rounded-full bg-muted-foreground/25" />
+    <div
+      className={cn(
+        "flex items-center border-t first:border-t-0",
+        compact ? "gap-1 px-1.5 py-1.5" : "gap-2 px-2.5 py-2"
+      )}
+    >
+      <span
+        className={cn(
+          "shrink-0 rounded-full bg-muted-foreground/25",
+          compact ? "size-2" : "size-3"
+        )}
+      />
       <span
         className="h-1.5 rounded-full bg-foreground/25"
         style={{ width: `${width}%` }}
       />
-      {locked ? (
+      {compact ? null : locked ? (
         <LockIcon className="ml-auto size-3 shrink-0 text-muted-foreground/60" />
       ) : (
         <span className="ml-auto h-1.5 w-6 shrink-0 rounded-full bg-muted-foreground/20" />
@@ -81,8 +99,8 @@ const STATES: { label: string; screen: React.ReactNode; phone?: boolean }[] = [
     phone: true,
     screen: (
       <div>
-        {[70, 55, 80, 60].map((width) => (
-          <Row key={width} width={width} />
+        {[70, 55, 80, 60, 45, 65].map((width) => (
+          <Row key={width} width={width} compact />
         ))}
       </div>
     ),
@@ -100,7 +118,7 @@ export function StatesFigure() {
                 className={cn(
                   "flex flex-col overflow-hidden rounded-lg border bg-background shadow-xs",
                   state.phone
-                    ? "aspect-[1/2] w-[37.5%] max-w-[66px] rounded-xl"
+                    ? "aspect-[1/2] w-[37.5%] max-w-[66px]"
                     : "aspect-[4/3] w-full max-w-44"
                 )}
               >
