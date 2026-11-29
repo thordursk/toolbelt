@@ -456,9 +456,11 @@ export function renderHomeImage({
 
 export function renderPageImage({
   title,
+  description,
   visual,
 }: {
   title: string
+  description: string
   visual: React.ReactNode
 }) {
   return render(
@@ -471,8 +473,25 @@ export function renderPageImage({
         gap: 48,
       }}
     >
-      <div style={{ display: "flex", width: 420, flexShrink: 0 }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: 420,
+          flexShrink: 0,
+        }}
+      >
         <Headline text={title} size={88} />
+        <span
+          style={{
+            marginTop: 24,
+            fontSize: 30,
+            lineHeight: 1.35,
+            color: COLOR.mutedForeground,
+          }}
+        >
+          {description}
+        </span>
       </div>
       <div
         style={{

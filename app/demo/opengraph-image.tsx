@@ -173,5 +173,9 @@ function DemoWindow() {
 }
 
 export default function Image() {
-  return renderPageImage({ title: "Live demo", visual: <DemoWindow /> })
+  return renderPageImage({
+    title: "Live demo",
+    description: "Try it on a made-up app.",
+    visual: <DemoWindow />,
+  })
 }

@@ -44,5 +44,9 @@ function Install() {
 }
 
 export default function Image() {
-  return renderPageImage({ title: "Docs", visual: <Install /> })
+  return renderPageImage({
+    title: "Docs",
+    description: "Built-in tools, your own, and the ones you use.",
+    visual: <Install />,
+  })
 }

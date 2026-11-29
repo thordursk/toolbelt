@@ -64,5 +64,9 @@ function States() {
 }
 
 export default function Image() {
-  return renderPageImage({ title: "Why toolbelt", visual: <States /> })
+  return renderPageImage({
+    title: "Why toolbelt",
+    description: "Agents write the code. You still have to check it.",
+    visual: <States />,
+  })
 }
