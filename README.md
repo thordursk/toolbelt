@@ -129,3 +129,11 @@ pnpm dlx shadcn@latest add http://localhost:3000/r/<name>.json
 The registry's source is in `registry/toolbelt/`, the site in `app/`, and the setup prompt in `app/_landing/setup-prompt.ts`. Decisions are recorded in [`docs/adr`](docs/adr).
 
 Built with Next.js 16, Tailwind CSS 4 and shadcn/ui on Base UI.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get set up, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## License
+
+[MIT](LICENSE)

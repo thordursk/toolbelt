@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in the toolbelt or one of its tools doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps, a code snippet or a link to a repo that shows the problem.
+    validations:
+      required: true
+  - type: input
+    id: items
+    attributes:
+      label: Registry items
+      description: Which items are installed, e.g. toolbelt, toolbelt-settings, performance.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Framework and version, React version, browser and OS.
+      placeholder: |
+        Next.js 16.4, React 19.3
+        Chrome 142 on macOS

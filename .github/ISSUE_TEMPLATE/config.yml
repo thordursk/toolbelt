@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/thordursk/toolbelt/security/advisories/new
+    about: Please report security problems privately, not as an issue.
+  - name: Docs
+    url: https://toolbelt.doddi.dev/docs
+    about: Setup, built-in tools and prompts for your agent.

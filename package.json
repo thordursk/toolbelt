@@ -3,6 +3,17 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
+  "description": "A composable developer toolbar, distributed as a shadcn registry",
+  "license": "MIT",
+  "author": "Thordur Skulason",
+  "homepage": "https://toolbelt.doddi.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thordursk/toolbelt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/thordursk/toolbelt/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "registry:build": "shadcn build",
@@ -49,6 +60,5 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.1"
-  },
-  "description": "A composable developer toolbar, distributed as a shadcn registry"
+  }
 }
