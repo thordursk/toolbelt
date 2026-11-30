@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "Docs · toolbelt",
   description:
     "How toolbelt works: one bar for every devtool, the built-in tools, your own, and the ones you already use.",
+  alternates: { canonical: "/docs" },
 }
 
 const SECTIONS = [

@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   title: "toolbelt",
   description:
     "A composable developer toolbar, distributed as a shadcn registry",
+  applicationName: "toolbelt",
+  authors: [{ name: "Doddi", url: "https://x.com/doddiskula" }],
+  creator: "Doddi",
+  openGraph: { type: "website", siteName: "toolbelt", locale: "en_US" },
+  twitter: { card: "summary_large_image", creator: "@doddiskula" },
 }
 
 export default function RootLayout({

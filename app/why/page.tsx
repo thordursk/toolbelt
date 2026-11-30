@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "Why toolbelt",
   description:
     "Agents write the code, but you still have to check it. Why the small tools you build for reviewing your app are worth keeping, in one bar, for the whole team.",
+  alternates: { canonical: "/why" },
 }
 
 function H2({ children }: { children: React.ReactNode }) {
@@ -45,9 +46,9 @@ export default function WhyPage() {
             <p>
               Coding agents can build a feature in minutes and even click
               through it themselves. But someone still has to use it the way
-              your users will: go through every state and every flow, and
-              judge whether it actually feels right. That&apos;s you, and
-              there&apos;s more to check than ever.
+              your users will: go through every state and every flow, and judge
+              whether it actually feels right. That&apos;s you, and there&apos;s
+              more to check than ever.
             </p>
 
             <H2>One feature, many states</H2>
@@ -90,8 +91,8 @@ export default function WhyPage() {
               <ReviewFigure />
             </div>
             <p>
-              Every step is a click, not a detour. This is just one way to
-              work. Your team&apos;s tools and steps will look different.
+              Every step is a click, not a detour. This is just one way to work.
+              Your team&apos;s tools and steps will look different.
             </p>
 
             <aside className="mt-12 flex flex-col gap-5">
