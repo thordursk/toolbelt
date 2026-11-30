@@ -31,7 +31,7 @@ Add the registry to `components.json`:
 ```json
 {
   "registries": {
-    "@toolbelt": "http://localhost:3000/r/{name}.json"
+    "@toolbelt": "https://toolbelt.doddi.dev/r/{name}.json"
   }
 }
 ```

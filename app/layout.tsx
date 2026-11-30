@@ -4,6 +4,7 @@ import { Geist_Mono, Inter, Outfit } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import registry from "@/registry.json"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -15,6 +16,7 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(registry.homepage),
   title: "toolbelt",
   description:
     "A composable developer toolbar, distributed as a shadcn registry",
