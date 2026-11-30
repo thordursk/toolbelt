@@ -10,9 +10,9 @@ import { QuickInstall } from "./_landing/quick-install"
 import { WhatItIs } from "./_landing/what-it-is"
 
 export const metadata: Metadata = {
-  title: "toolbelt · All your devtools in one place",
+  title: "toolbelt · All your React devtools in one place",
   description:
-    "Install it with shadcn, compose the bar, and build the tools only your app needs: feature flags, a role switcher, mock data. Viewport, design tokens, performance and screenshots built in.",
+    "A React devtools bar you install with shadcn. Compose the bar and build the tools only your app needs: feature flags, a role switcher, mock data. Viewport, design tokens, performance and screenshots built in.",
   alternates: { canonical: "/" },
 }
 

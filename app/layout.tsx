@@ -19,7 +19,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(registry.homepage),
   title: "toolbelt",
   description:
-    "A composable developer toolbar, distributed as a shadcn registry",
+    "A composable React devtools bar, distributed as a shadcn registry",
+  keywords: [
+    "React devtools",
+    "React developer tools",
+    "devtools",
+    "developer toolbar",
+    "shadcn",
+    "shadcn/ui",
+    "shadcn registry",
+    "Next.js",
+  ],
   applicationName: "toolbelt",
   authors: [{ name: "Doddi", url: "https://x.com/doddiskula" }],
   creator: "Doddi",

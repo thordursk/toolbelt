@@ -15,7 +15,7 @@ import { ThrownFigure } from "./thrown"
 export const metadata: Metadata = {
   title: "Why toolbelt",
   description:
-    "Agents write the code, but you still have to check it. Why the small tools you build for reviewing your app are worth keeping, in one bar, for the whole team.",
+    "Agents write the code, but you still have to check it. Why the small React devtools you build for reviewing your app are worth keeping, in one bar, for the whole team.",
   alternates: { canonical: "/why" },
 }
 
