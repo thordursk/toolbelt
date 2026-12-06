@@ -10,7 +10,12 @@ import { DocsNav } from "./docs-nav"
 import { PromptCard } from "../_landing/prompt-card"
 import { ShortcutShowcase } from "../_landing/shortcut-showcase"
 import { SETUP_PROMPT } from "../_landing/setup-prompt"
-import { Container, ItemList, PageSection } from "../_landing/site"
+import {
+  Container,
+  ItemList,
+  PageSection,
+  REGISTRY_URL,
+} from "../_landing/site"
 
 export const metadata: Metadata = {
   title: "Docs · toolbelt",
@@ -21,11 +26,87 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   { id: "get-started", label: "Get started" },
+  { id: "manual", label: "Manual installation" },
   { id: "parts", label: "How the bar works" },
   { id: "built-in", label: "Built-in tools" },
   { id: "your-own", label: "Your own tools" },
   { id: "existing", label: "Popular devtools" },
 ]
+
+const MANUAL_STEPS = [
+  {
+    title: "Add the registry to components.json",
+    language: "json",
+    file: "components.json",
+    code: `{
+  "registries": {
+    "@toolbelt": "${REGISTRY_URL}"
+  }
+}`,
+  },
+  {
+    title: "Add the bar, its settings and the built-in tools",
+    language: "bash",
+    file: "Terminal",
+    code: `npx shadcn@latest add @toolbelt/toolbelt @toolbelt/toolbelt-settings \\
+  @toolbelt/performance @toolbelt/viewport \\
+  @toolbelt/screenshot @toolbelt/design-tokens`,
+  },
+  {
+    title: "Put the bar together",
+    language: "tsx",
+    file: "components/toolbelt/dev-toolbelt.tsx",
+    code: `"use client"
+
+import {
+  Toolbelt,
+  ToolbeltBar,
+  ToolbeltReadout,
+  ToolbeltReadouts,
+  ToolbeltSeparator,
+  ToolbeltTools,
+} from "@/components/toolbelt/toolbelt"
+import { ToolbeltSettings } from "@/components/toolbelt/toolbelt-settings"
+import { DesignTokensTool } from "@/components/toolbelt/tools/design-tokens"
+import { PerformanceReadout, PerformanceTool } from "@/components/toolbelt/tools/performance"
+import { ScreenshotTool } from "@/components/toolbelt/tools/screenshot"
+import { ViewportReadout, ViewportTool } from "@/components/toolbelt/tools/viewport"
+
+export function DevToolbelt() {
+  return (
+    <Toolbelt>
+      <ToolbeltBar>
+        <ToolbeltReadouts>
+          <ToolbeltReadout tool="performance" label="Performance">
+            <PerformanceReadout />
+          </ToolbeltReadout>
+          <ToolbeltReadout tool="viewport" label="Viewport">
+            <ViewportReadout />
+          </ToolbeltReadout>
+        </ToolbeltReadouts>
+        <ToolbeltTools>
+          <PerformanceTool />
+          <ViewportTool />
+          <ScreenshotTool />
+          <DesignTokensTool />
+          <ToolbeltSeparator />
+          <ToolbeltSettings />
+        </ToolbeltTools>
+      </ToolbeltBar>
+    </Toolbelt>
+  )
+}`,
+  },
+  {
+    title: "Render it last in your root layout, in development only",
+    language: "tsx",
+    file: "app/layout.tsx",
+    code: `<body>
+  {children}
+  {process.env.NODE_ENV === "development" && <DevToolbelt />}
+</body>`,
+  },
+] as const
 
 const YOUR_TOOL = `"use client"
 
@@ -66,6 +147,8 @@ const INTRO =
 const LEDES: Record<string, string> = {
   "get-started":
     "Paste this into your coding agent. It asks which tools you want, sets up the bar, and suggests tools for your app. Then press ⌘. to hide and show it.",
+  manual:
+    "Prefer to do it yourself? In a project with shadcn/ui set up, it's four steps. Everything lands in components/toolbelt/, and your own components/ui is left alone.",
   parts:
     "A grip to move the bar to any edge of the page, live readouts, a button per tool, and settings at the end.",
   "built-in": "Tools for the jobs every app has. Copy a prompt to add one.",
@@ -103,6 +186,24 @@ export default function DocsPage() {
 
           <Section id="get-started">
             <PromptCard prompt={SETUP_PROMPT} title="Setup prompt" collapsed />
+          </Section>
+
+          <Section id="manual">
+            <ol className="flex flex-col gap-8">
+              {MANUAL_STEPS.map((step, index) => (
+                <li key={step.title} className="flex flex-col gap-3">
+                  <h3 className="text-sm font-medium">
+                    {index + 1}. {step.title}
+                  </h3>
+                  <CodeBlock
+                    code={step.code}
+                    language={step.language}
+                    title={step.file}
+                    collapsed={step.code.split("\n").length > 12}
+                  />
+                </li>
+              ))}
+            </ol>
           </Section>
 
           <Section id="parts">
