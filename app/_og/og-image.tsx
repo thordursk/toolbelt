@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { ImageResponse } from "next/og"
 
 export const size = { width: 1200, height: 630 }
@@ -126,30 +129,12 @@ function Icon({
   )
 }
 
+const LOGO_SRC = `data:image/svg+xml;base64,${readFileSync(
+  join(process.cwd(), "app/icon.svg")
+).toString("base64")}`
+
 function Logo({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <rect
-        x="2.75"
-        y="3.75"
-        width="18.5"
-        height="16.5"
-        rx="4"
-        stroke={COLOR.foreground}
-        strokeWidth="1.5"
-      />
-      <rect
-        x="2"
-        y="14.5"
-        width="20"
-        height="6.5"
-        rx="3"
-        fill={COLOR.foreground}
-      />
-      <circle cx="6.5" cy="17.75" r="1" fill={COLOR.background} />
-      <circle cx="9.5" cy="17.75" r="1" fill={COLOR.background} />
-    </svg>
-  )
+  return <img src={LOGO_SRC} width={size} height={size} alt="" />
 }
 
 function Wordmark() {

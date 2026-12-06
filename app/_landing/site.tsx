@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   ActivityIcon,
   CameraIcon,
@@ -48,25 +49,91 @@ export const BUILT_IN_TOOLS = [
   }))
 
 export function Logo({ className }: { className?: string }) {
+  const id = React.useId()
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 128 128"
       fill="none"
       aria-hidden="true"
       className={className}
     >
+      <defs>
+        <linearGradient id={`${id}rim`} x2=".35" y2="1">
+          <stop stopColor="#fff" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".5" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".28" />
+        </linearGradient>
+        <linearGradient id={`${id}glass`} x2="0" y2="1">
+          <stop stopColor="#fff" stopOpacity=".11" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".03" />
+        </linearGradient>
+        <linearGradient id={`${id}bar`} x2="0" y2="1">
+          <stop stopColor="#3a3a3a" />
+          <stop offset="1" stopColor="#1a1a1a" />
+        </linearGradient>
+        <linearGradient id={`${id}barRim`} x2="0" y2="1">
+          <stop stopColor="#fff" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".45" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".5" />
+        </linearGradient>
+        <linearGradient id={`${id}sheen`} x2="0" y2="1">
+          <stop stopColor="#fff" stopOpacity=".22" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".03" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <filter id={`${id}shadow`} x="-30%" y="-80%" width="160%" height="300%">
+          <feDropShadow dy="4" stdDeviation="4" floodOpacity=".95" />
+        </filter>
+        <clipPath id={`${id}clip`}>
+          <rect x="22" y="68" width="84" height="32" rx="16" />
+        </clipPath>
+      </defs>
+      <rect x="8" y="10" width="112" height="108" rx="28" fill="#0c0c0c" />
       <rect
-        x="2.75"
-        y="3.75"
-        width="18.5"
-        height="16.5"
-        rx="4"
-        stroke="currentColor"
-        strokeWidth="1.5"
+        x="8"
+        y="10"
+        width="112"
+        height="108"
+        rx="28"
+        fill={`url(#${id}glass)`}
       />
-      <rect x="2" y="14.5" width="20" height="6.5" rx="3" fill="currentColor" />
-      <circle cx="6.5" cy="17.75" r="1" className="fill-background" />
-      <circle cx="9.5" cy="17.75" r="1" className="fill-background" />
+      <rect
+        x="11.5"
+        y="13.5"
+        width="105"
+        height="101"
+        rx="24.5"
+        stroke={`url(#${id}rim)`}
+        strokeWidth="7"
+      />
+      <rect
+        x="22"
+        y="68"
+        width="84"
+        height="32"
+        rx="16"
+        fill={`url(#${id}bar)`}
+        filter={`url(#${id}shadow)`}
+      />
+      <rect
+        x="22"
+        y="68"
+        width="84"
+        height="17.6"
+        fill={`url(#${id}sheen)`}
+        clipPath={`url(#${id}clip)`}
+      />
+      <rect
+        x="23.75"
+        y="69.75"
+        width="80.5"
+        height="28.5"
+        rx="14.25"
+        stroke={`url(#${id}barRim)`}
+        strokeWidth="3.5"
+      />
+      <circle cx="41" cy="84" r="5.6" fill="#fafafa" />
+      <circle cx="58.36" cy="84" r="5.6" fill="#fafafa" />
     </svg>
   )
 }

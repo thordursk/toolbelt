@@ -1,13 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <style>
-    :root { color: #0a0a0a; }
-    @media (prefers-color-scheme: dark) { :root { color: #fafafa; } }
-  </style>
-  <mask id="dots">
-    <rect width="24" height="24" fill="#fff" />
-    <circle cx="6.5" cy="17.75" r="1" fill="#000" />
-    <circle cx="9.5" cy="17.75" r="1" fill="#000" />
-  </mask>
-  <rect x="2.75" y="3.75" width="18.5" height="16.5" rx="4" stroke="currentColor" stroke-width="1.5" />
-  <rect x="2" y="14.5" width="20" height="6.5" rx="3" fill="currentColor" mask="url(#dots)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none"><defs>
+<linearGradient id="tbcr" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0.28"/></linearGradient>
+<linearGradient id="tbcf" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.11"/><stop offset="1" stop-color="#fff" stop-opacity="0.03"/></linearGradient>
+<linearGradient id="tbbf" x2="0" y2="1"><stop stop-color="#3a3a3a"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>
+<linearGradient id="tbbr" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0.5"/></linearGradient>
+<linearGradient id="tbbs" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="tbgl" x="-60%" y="-300%" width="220%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="tbsh" x="-30%" y="-80%" width="160%" height="300%"><feDropShadow dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".95"/></filter>
+<clipPath id="tbcl"><rect x="22" y="68" width="84" height="32" rx="16"/></clipPath>
+</defs>
+<rect x="8" y="10" width="112" height="108" rx="28" fill="#0c0c0c"/>
+<rect x="8" y="10" width="112" height="108" rx="28" fill="url(#tbcf)"/>
+<rect x="11.5" y="13.5" width="105" height="101" rx="24.5" stroke="url(#tbcr)" stroke-width="7"/>
+
+<rect x="22" y="68" width="84" height="32" rx="16" fill="url(#tbbf)" filter="url(#tbsh)"/>
+<rect x="22" y="68" width="84" height="17.6" fill="url(#tbbs)" clip-path="url(#tbcl)"/>
+<rect x="23.75" y="69.75" width="80.5" height="28.5" rx="14.25" stroke="url(#tbbr)" stroke-width="3.5"/>
+<circle cx="41" cy="84" r="5.6" fill="#fafafa"/><circle cx="58.36" cy="84" r="5.6" fill="#fafafa"/>
 </svg>
