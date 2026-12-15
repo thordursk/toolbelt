@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
+import { pageMetadata } from "@/lib/metadata"
+
 import { BarParts } from "../_landing/bar-parts"
 import { Footer } from "../_landing/footer"
 import { SiteHeader } from "../_landing/hero"
@@ -12,12 +14,12 @@ import { ReviewFigure } from "./review"
 import { StatesFigure } from "./states"
 import { ThrownFigure } from "./thrown"
 
-export const metadata: Metadata = {
-  title: "Why toolbelt",
+export const metadata: Metadata = pageMetadata({
+  title: "Why toolbelt · A React devtools toolbar for reviewing your app",
   description:
-    "Agents write the code, but you still have to check it. Why the small React devtools you build for reviewing your app are worth keeping, in one bar, for the whole team.",
-  alternates: { canonical: "/why" },
-}
+    "Agents write the code, but you still have to check it. Why the small React devtools you build for reviewing your app are worth keeping, in one toolbar, for the whole team.",
+  path: "/why",
+})
 
 function H2({ children }: { children: React.ReactNode }) {
   return (

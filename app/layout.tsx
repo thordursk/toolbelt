@@ -5,6 +5,7 @@ import { Geist_Mono, Inter, Outfit } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { SITE_KEYWORDS } from "@/lib/metadata"
 import registry from "@/registry.json"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -18,19 +19,10 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(registry.homepage),
-  title: "toolbelt",
+  title: "toolbelt · React devtools toolbar for shadcn",
   description:
-    "A composable React devtools bar, distributed as a shadcn registry",
-  keywords: [
-    "React devtools",
-    "React developer tools",
-    "devtools",
-    "developer toolbar",
-    "shadcn",
-    "shadcn/ui",
-    "shadcn registry",
-    "Next.js",
-  ],
+    "toolbelt is a React devtools toolbar you install with shadcn: one bar for all your devtools, built-in and your own",
+  keywords: SITE_KEYWORDS,
   applicationName: "toolbelt",
   authors: [{ name: "Doddi", url: "https://x.com/doddiskula" }],
   creator: "Doddi",

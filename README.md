@@ -1,6 +1,6 @@
 # toolbelt
 
-A developer toolbar you own. One bar for every devtool, installed into your project with shadcn, so you and your agent can read it and change it.
+A React devtools toolbar you own. One bar for every devtool, installed into your project with shadcn, so you and your agent can read it and change it.
 
 <p align="center">
   <picture>

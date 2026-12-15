@@ -1,4 +1,7 @@
 import type { Metadata } from "next"
+
+import { pageMetadata } from "@/lib/metadata"
+
 import { BarParts } from "../_landing/bar-parts"
 import { CodeBlock } from "../_landing/code-block"
 import { CopyButton } from "../_landing/copy-button"
@@ -17,12 +20,12 @@ import {
   REGISTRY_URL,
 } from "../_landing/site"
 
-export const metadata: Metadata = {
-  title: "Docs · toolbelt",
+export const metadata: Metadata = pageMetadata({
+  title: "Docs · Install the toolbelt React devtools toolbar with shadcn",
   description:
-    "How toolbelt works: add the React devtools bar with shadcn, then use the built-in tools, build your own, and move in the ones you already use.",
-  alternates: { canonical: "/docs" },
-}
+    "How to add toolbelt, a React devtools toolbar, to your app with shadcn: set up the bar, use the built-in tools, build your own, and move in the devtools you already use.",
+  path: "/docs",
+})
 
 const SECTIONS = [
   { id: "get-started", label: "Get started" },
@@ -142,7 +145,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 </ToolbeltTools>`
 
 const INTRO =
-  "toolbelt is a developer toolbar you own: one bar for every devtool, installed into your project with shadcn, so you and your agent can read it and change it."
+  "toolbelt is a React devtools toolbar you own: one bar for every devtool, installed into your project with shadcn, so you and your agent can read it and change it."
 
 const LEDES: Record<string, string> = {
   "get-started":
@@ -177,7 +180,7 @@ export default function DocsPage() {
         <article className="flex max-w-2xl min-w-0 flex-col gap-24">
           <header className="flex flex-col gap-3">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Docs
+              toolbelt docs
             </h1>
             <p className="text-base text-pretty text-muted-foreground sm:text-lg">
               {INTRO}

@@ -66,13 +66,14 @@ export function Hero() {
 
       <Container className="flex flex-col items-center pt-20 pb-16 text-center sm:pt-32 sm:pb-24">
         <span className="mb-4 text-sm font-medium text-muted-foreground">
-          shadcn registry
+          React devtools toolbar · shadcn registry
         </span>
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-          All your devtools in one place
+          All your React devtools in one place
         </h1>
         <p className="mt-6 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-          One bar, all your tools, one click away.
+          One toolbar, all your tools, one click away. Install it with shadcn
+          and make it yours.
         </p>
 
         <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">

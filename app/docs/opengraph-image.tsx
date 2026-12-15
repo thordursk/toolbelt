@@ -2,7 +2,8 @@ import { Bar, Card, COLOR, renderPageImage } from "../_og/og-image"
 
 export { contentType, size } from "../_og/og-image"
 
-export const alt = "toolbelt docs: how toolbelt works"
+export const alt =
+  "toolbelt docs: install the React devtools toolbar with shadcn"
 
 const FILES = ["toolbelt.tsx", "viewport.tsx"]
 
